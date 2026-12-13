@@ -32,27 +32,42 @@ function refresh(){
 refresh();synth?.addEventListener('voiceschanged',refresh)
 const narrationAudio=new Audio()
 let guideClips=english?narrationEn:narration
-let currentCue='',normalCue=''
+let currentCue='',normalCue='',voiceRetry=0
 function speak(text,backup=false,override=''){
  const id=++voiceId
+ clearTimeout(voiceRetry)
  synth?.cancel();narrationAudio.pause()
  if(!sound||!text)return
- const clip=override||journeyClip(text)||(stage==='choose'?guideClips.choose:guideClips[text])
+ const lang=english?'en':'ar',intro=hudhudIntro[lang]
+ const story=!!globalThis.storyPlayer?.playing()&&!pop.open
+ // stage belongs to Umrah and may still be "choose" throughout another world.
+ const introducing=active&&!story&&stage==='choose'&&text===intro.title+'. '+intro.text
+ const line=story&&text===normalCue?guideText:text
+ const storyClip=story&&window.storyRecordings?.[lang]?.[line]
+ const clip=override||(introducing?guideClips.choose:storyClip||journeyClip(text)||guideClips[text])
  if(!backup&&clip){
    narrationAudio.src=clip
-   narrationAudio.play().then(()=>{voiceMissing=false}).catch(()=>{if(voiceId===id)speak(text,true)})
+   narrationAudio.play().then(()=>{if(id===voiceId)voiceMissing=false}).catch(()=>{if(voiceId===id)speak(text,true)})
    return
  }
+ if(!synth||!window.SpeechSynthesisUtterance){voiceMissing=true;return}
  refresh()
- if(!voices.length){
-   setTimeout(()=>{if(id===voiceId&&!voices.length)voiceMissing=true;else if(id===voiceId)speak(text,true)},850)
+ if(!voices.length&&!backup){
+   voiceRetry=setTimeout(()=>{if(id===voiceId)speak(text,true)},450)
    return
  }
- const u=new SpeechSynthesisUtterance(spokenText(text))
- u.voice=voices.find(v=>v.localService)||voices.find(v=>/Egypt|Salma|Saudi/.test(v.name))||voices[0]
- u.lang=u.voice.lang;u.rate=.92;u.pitch=1.06
+ const u=new SpeechSynthesisUtterance(story?line:spokenText(text))
+ // Verse word-order activities keep the original Arabic even in the English UI.
+ const arabicLine=story&&english&&/^[\u0600-\u06ff]/.test(line)
+ const pool=arabicLine?synth.getVoices().filter(v=>/^ar\b/i.test(v.lang)):voices
+ const male=story&&pool.find(v=>/Hamed|Shakir|Majed|Maged|Naayf|Omar|Ali |Guy |Daniel|David|George|Andrew|James|Ryan|\bMale\b/i.test(v.name))
+ const selected=male||pool.find(v=>v.localService)||pool.find(v=>/Egypt|Salma|Saudi/.test(v.name))||pool[0]
+ if(selected)u.voice=selected
+ u.lang=selected?.lang||(english&&!arabicLine?'en-US':'ar-SA')
+ u.rate=story ? .89 : .92
+ u.pitch=story ? .9 : 1.06
  u.onerror=e=>{if(id===voiceId&& !['interrupted','canceled'].includes(e.error))voiceMissing=true}
- u.onstart=()=>{voiceMissing=false}
+ u.onstart=()=>{if(id===voiceId)voiceMissing=false}
  synth.speak(u)
 }
 function chime(notes=[660,880]){
@@ -67,7 +82,7 @@ function chime(notes=[660,880]){
 function setSound(enabled){
  sound=enabled;$('sound').innerHTML=icon(sound?'sound':'mute');$('sound').setAttribute('aria-label',sound?'كتم الصوت':'تشغيل الصوت')
  if(!sound)speak('')
- else {chime();if(active&&!free)speak(praiseNext?friendsCopy.praise:currentCue)}
+ else {chime();if((active&&!free)||globalThis.storyPlayer?.playing())speak(praiseNext?friendsCopy.praise:currentCue)}
  if(praiseNext)waitForNoor()
 }
 $('sound').onclick=()=>setSound(!sound)

@@ -532,6 +532,11 @@ function applyLanguage(){
 
 // World UI and recorded lines. Each pair is [Arabic, English].
 const journeyText={
+ storyInvite:['هَلْ أَنْتَ مُسْتَعِدٌّ لِتَحَدِّي نُورٍ؟ اِضْغَطْ لِنَلْعَبَ مَعًا!','Ready for Noor’s challenge? Tap to play with me!'],
+ storyTrue:['لِنُحَاوِلْ مَرَّةً أُخْرَى. الْجُمْلَةُ صَحِيحَةٌ. اِضْغَطْ عَلَى «صَحّ».','Let’s try again. The sentence is true. Tap True.'],
+ storyFalse:['لِنُحَاوِلْ مَرَّةً أُخْرَى. الْجُمْلَةُ غَيْرُ صَحِيحَةٍ. اِضْغَطْ عَلَى «غَلَط».','Let’s try again. The sentence is false. Tap False.'],
+ storyPlay:['العب تحدّي نور','Play Noor’s challenge'],
+ storyMap:['تخطّي إلى الخريطة','Skip to the map'],
  storyTitles:[['في الوادي','In the valley'],['فوق الصفا','On Safa'],['بين جبلين','Between two hills'],['ماء زمزم','Zamzam water'],['سؤال حكيم','Hakim’s question']],
  story:[
  ['كَانَتْ هَاجَرُ مَعَ ابْنِهَا الرَّضِيعِ إِسْمَاعِيلَ عَلَيْهِ السَّلَامُ فِي وَادِي مَكَّةَ. وَنَفِدَ الْمَاءُ الَّذِي كَانَ مَعَهُمَا.','Hajar was in the valley of Makkah with her baby Ismail, peace be upon him. The water they had brought ran out.'],

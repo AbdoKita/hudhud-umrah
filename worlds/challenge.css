@@ -1,0 +1,37 @@
+/* The Prophets world uses an invitation and immediate spoken hints. */
+#popup.j-invite #content{gap:12px}
+#popup.j-invite #j-quiz{
+ width:100%;background:linear-gradient(140deg,#ffeb97,#ffc947);color:#513915;
+ border:2px solid #fff4ba;box-shadow:0 5px #d99126,0 9px 17px #92641625;
+ display:flex;align-items:center;justify-content:space-between;gap:10px;
+ padding:7px 15px;border-radius:24px;font-size:clamp(19px,4vw,24px);min-height:78px
+}
+.j-invite #j-quiz img{width:68px;height:68px;object-fit:contain}
+.j-invite #j-quiz svg{width:32px;height:32px;fill:#056a4a;stroke:#056a4a;flex:none}
+.j-invite #j-next{background:transparent;color:#126450;box-shadow:none;border:0}
+#popup[data-world="prophets"] .j-hint img{border-radius:50%;background:#e1f3df;object-fit:cover}
+#popup[data-world="prophets"] .j-hint{color:#065b41}
+#popup[data-world="prophets"] #j-swipe{justify-items:center}
+#popup[data-world="prophets"] #j-swipe strong{
+ text-shadow:none;-webkit-text-stroke:0;font-weight:700;
+ color:#07553e;font-size:17px;line-height:1.55;border-top:2px dashed #aed7be;padding-top:8px
+}
+#popup[data-world="prophets"] .j-options .j-answer{
+ background:#096745;color:#fff;box-shadow:0 3px #034b37,0 0 0 4px #ffd459;
+ border-color:white;font-weight:800
+}
+#popup[data-world="prophets"] .j-answer svg{stroke:currentColor;fill:none}
+#popup[data-world="prophets"] .j-options button:disabled{opacity:.48;filter:grayscale(1)}
+@media(max-width:420px),(max-height:620px){
+ #popup.j-invite #content{gap:8px;padding:10px 12px 14px}
+ .j-invite .j-fact{padding:9px}
+ .j-invite .j-seal{height:42px;width:42px}
+ .j-invite .j-fact p{font-size:16px;line-height:1.46;margin:5px auto}
+}
+@media(max-height:540px) and (orientation:landscape){
+ #popup.j-invite #j-quiz{min-height:60px;padding:4px 10px;font-size:18px}
+ .j-invite #j-quiz img{width:50px;height:50px}
+ #popup[data-world="prophets"] #j-swipe{font-size:17px;gap:5px;line-height:1.32}
+ #popup[data-world="prophets"] #j-swipe strong{font-size:15px;line-height:1.32;padding-top:4px}
+ #popup[data-world="prophets"] #j-swipe svg{width:19px;height:19px}
+}

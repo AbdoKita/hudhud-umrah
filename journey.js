@@ -39,8 +39,10 @@ function createJourney(config){
   if(!src)return jt(key,i)
   return (i===undefined?src:src[i])[english?1:0]
  }
+ const storyChallenge=id==='prophets'
  const clip=key=>{
   const lang=english?'en':'ar',group=key.replace(/\d+$/,'')
+  if(storyChallenge&&globalThis.storyChallengeAudio?.[lang]?.[key])return storyChallengeAudio[lang][key]
   if(config.audio)return config.audio[lang]?.[key]||''
   return config.text?.[group]?'':journeyAudio[lang][key]
  }
@@ -55,7 +57,18 @@ function createJourney(config){
  const done=i=>!!(flags(i)&1)
  const unlocked=i=>Number.isInteger(i)&&i>=0&&i<=final&&!levels[i].soon&&(i<=(progress.legacyReached||0)||levels.slice(0,i).every((_,j)=>done(j)||j<(progress.legacyReached||0)))
  const current=()=>{const i=levels.findIndex((_,j)=>j>=(progress.legacyReached||0)&&!done(j));return i<0?final:i}
- function persist(){try{localStorage.setItem(storageKey,JSON.stringify(data))}catch{}}
+ function persist(){
+  // Each world has its own player. Keep the other player's latest saved stars.
+  try{
+   let saved
+   try{saved=JSON.parse(localStorage.getItem(storageKey))}catch{}
+   if(saved?.worlds?.constructor===Object){
+    data.worlds={...saved.worlds,[id]:progress}
+    if(saved.day>=(data.day??-1)){data.day=saved.day;data.streak=saved.streak}
+   }
+   localStorage.setItem(storageKey,JSON.stringify(data))
+  }catch{}
+ }
  function day(){const d=new Date();return Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000)}
  function streak(){return day()-data.day<=1?data.streak||0:0}
  function award(i,perfect=false,noor=false){
@@ -241,11 +254,33 @@ function createJourney(config){
  function fact(i){
   return '<div class="j-fact"><div class="j-seal">'+glyph(levels[i].icon)+'</div><h3>'+T('levels',i)+'</h3><p>'+T('facts',i)+'</p>'+btn('read',icon('sound')+T('readCard'))+'</div>'
  }
+ // Only story challenges return straight to the map. Umrah keeps the review screen.
+ function storyMap(i){
+  const card=$('content').firstElementChild
+  if(!pop.open||!card||card.dataset.leaving)return
+  card.dataset.leaving='1'
+  for(const b of $('content').querySelectorAll('button'))b.disabled=true
+  speak('')
+  transition(()=>{if(pop.open&&card.isConnected&&pop.dataset.world===id)showMap(i)})
+ }
+ function storyResults(i,scores){
+  view('j-detail j-summary j-invite',T('levels',i),
+   '<div class="j-score">'+scores+'</div>'+
+   btn('quiz','<img src="'+friendImages.noor+'" alt=""><span>'+T('storyPlay')+'</span>'+icon('play'),'j-play')+
+   btn('next',icon('map')+T('storyMap'))+fact(i))
+  on('quiz',()=>{run.quiz={at:0,wrong:[]};challenge()})
+  on('next',()=>storyMap(i))
+  on('read',()=>say('facts'+i))
+  say('storyInvite')
+  const target=$('j-quiz')
+  setTimeout(()=>burstFrom(target,14),340)
+ }
  function results(){
   const i=run.i
   const portrait=i===final?friendImages.present:bird()
   const missing=!(flags(i)&4)
   const scores=journeyText.starLabels.map((_,j)=>'<div class="'+(flags(i)&(1<<j)?'won':'')+'"><b>★</b>'+T('starLabels',j)+'</div>').join('')
+  if(storyChallenge)return storyResults(i,scores)
   view('j-detail j-summary',T('levels',i),`<div class="j-congrats"><img src="${portrait}" alt="">${T(i===final?'victory':'reward')}</div>
    <div class="j-score">${scores}</div>${fact(i)}<div class="j-nextrow">
     ${missing?btn('quiz',T('challenge')):''}${btn('next',icon('map')+T('map'),'aqua')}</div>`)
@@ -261,6 +296,7 @@ function createJourney(config){
   if(q.at===items.length){
    award(i,false,true)
    delete run.quiz;save();chime([523,659,784])
+   if(storyChallenge){storyMap(i);return}
    if(!q.wrong.length){results();return}
    const corrections=q.wrong.map(n=>{
     const key=config.corrections[n]||'quiz'+n
@@ -277,9 +313,44 @@ function createJourney(config){
    <button id="j-swipe" aria-label="${T('listen')}"><small dir="ltr">${num(q.at+1)} / ${num(items.length)}</small>${T('quiz',n)}${icon('sound')}</button>
    <div class="j-options" dir="ltr">${btn('no','← '+T('no'))}${btn('yes',T('yes')+' →','aqua')}</div>${btn('skip',T('skip'))}`)
   const card=$('j-swipe')
+  const correct=!Object.hasOwn(config.corrections,n)
+  function explain(){
+   const key=correct?'storyTrue':'storyFalse',factKey=config.corrections[n]
+   const prompt=pop.querySelector('.j-prompt')
+   prompt.classList.add('j-hint')
+   prompt.setAttribute('role','status')
+   prompt.querySelector('img').src=prophetsWorld.narrator
+   prompt.querySelector('span').textContent=T(key)
+   const right=$(correct?'j-yes':'j-no'),other=$(correct?'j-no':'j-yes')
+   other.disabled=true
+   right.classList.add('j-answer')
+   right.insertAdjacentHTML('afterbegin',glyph('tick'))
+   if(factKey){
+    const why=document.createElement('strong')
+    why.textContent=T('facts',Number(factKey.slice(5)))
+    card.append(why)
+    card.setAttribute('aria-label',[T('quiz',n),T(key),why.textContent,T('listen')].join(' · '))
+   }
+   function replay(){
+    say(key)
+    const token=voiceId
+    if(sound&&factKey)narrationAudio.addEventListener('ended',()=>{
+     if(card.isConnected&&pop.open&&voiceId===token)say(factKey)
+    },{once:true})
+   }
+   on('swipe',replay)
+   replay()
+  }
   function submit(value){
-   if(!card.isConnected)return
-   if(value!==!Object.hasOwn(config.corrections,n))q.wrong.push(n)
+   if(!card.isConnected||run.quiz!==q)return
+   if(value!==correct){
+    if(storyChallenge){
+     if(!q.wrong.includes(n)){q.wrong.push(n);explain()}
+     return
+    }
+    q.wrong.push(n)
+   }
+   if(storyChallenge)chime([523,659])
    q.at++;save();challenge()
   }
   let startX
@@ -287,13 +358,18 @@ function createJourney(config){
   card.onpointermove=e=>{if(startX!=null)card.style.transform='translateX('+clamp(e.clientX-startX,-56,56)+'px)'}
   card.onpointercancel=()=>{startX=null;card.style.transform=''}
   card.onpointerup=e=>{
+   if(startX==null)return
    const dx=e.clientX-startX
    card.onpointercancel()
    if(Math.abs(dx)>36)submit(dx>0)
   }
   on('yes',()=>submit(true));on('no',()=>submit(false))
-  on('skip',()=>{delete run.quiz;save();results()})
+  on('skip',()=>{delete run.quiz;save();if(storyChallenge)storyMap(i);else results()})
   on('swipe',()=>say('quiz'+n))
+  if(storyChallenge){
+   card.setAttribute('aria-label',T('quiz',n)+' · '+T('listen'))
+   $('j-skip').textContent=T('storyMap')
+  }
   if(!q.at){
    say('noorIntro')
    const token=voiceId

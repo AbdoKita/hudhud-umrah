@@ -84,10 +84,26 @@ function createStoryPlayer(config){
      for(const x of $('choices').querySelectorAll('button'))x.disabled=true
      b.classList.add('aqua','j-right');burstFrom(b,20)
      congratulate($('choices').querySelector('.noor'))
-     const token=voiceId
-     const go=()=>{if(cur&&token===voiceId)forward()}
-     if(sound)narrationAudio.addEventListener('ended',go,{once:true})
-     setTimeout(go,sound?4500:1100)
+     // Muting or replaying changes voiceId. The answer still belongs to this question.
+     const question=cur
+     let timer
+     const go=()=>{
+      clearTimeout(timer)
+      narrationAudio.removeEventListener('ended',go)
+      narrationAudio.removeEventListener('pause',paused)
+      if(cur!==question||!b.isConnected||cur.steps[cur.at]!==s)return
+      if(pop.open){pop.addEventListener('close',go,{once:true});return}
+      if(document.hidden){document.addEventListener('visibilitychange',go,{once:true});return}
+      forward()
+     }
+     const paused=()=>{
+      if(!sound){clearTimeout(timer);timer=setTimeout(go,700)}
+     }
+     if(sound){
+      narrationAudio.addEventListener('ended',go,{once:true})
+      narrationAudio.addEventListener('pause',paused)
+     }
+     timer=setTimeout(go,sound?4500:1100)
     }else{
      cur.missed=true;b.disabled=true
      b.animate([{transform:'translateX(-8px)'},{transform:'translateX(8px)'},{transform:'none'}],{duration:300})
