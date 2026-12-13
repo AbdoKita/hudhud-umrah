@@ -1,0 +1,167 @@
+'use strict'
+// Plays the stages of story worlds (worlds/prophets.js) over a registered 3D scene.
+// The Umrah stages stay in game.js; this player shares its guide box, buttons and toolbar.
+var storyScenes=window.storyScenes||(window.storyScenes={})
+const storyCopy={
+ next:['التالي','Next'],done:['أحسنت!','Well done!'],again:['لنحاول مرة أخرى','Let’s try again'],
+ verse:['الآية','The verse'],listen:['اسمع','Listen'],open:['قصص الأنبياء','Prophets’ stories']
+}
+for(const [ar,en] of Object.values(storyCopy))enText[ar]=en
+const L=pair=>pair[english?1:0]
+
+// Used only while a world's own scene file is not loaded yet: a calm sea under a warm sky.
+function quietScene(T){
+ const scene=new T.Scene(),camera=new T.PerspectiveCamera(55,1,.1,200)
+ scene.background=new T.Color('#bfe9f2');scene.fog=new T.Fog('#bfe9f2',30,90)
+ scene.add(new T.HemisphereLight(0xffffff,0x88b0c0,2.2))
+ const sea=new T.Mesh(new T.PlaneGeometry(200,200,40,40),new T.MeshStandardMaterial({color:'#3fa7c4',flatShading:true}))
+ sea.rotation.x=-Math.PI/2;scene.add(sea)
+ let t=0
+ return {draw(renderer,aspect,dt){
+  t+=dt;camera.aspect=aspect;camera.updateProjectionMatrix()
+  camera.position.set(Math.sin(t*.1)*3,4,14);camera.lookAt(0,1,0)
+  renderer.render(scene,camera)
+ }}
+}
+
+function createStoryPlayer(config){
+ // Closing the summary or the map after a finished stage returns to the main menu.
+ const journey=createJourney({...config,play:i=>begin(i),closed:pending=>{if(pending)home()}})
+ const raycaster=new THREE.Raycaster()
+ let cur=null
+ function scene(){return world?.story()}
+ function begin(i){
+  const level=config.levels[i],steps=config.stories[level.id]
+  if(!steps)return
+  if(typeof landmarkData==='undefined')return mobile.whenReady(()=>begin(i))
+  try{world??=createWorld()}catch(e){console.error(e);return}
+  storyScenes[level.id]??=quietScene
+  cur={i,level,steps,at:0,missed:false}
+  active=false;cancelPraise();clearInputs()
+  $('home').hidden=true;$('game').hidden=false;homeButton.hidden=false
+  $('controls').hidden=$('progress').hidden=$('view').hidden=$('tour').hidden=true
+  $('game').classList.add('story')
+  $('speak').firstElementChild.src=config.narrator
+  world.set('scene:'+level.id)
+  chime();step()
+ }
+ function stop(){
+  if(!cur)return
+  cur=null
+  $('game').classList.remove('story')
+  $('speak').firstElementChild.src=originalBird
+ }
+ function title(){return L(config.text.levels[cur.i])}
+ function button(label,cls,fn){
+  const b=document.createElement('button');b.textContent=label;b.className=cls||''
+  b.onclick=()=>{chime();fn(b)};$('choices').append(b);return b
+ }
+ function reference(ref){
+  if(!ref)return
+  const r=document.createElement('small');r.className='s-ref';r.textContent=L(ref)
+  $('choices').append(r)
+ }
+ function forward(){cur.at++;step()}
+ function step(){
+  if(!cur)return
+  const s=cur.steps[cur.at]
+  $('choices').replaceChildren();$('choices').hidden=false;$('choices').className=''
+  if(!s){finish();return}
+  scene()?.page?.(s.page??0)
+  ;({tell,choice,tap,order})[s.type](s)
+ }
+ function tell(s){
+  ask(title(),L(s.text))
+  reference(s.ref)
+  button(L(storyCopy.next),'sunrise',forward)
+ }
+ function choice(s){
+  ask(title(),L(s.q))
+  const options=s.options.map((o,k)=>[o,k===0]).sort(()=>Math.random()-.5)
+  for(const [o,right] of options){
+   button(L(o),'',b=>{
+    if(right){
+     for(const x of $('choices').querySelectorAll('button'))x.disabled=true
+     b.classList.add('aqua','j-right');burstFrom(b,20)
+     congratulate($('choices').querySelector('.noor'))
+     const token=voiceId
+     const go=()=>{if(cur&&token===voiceId)forward()}
+     if(sound)narrationAudio.addEventListener('ended',go,{once:true})
+     setTimeout(go,sound?4500:1100)
+    }else{
+     cur.missed=true;b.disabled=true
+     b.animate([{transform:'translateX(-8px)'},{transform:'translateX(8px)'},{transform:'none'}],{duration:300})
+     guide(L(s.hint),true)
+    }
+   })
+  }
+  $('choices').append(friendBadge())
+ }
+ function tap(s){
+  ask(title(),L(s.text))
+  let got=0
+  scene()?.progress?.(0)
+  const help=button(L(s.help),'',()=>collect())
+  function collect(x,y){
+   got++;scene()?.progress?.(got);chime([523+got*60,659+got*60])
+   if(x!==undefined)burst(x,y,12);else burstFrom(help,12)
+   if(got>=s.count){help.disabled=true;setTimeout(()=>{if(cur?.steps[cur.at]===s)forward()},900)}
+  }
+  cur.tap=(x,y,ndcX,ndcY)=>{
+   const id=scene()?.pick?.(ndcX,ndcY,raycaster)
+   if(id&&id.startsWith(s.target)&&got<s.count)collect(x,y)
+  }
+ }
+ function order(s){
+  ask(title(),L(s.intro))
+  const line=document.createElement('div');line.className='s-verse';line.dir='rtl';line.lang='ar'
+  const pool=document.createElement('div');pool.className='s-words';pool.dir='rtl';pool.lang='ar'
+  $('choices').append(line,pool)
+  let next=0
+  const chips=s.words.map((w,k)=>[w,k]).sort(()=>Math.random()-.5)
+  for(const [w,k] of chips){
+   const b=document.createElement('button');b.textContent=w;b.lang='ar'
+   b.onclick=()=>{
+    if(k!==next){
+     cur.missed=true;chime([220])
+     b.animate([{transform:'translateX(-8px)'},{transform:'translateX(8px)'},{transform:'none'}],{duration:300})
+     return
+    }
+    next++;chime([523,784]);burstFrom(b,8)
+    const word=document.createElement('span');word.textContent=w;line.append(word,' ')
+    b.remove()
+    if(next===s.words.length){
+     pool.remove();line.classList.add('whole')
+     reference(s.ref)
+     if(english&&s.meaning){const m=document.createElement('p');m.className='s-meaning';m.textContent=s.meaning[0];$('choices').append(m)}
+     speak(s.words.join(' '))
+     button(L(storyCopy.next),'sunrise',forward)
+    }
+   }
+   pool.append(b)
+  }
+ }
+ function finish(){
+  const {i,missed}=cur
+  journey.complete(i,!missed)
+ }
+ function tapAt(e){
+  if(!cur?.tap)return false
+  const r=$('world').getBoundingClientRect()
+  cur.tap(e.clientX,e.clientY,(e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1)
+  return true
+ }
+ function refresh(){if(cur)step()}
+ return {journey,begin,stop,tapAt,refresh,playing:()=>!!cur,showMap:()=>journey.showMap(cur?.i)}
+}
+
+const prophets=createStoryPlayer(prophetsWorld)
+globalThis.storyPlayer=prophets
+// Home menu entry for the new world.
+{
+ const b=document.createElement('button')
+ b.id='prophetsStart';b.className='big';b.dataset.icon='book'
+ b.innerHTML=icon('book')+storyCopy.open[0]
+ b.onclick=()=>{chime();prophets.journey.showMap()}
+ $('start').after(b)
+}

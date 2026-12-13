@@ -3,7 +3,7 @@
 const root=new URL(self.registration.scope)
 // Pages may serve multiple apps under one origin. Retire only our own scope's cache.
 const prefix=root.pathname==='/'?'umrah-v':'umrah@'+root.pathname+'-v'
-const CACHE=prefix+'8'
+const CACHE=prefix+'9'
 const files=[
  "index.html",
  "manifest.json",
@@ -27,6 +27,14 @@ const files=[
  "language.js",
  "voice.js",
  "atlas.js",
+ "story.js",
+ "worlds/prophets.js",
+ "worlds/story-kit.js",
+ "worlds/nuh.js",
+ "worlds/ibrahim.js",
+ "worlds/yusuf.js",
+ "worlds/yunus.js",
+ "fitra/characters/series/grandpa-reda.webp",
  "icons/hudhud-192.png",
  "icons/hudhud-512.png",
  "icons/hudhud-maskable.png",

@@ -9,8 +9,41 @@ function journeyClip(text){
  const id=journeyLines[text]
  return id?journeyAudio[english?'en':'ar'][id]:''
 }
+// A short burst of stars and confetti from a point on screen. Purely decorative.
+function burst(x,y,count=18){
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches)return
+ const layer=document.createElement('div')
+ layer.className='j-burst';layer.setAttribute('aria-hidden','true')
+ if(layer.showPopover){layer.popover='manual';document.body.append(layer);layer.showPopover()}
+ else (pop.open?pop:document.body).append(layer)
+ const colors=['#ffca37','#2fa36b','#f08aa6','#9b7fd1','#56c8c6','#ff8a3d']
+ for(let k=0;k<count;k++){
+  const bit=document.createElement('i'),a=Math.PI*2*k/count+Math.random()*.5,d=70+Math.random()*90
+  bit.textContent=k%3?'':'★'
+  bit.style.cssText='left:'+x+'px;top:'+y+'px;background:'+(k%3?colors[k%6]:'none')+';color:'+colors[k%6]
+  layer.append(bit)
+  bit.animate([{transform:'translate(-50%,-50%) scale(.3)',opacity:1},{transform:'translate(calc(-50% + '+Math.cos(a)*d+'px),calc(-50% + '+(Math.sin(a)*d-30)+'px)) rotate('+(Math.random()*540-270)+'deg) scale(1)',opacity:1,offset:.6},{transform:'translate(calc(-50% + '+Math.cos(a)*d*1.15+'px),calc(-50% + '+(Math.sin(a)*d+60)+'px)) scale(.8)',opacity:0}],{duration:900+Math.random()*300,easing:'cubic-bezier(.2,.7,.3,1)',fill:'forwards'})
+ }
+ setTimeout(()=>layer.remove(),1300)
+}
+function burstFrom(el,count){
+ if(!el?.isConnected)return
+ const r=el.getBoundingClientRect()
+ burst(r.left+r.width/2,r.top+r.height/2,count)
+}
 function createJourney(config){
  const {levels,id}=config,final=levels.length-1,storageKey='fitra.worlds.1'
+ // A world may bring its own texts and recordings; shared labels fall back to journeyText.
+ const T=(key,i)=>{
+  const src=config.text?.[key]
+  if(!src)return jt(key,i)
+  return (i===undefined?src:src[i])[english?1:0]
+ }
+ const clip=key=>{
+  const lang=english?'en':'ar',group=key.replace(/\d+$/,'')
+  if(config.audio)return config.audio[lang]?.[key]||''
+  return config.text?.[group]?'':journeyAudio[lang][key]
+ }
  const num=n=>english?String(n):digits(n)
  let data={worlds:{}}
  try{const raw=JSON.parse(localStorage.getItem(storageKey));if(raw?.worlds?.constructor===Object)data=raw}catch{}
@@ -20,7 +53,7 @@ function createJourney(config){
  const count=i=>[1,2,4].filter(bit=>flags(i)&bit).length
  const total=()=>levels.reduce((a,_,i)=>a+count(i),0)
  const done=i=>!!(flags(i)&1)
- const unlocked=i=>Number.isInteger(i)&&i>=0&&i<=final&&(i<=(progress.legacyReached||0)||levels.slice(0,i).every((_,j)=>done(j)||j<(progress.legacyReached||0)))
+ const unlocked=i=>Number.isInteger(i)&&i>=0&&i<=final&&!levels[i].soon&&(i<=(progress.legacyReached||0)||levels.slice(0,i).every((_,j)=>done(j)||j<(progress.legacyReached||0)))
  const current=()=>{const i=levels.findIndex((_,j)=>j>=(progress.legacyReached||0)&&!done(j));return i<0?final:i}
  function persist(){try{localStorage.setItem(storageKey,JSON.stringify(data))}catch{}}
  function day(){const d=new Date();return Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000)}
@@ -42,6 +75,7 @@ function createJourney(config){
   lock:'M5 10h14v11H5zM8 10V7a4 4 0 0 1 8 0v3m-4 5v2',
   calendar:'M3 5h18v16H3zM7 3v5M17 3v5M3 11h18M8 16l3 2 5-5',tick:'M4 12l5 6L20 6'
  }
+ Object.assign(glyphs,config.glyphs)
  const glyph=k=>'<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+glyphs[k]+'"/></svg>'
  const stars=i=>'<span class="medals" dir="ltr">'+[1,2,4].map(bit=>'<b class="'+(flags(i)&bit?'won':'')+'">★</b>').join('')+'</span>'
  const btn=(key,content,cls='')=>'<button id="j-'+key+'" class="'+cls+'">'+content+'</button>'
@@ -49,6 +83,7 @@ function createJourney(config){
  const bird=()=>originalBird
  const view=(mode,title,html)=>{
   modal(title,html,'journey '+mode)
+  pop.dataset.world=id
   // Every journey panel offers the same one-tap way back to the main menu.
   let top=$('j-top')
   if(!top){
@@ -56,14 +91,14 @@ function createJourney(config){
    top.onclick=()=>{chime();home()}
    $('close').before(top)
   }
-  top.setAttribute('aria-label',jt('home'));top.title=jt('home')
+  top.setAttribute('aria-label',T('home'));top.title=T('home')
   pop.scrollTop=0
  }
  let panelVoice=-1
  function say(key){
   const [,group,n]=key.match(/^(.*?)(\d*)$/)
-  const line=jt(group,n===''?undefined:Number(n))
-  speak(line,false,journeyAudio[english?'en':'ar'][key]);panelVoice=voiceId
+  const line=T(group,n===''?undefined:Number(n))
+  speak(line,false,clip(key));panelVoice=voiceId
  }
  const landscape=`<svg class="j-land" viewBox="0 0 660 1100" preserveAspectRatio="none" aria-hidden="true">
  <defs>
@@ -88,23 +123,29 @@ function createJourney(config){
   const path=xs.map((x,i)=>i?'C'+xs[i-1]+' '+(y(i)+49)+' '+x+' '+(y(i)+49)+' '+x+' '+y(i):'M'+x+' '+y(i)).join(' ')
   const nodes=levels.map((l,i)=>{
    const status=!unlocked(i)?'locked':done(i)?'again':'ready'
-   return '<button data-level="'+i+'" class="j-node '+status+(i===final?' j-full':'')+'" style="left:'+xs[i]+'%;top:'+y(i)+'px" '+(status==='locked'?'disabled':'')+' aria-label="'+jt('levels',i)+' · '+jt(status)+' · '+num(count(i))+'/3">'+
+   return '<button data-level="'+i+'" class="j-node '+status+(i===final?' j-full':'')+'" style="left:'+xs[i]+'%;top:'+y(i)+'px" '+(status==='locked'?'disabled':'')+' aria-label="'+T('levels',i)+' · '+T(status)+' · '+num(count(i))+'/3">'+
     '<span class="j-coin">'+glyph(status==='locked'?'lock':l.icon)+'<small>'+num(i+1)+'</small></span>'+
-    '<span class="j-name">'+jt('levels',i)+'</span>'+(done(i)?stars(i):'')+'</button>'
+    '<span class="j-name">'+T('levels',i)+(l.soon?' · '+T('soon'):'')+'</span>'+(done(i)?stars(i):'')+'</button>'
   }).join('')
-  const nav=btn('help',icon('book'))+btn('resume',active?jt('resume'):jt('back'),'aqua')
-  view('j-map',jt('world'),`<div class="j-stats"><span title="${jt('stars')}">⭐ <b dir="ltr">${num(total())} / ${num(3*levels.length)}</b></span><span title="${jt('days')}">${glyph('calendar')} ${num(streak())}</span>${btn('passport',icon('book')+jt('passport'))}</div>
+  const nav=btn('help',icon('book'))+btn('resume',active?T('resume'):T('back'),'aqua')
+  view('j-map',T('world'),`<div class="j-stats"><span title="${T('stars')}">⭐ <b dir="ltr">${num(total())} / ${num(3*levels.length)}</b></span><span title="${T('days')}">${glyph('calendar')} ${num(streak())}</span>${btn('passport',icon('book')+T('passport'))}</div>
    <div class="j-scroll"><div class="j-atlas">${landscape}
    <svg class="j-road" viewBox="0 0 100 1100" preserveAspectRatio="none"><path d="${path}"/><path d="${path}"/></svg>
-   <div class="j-gate">${glyph('gate')}<strong>${jt('nextWorld')}</strong><span>${done(final)?'✓':'🔒'} ${jt('soon')}</span></div>
-   ${nodes}<button id="j-bird" aria-label="${jt('fly')}" style="left:${xs[here]}%;top:${y(here)}px"><img src="${bird()}" alt=""></button></div></div>
+   <div class="j-gate">${glyph('gate')}<strong>${T('nextWorld')}</strong><span>${done(final)?'✓':'🔒'} ${T('soon')}</span></div>
+   ${nodes}<button id="j-bird" aria-label="${T('fly')}" style="left:${xs[here]}%;top:${y(here)}px"><img src="${bird()}" alt=""></button></div></div>
    <div class="j-nav">${nav}</div>`)
   const sc=pop.querySelector('.j-scroll'),guide=$('j-bird')
   sc.scrollTop=y(here)-sc.clientHeight*.58
+  const fresh=Number.isInteger(from)&&from!==here&&done(from)&&!done(here)&&unlocked(here)
+  if(fresh){
+   const node=pop.querySelector('[data-level="'+here+'"]')
+   node.classList.add('j-new')
+   setTimeout(()=>{chime([659,784,1047]);burstFrom(node,16)},820)
+  }
   if(Number.isInteger(from)&&from!==here&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
    guide.animate([{transform:'translate('+((xs[from]-xs[here])*sc.clientWidth/100)+'px,'+(y(from)-y(here))+'px) rotate(-14deg)'},{transform:'translateY(-12px) rotate(7deg)'},{transform:'none'}],{duration:850,easing:'ease-out'})
   }
-  $('j-help').setAttribute('aria-label',jt('help'))
+  $('j-help').setAttribute('aria-label',T('help'))
   on('resume',()=>active&&run.pending?results():pop.close());on('help',about)
   on('bird',()=>{say('fly');guide.animate([{transform:'translateY(-12px)'},{transform:'none'}],400)})
   on('passport',passport)
@@ -180,6 +221,7 @@ function createJourney(config){
   if(!unlocked(i))return
   if(active&&!run.pending&&run.i===i&&stage!=='done'){pop.close();return}
   transition(()=>{
+   if(config.play){pop.close();config.play(i);return}
    if(active)save()
    pop.close();start(false,i)
   })
@@ -197,21 +239,22 @@ function createJourney(config){
   save();results()
  }
  function fact(i){
-  return '<div class="j-fact"><div class="j-seal">'+glyph(levels[i].icon)+'</div><h3>'+jt('levels',i)+'</h3><p>'+jt('facts',i)+'</p>'+btn('read',icon('sound')+jt('readCard'))+'</div>'
+  return '<div class="j-fact"><div class="j-seal">'+glyph(levels[i].icon)+'</div><h3>'+T('levels',i)+'</h3><p>'+T('facts',i)+'</p>'+btn('read',icon('sound')+T('readCard'))+'</div>'
  }
  function results(){
   const i=run.i
   const portrait=i===final?friendImages.present:bird()
   const missing=!(flags(i)&4)
-  const scores=journeyText.starLabels.map((_,j)=>'<div class="'+(flags(i)&(1<<j)?'won':'')+'"><b>★</b>'+jt('starLabels',j)+'</div>').join('')
-  view('j-detail j-summary',jt('levels',i),`<div class="j-congrats"><img src="${portrait}" alt="">${jt(i===final?'victory':'reward')}</div>
+  const scores=journeyText.starLabels.map((_,j)=>'<div class="'+(flags(i)&(1<<j)?'won':'')+'"><b>★</b>'+T('starLabels',j)+'</div>').join('')
+  view('j-detail j-summary',T('levels',i),`<div class="j-congrats"><img src="${portrait}" alt="">${T(i===final?'victory':'reward')}</div>
    <div class="j-score">${scores}</div>${fact(i)}<div class="j-nextrow">
-    ${missing?btn('quiz',jt('challenge')):''}${btn('next',icon('map')+jt('map'),'aqua')}</div>`)
+    ${missing?btn('quiz',T('challenge')):''}${btn('next',icon('map')+T('map'),'aqua')}</div>`)
   if(missing)on('quiz',()=>{run.quiz={at:0,wrong:[]};save();challenge()})
   // The child chooses the next circle on the map; nothing starts by itself.
   on('next',()=>transition(()=>showMap(i)))
   on('read',()=>say('facts'+i))
   say(i===final?'victory':'reward')
+  setTimeout(()=>burstFrom(pop.querySelector('.j-score .won:last-of-type')||pop.querySelector('.j-score'),24),420)
  }
  function challenge(){
   const i=run.i,q=run.quiz,items=config.quizzes[i]
@@ -222,17 +265,17 @@ function createJourney(config){
    const corrections=q.wrong.map(n=>{
     const key=config.corrections[n]||'quiz'+n
     const [,group,num]=key.match(/^([a-z]+)(\d+)$/)
-    return '<div class="j-correction"><small>'+jt('quiz',n)+' · '+jt(config.corrections[n]?'no':'yes')+'</small><p>'+jt(group,+num)+'</p><button data-explain="'+key+'" aria-label="'+jt('listen')+'">'+icon('sound')+'</button></div>'
+    return '<div class="j-correction"><small>'+T('quiz',n)+' · '+T(config.corrections[n]?'no':'yes')+'</small><p>'+T(group,+num)+'</p><button data-explain="'+key+'" aria-label="'+T('listen')+'">'+icon('sound')+'</button></div>'
    }).join('')
-   view('j-detail j-review',jt('check'),corrections+btn('done',jt('end'),'aqua'))
+   view('j-detail j-review',T('check'),corrections+btn('done',T('end'),'aqua'))
    for(const b of pop.querySelectorAll('[data-explain]'))b.onclick=()=>say(b.dataset.explain)
    on('done',results)
    return
   }
   const n=items[q.at]
-  view('j-detail j-quiz',jt('challenge'),`<div class="j-prompt"><img src="${friendImages.noor}" alt=""><span>${jt('noorIntro')}</span></div>
-   <button id="j-swipe" aria-label="${jt('listen')}"><small dir="ltr">${num(q.at+1)} / ${num(items.length)}</small>${jt('quiz',n)}${icon('sound')}</button>
-   <div class="j-options" dir="ltr">${btn('no','← '+jt('no'))}${btn('yes',jt('yes')+' →','aqua')}</div>${btn('skip',jt('skip'))}`)
+  view('j-detail j-quiz',T('challenge'),`<div class="j-prompt"><img src="${friendImages.noor}" alt=""><span>${T('noorIntro')}</span></div>
+   <button id="j-swipe" aria-label="${T('listen')}"><small dir="ltr">${num(q.at+1)} / ${num(items.length)}</small>${T('quiz',n)}${icon('sound')}</button>
+   <div class="j-options" dir="ltr">${btn('no','← '+T('no'))}${btn('yes',T('yes')+' →','aqua')}</div>${btn('skip',T('skip'))}`)
   const card=$('j-swipe')
   function submit(value){
    if(!card.isConnected)return
@@ -261,21 +304,27 @@ function createJourney(config){
  function miss(){run.missed=true;save()}
  function snapshot(){return {...run}}
  function passport(){
-  const tiles=levels.map((l,i)=>'<button data-card="'+i+'" '+(done(i)?'':'disabled')+'>'+glyph(done(i)?l.icon:'lock')+jt('levels',i)+stars(i)+'</button>').join('')
-  view('j-detail j-album',jt('passport'),'<h3>'+jt('album')+'</h3><div class="j-tiles">'+tiles+'</div><p>'+jt('rules')+'</p>'+btn('back',jt('back'),'aqua'))
+  const tiles=levels.map((l,i)=>'<button data-card="'+i+'" '+(done(i)?'':'disabled')+'>'+glyph(done(i)?l.icon:'lock')+T('levels',i)+stars(i)+'</button>').join('')
+  view('j-detail j-album',T('passport'),'<h3>'+T('album')+'</h3><div class="j-tiles">'+tiles+'</div><p>'+T('rules')+'</p>'+btn('back',T('back'),'aqua'))
   for(const tile of pop.querySelectorAll('[data-card]'))tile.onclick=()=>{
    const i=Number(tile.dataset.card)
    if(!done(i))return
-   view('j-detail j-card',jt('album'),fact(i)+btn('back',jt('back'),'aqua'))
+   view('j-detail j-card',T('album'),fact(i)+btn('back',T('back'),'aqua'))
    on('back',passport);on('read',()=>say('facts'+i));say('facts'+i)
   }
   on('back',()=>showMap())
  }
  pop.addEventListener('close',()=>{
-  if(pop.open||!pop.classList.contains('journey'))return
+  if(pop.open||!pop.classList.contains('journey')||pop.dataset.world!==id)return
+  if(config.play){if(panelVoice===voiceId)speak('');config.closed?.(run.pending);run.pending=false;return}
   if(panelVoice===voiceId)speak('')
   if(active&&run.pending&&stage!=='done')home()
   else if(active&&run.pending&&stage==='done'){run.pending=false;delete run.quiz;save()}
  })
- return {showMap,award,flags,current,unlocked,total,streak,advance,begin,snapshot,results,miss,restorePanel,migrate}
+ function complete(i,perfect){
+  award(i,perfect)
+  run={i,pending:true,missed:!perfect}
+  results()
+ }
+ return {showMap,complete,award,flags,current,unlocked,total,streak,advance,begin,snapshot,results,miss,restorePanel,migrate}
 }

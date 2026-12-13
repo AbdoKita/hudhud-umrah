@@ -136,6 +136,7 @@ function save(){
  try{localStorage.setItem(key,JSON.stringify({stage,gender,playerId,companions,lap,f,run:journey.snapshot()}))}catch{}
 }
 function home(){
+ globalThis.storyPlayer?.stop()
  cancelPraise()
  save();clearInputs();active=false;speak('')
  if(pop.open)pop.close()
@@ -154,7 +155,8 @@ const journey=createJourney(umrahWorld)
 journey.migrate(saved())
 $('openMap').append(journeyText.short[0])
 enText[journeyText.short[0]]=journeyText.short[1]
-$('openMap').onclick=$('map').onclick=()=>journey.showMap()
+$('openMap').onclick=()=>journey.showMap()
+$('map').onclick=()=>globalThis.storyPlayer?.playing()?storyPlayer.showMap():journey.showMap()
 function start(fresh=false,selection=null){
  if(typeof landmarkData==='undefined')return mobile.whenReady(()=>start(fresh,selection))
  const d=journey.begin(fresh?null:saved(),selection,fresh)
@@ -238,7 +240,8 @@ function celebrateAnswer(button,next){
  clearTimeout(restore)
  praiseNext=next
  for(const b of $('choices').querySelectorAll('button'))b.disabled=true
- button.classList.add('aqua')
+ button.classList.add('aqua','j-right')
+ burstFrom(button,20)
  restoreGuide()
  congratulate($('choices').querySelector('.noor'))
  waitForNoor()
@@ -310,6 +313,7 @@ function toggleLanguage(){
  guideClips=english?narrationEn:narration
  refresh()
  world?.relabel()
+ if(globalThis.storyPlayer?.playing()){storyPlayer.refresh();return}
  if(!active||free)return
  if(stage==='choose')showIntro()
  else if(praiseNext){
@@ -508,6 +512,7 @@ $('auto').onclick=()=>auto(!autowalk)
 $('view').onclick=()=>note(['خلف الشخصية','بعينيك','من أعلى'][world.view()])
 let drag=null
 $('world').onpointerdown=e=>{
+ if(!pop.open&&globalThis.storyPlayer?.tapAt(e))return
  if(!active||pop.open)return
  drag=[e.clientX,e.clientY];$('world').setPointerCapture(e.pointerId)
 }
@@ -625,6 +630,7 @@ function frame(now){
  if(document.hidden){frameId=0;return}
  frameId=requestAnimationFrame(frame)
  const dt=Math.min((now-last)/1000,.1);last=now
+ if(globalThis.storyPlayer?.playing()){if(!pop.open)world.draw(dt,0,0,0,false);return}
  if(!active||pop.open||document.hidden)return
  if(free){tickTour(dt);return}
  const moving=walking()&&update(dt)

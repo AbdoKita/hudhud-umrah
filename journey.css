@@ -134,3 +134,28 @@ html[dir=ltr] .j-veil img{animation-name:j-fly-ltr}
 /* Hudhud perches above the current circle so the stage name stays readable */
 .journey #j-bird{translate:30px -104%}
 @media(max-width:370px){.journey #j-bird{translate:26px -104%}}
+/* Juice: springy presses, celebrations, idle life */
+#choices button,.journey button:not(#j-swipe):not(.j-node):not(#j-bird),.actions button,#tools button{transition:transform .18s cubic-bezier(.3,1.6,.5,1),filter .15s}
+#choices button:active,.journey button:not(#j-swipe):not(.j-node):not(#j-bird):active,.actions button:active,#tools button:active{transform:scale(.9);filter:brightness(1.06)}
+.j-node:active .j-coin{transform:scale(.9)}
+.j-node .j-coin{transition:transform .2s cubic-bezier(.3,1.6,.5,1)}
+#choices button.j-right{animation:j-jump .5s cubic-bezier(.3,1.6,.5,1)}
+@keyframes j-jump{0%{transform:scale(1)}35%{transform:scale(1.14) translateY(-6px)}70%{transform:scale(.97)}100%{transform:none}}
+.j-node.j-new .j-coin{animation:j-unlock .9s .55s cubic-bezier(.3,1.7,.5,1) both}
+@keyframes j-unlock{0%{transform:scale(.4) rotate(-25deg);filter:grayscale(1)}60%{transform:scale(1.25) rotate(6deg)}100%{transform:none}}
+.j-congrats img{animation:j-hop 1.6s ease-in-out infinite}
+@keyframes j-hop{0%,100%{transform:none}20%{transform:translateY(-10px) rotate(-6deg)}40%{transform:none}}
+#speak img{animation:j-bob 3.2s ease-in-out infinite;transform-origin:50% 90%}
+@keyframes j-bob{0%,100%{transform:none}50%{transform:translateY(-3px) rotate(-3deg)}}
+.j-burst{position:fixed;inset:0;width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:none;pointer-events:none;overflow:visible;z-index:100}
+.j-burst i{position:fixed;width:9px;height:13px;border-radius:3px;font:900 22px/1 Arial;display:grid;place-items:center;text-shadow:0 1px 0 #0003}
+@media(prefers-reduced-motion:reduce){.j-congrats img,#speak img,.j-node.j-new .j-coin,#choices button.j-right{animation:none}}
+/* Story worlds: source line, verse builder */
+#choices .s-ref{flex-basis:100%;text-align:center;font:700 13px/1.4 body,Arial;color:#0b5e47;background:#fff9e9e6;border-radius:12px;padding:3px 10px;width:max-content;margin:0 auto;box-shadow:0 2px 4px #0002}
+#choices .s-verse{flex-basis:100%;min-height:58px;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px;padding:8px 12px;border-radius:18px;background:#fff9e9f2;border:3px dashed #e0b85a;font:700 clamp(22px,5vw,32px)/1.6 body,'Amiri',serif;color:#0b4a3a}
+#choices .s-verse span{animation:j-jump .45s cubic-bezier(.3,1.6,.5,1)}
+#choices .s-verse.whole{border-style:solid;border-color:#2fa36b;background:#f1fff6f2;box-shadow:0 0 0 6px #2fa36b33}
+#choices .s-words{flex-basis:100%;display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+#choices .s-words button{font:700 clamp(20px,4.6vw,28px)/1.5 body,serif;padding:6px 14px;background:#fffdf5}
+#choices .s-meaning{flex-basis:100%;text-align:center;font-size:15px;color:#29414a;background:#fffe;border-radius:12px;padding:4px 10px;margin:0}
+#prophetsStart{background:linear-gradient(#9b7fd1,#7a5fb8);color:#fff;box-shadow:0 5px #5b438f}

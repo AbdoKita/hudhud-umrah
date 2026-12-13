@@ -832,9 +832,13 @@ function createWorld() {
  halo.rotation.x=-PI/2
  let area='',mode='choose',kid=hero('adam'),perspective=0,yaw=0,pitch=0,walkingTime=0,elapsed=0
  let valley
+ // Story scenes register in storyScenes (worlds/*.js) and are built on first use.
+ const stories={}
+ const story=()=>mode.startsWith('scene:')?stories[mode.slice(6)]:null
  function set(next,gender,freeArea,id=gender==='girl'?'maryam':'adam',family=[]){
    mode=next
    if(mode==='hajar'){valley??=makeValley(T);return}
+   if(mode.startsWith('scene:')){const key=mode.slice(6);stories[key]??=storyScenes[key](T);return}
    const which=freeArea||(mode==='choose'||mode==='family'||mode==='miqat'?'miqat':mode==='approach'||mode==='enter'?'entrance':mode==='sai'||mode==='safa'||mode==='finish'?'gallery':'haram')
    if(!groups[which])groups[which]=({miqat:()=>gate(true),entrance:()=>gate(false),gallery,haram,market,aqsa:()=>holyCity(true),madina:()=>holyCity(false),pillars,qibli:()=>pillars(true)})[which]()
    if(area!==which){
@@ -889,6 +893,7 @@ function createWorld() {
  }
  function draw(dt,f,lane,lap,moving,turn=0,free=null,lag=0){
    if(mode==='hajar'){valley(renderer,camera.aspect,lap,dt);return}
+   if(story()){story().draw(renderer,camera.aspect,dt);return}
    elapsed+=dt
    const t=elapsed,portrait=camera.aspect<1,walking=['approach','tawaf','sai','align'].includes(mode)
    let [x,z,angle]=path(f,lane,lap);if(mode==='direction')angle=Math.atan2(5.4,5.8)+PI
@@ -1028,7 +1033,7 @@ function createWorld() {
    }
    renderer.render(scene,camera)
  }
- return {set,draw,previewFamily,relabel(){redrawSigns.forEach(draw=>draw())},pickColumn(x,y){
+ return {set,draw,story,previewFamily,relabel(){redrawSigns.forEach(draw=>draw())},pickColumn(x,y){
     const ray=new T.Raycaster()
     ray.setFromCamera(new T.Vector2(2*x/canvas.clientWidth-1,1-2*y/canvas.clientHeight),camera)
     let first=Infinity,idx=-1
