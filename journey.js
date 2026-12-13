@@ -110,6 +110,8 @@ function createJourney(config){
  let panelVoice=-1
  function say(key){
   const [,group,n]=key.match(/^(.*?)(\d*)$/)
+  // Story worlds keep Hudhud's Umrah lines (map cue, flight) silent; their narrator speaks instead.
+  if(config.quiet?.includes(group))return
   const line=T(group,n===''?undefined:Number(n))
   speak(line,false,clip(key));panelVoice=voiceId
  }

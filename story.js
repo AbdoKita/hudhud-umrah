@@ -26,15 +26,19 @@ function quietScene(T){
 
 function createStoryPlayer(config){
  // Closing the summary or the map after a finished stage returns to the main menu.
- const journey=createJourney({...config,play:i=>begin(i),closed:pending=>{if(pending)home()}})
+ const journey=createJourney({...config,quiet:['mapCue','fly'],play:i=>begin(i),closed:pending=>{if(pending)home()}})
  const raycaster=new THREE.Raycaster()
  let cur=null
  function scene(){return world?.story()}
  function begin(i){
   const level=config.levels[i],steps=config.stories[level.id]
   if(!steps)return
-  if(typeof landmarkData==='undefined')return mobile.whenReady(()=>begin(i))
-  try{world??=createWorld()}catch(e){console.error(e);return}
+  // Story scenes build their own geometry and never read the Umrah landmarks.
+  try{world??=createWorld()}catch(e){
+   console.error(e)
+   modal('العرض ثلاثي الأبعاد غير متاح','<p>تحتاج اللعبة إلى WebGL. جرّب متصفحًا حديثًا مع تشغيل تسريع الرسومات. يمكنك استكشاف الصور من القائمة الرئيسية.</p>')
+   return
+  }
   storyScenes[level.id]??=quietScene
   cur={i,level,steps,at:0,missed:false}
   active=false;cancelPraise();clearInputs()
