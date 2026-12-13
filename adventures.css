@@ -1,0 +1,90 @@
+/* Cover and menu only. Let the artwork keep its square frame at every aspect ratio. */
+#home{
+ display:grid;direction:ltr;isolation:isolate;
+ background:radial-gradient(ellipse at 12% 24%,#aee5f4 0,transparent 55%),
+  radial-gradient(ellipse at 88% 108%,#168d74 2%,transparent 55%),linear-gradient(140deg,#3fafe3,#147bbb 65%,#075778);
+ grid-template-columns:minmax(0,55fr) minmax(0,45fr);
+ grid-template-rows:minmax(0,1fr) auto;
+ grid-template-areas:"art menu" "install menu";
+ align-items:center;justify-items:center;
+ padding:calc(var(--top) + 54px) var(--right) var(--bottom) var(--left);
+ gap:6px 2vw
+}
+#home:before{
+ content:"";position:absolute;inset:0;pointer-events:none;z-index:-2;
+ background:repeating-conic-gradient(from 28deg at 28% 52%,#fff1 0deg 8deg,transparent 8deg 22deg);
+ mask-image:linear-gradient(90deg,#000,transparent 90%)
+}
+#home .adventureArt{
+ grid-area:art;position:relative;align-self:stretch;justify-self:stretch;
+ min-height:0;min-width:0;container-type:size;pointer-events:none
+}
+.adventureArt:before{
+ content:"";position:absolute;inset:0;margin:auto;box-sizing:border-box;
+ width:min(100cqw,100cqh);height:min(100cqw,100cqh);
+ border-radius:clamp(24px,6vmin,76px);background:#75cef2 url(cover.png) center/cover no-repeat;
+ border:clamp(3px,.55vmin,7px) solid #fffae3;
+ box-shadow:0 5px 0 #096389,0 12px 27px #04436750
+}
+#dust{pointer-events:none;z-index:-1}
+#home .menu,#home .menu:has(#restart:not([hidden])){
+ grid-area:menu;position:static;transform:none;width:100%;min-width:0;
+ --size:min(8.5vw,10.2dvh);justify-content:center;align-self:center
+}
+html[lang=ar] #home :is(.menu,#installBox,#about){direction:rtl}
+#home #fitraLogo{height:clamp(45px,9vh,105px);padding:6px 15px 8px;margin-bottom:clamp(8px,1.8vh,19px)}
+#home .menu .brand{font-size:var(--size);transform:rotate(-3deg)}
+#home .brand h1{line-height:.93}
+#home .brand strong{display:block}
+html[lang=en] #home .menu .brand{font-size:min(5.3vw,6.8dvh);letter-spacing:-.04em}
+#home .menu #fitraByline,html[lang=en] #home .menu #fitraByline{margin:clamp(9px,1.9vh,20px) auto;font-size:clamp(14px,2.2vh,22px)}
+#home .menu .actions{width:min(92%,390px);margin:0;gap:clamp(9px,1.7vh,17px)}
+#home .menu .actions>.big{font-size:clamp(16px,min(2.4vw,3.3vh),30px)}
+#home #installBox,html[lang=en] #home #installBox{
+ grid-area:install;position:static;transform:none;max-width:100%;margin:0;gap:6px;z-index:1
+}
+#home #installBox:not(:has(:not([hidden]):is(#installGame,#offlineStatus))){display:none}
+#home #about,#home:has(#restart:not([hidden])) #about{top:var(--top);right:var(--right);left:auto}
+@media(orientation:portrait){
+ #home{
+  grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto auto;
+  grid-template-areas:"logo brand" "logo byline" "art art" "install install" "actions actions";
+  gap:8px 6px;padding:calc(var(--top) + 58px) var(--right) calc(var(--bottom) + 6px) var(--left)
+ }
+ #home .menu{display:contents}
+ #home .menu #fitraLogo{grid-area:logo;height:clamp(39px,7.2dvh,75px);padding:4px 9px 6px;margin:0}
+ #home .menu .brand{grid-area:brand;transform:rotate(-1deg);font-size:min(11.5vw,6.7dvh)}
+ #home .menu .brand strong{display:inline}
+ #home .menu .shiny,#home .menu .sparkles{display:none}
+ html[lang=en] #home .menu .brand{font-size:min(6.1vw,4.1dvh)}
+ html[lang=en] #home .brand strong{font-size:1em}
+ #home .menu #fitraByline,html[lang=en] #home .menu #fitraByline{grid-area:byline;margin:0 auto 3px;font-size:clamp(13px,1.95vh,19px)}
+ #home .menu .actions{grid-area:actions;width:min(91%,396px);gap:clamp(8px,1.35vh,13px)}
+ #home .menu .actions>.big{font-size:clamp(18px,2.75vh,24px);padding:6px 9px}
+ #home #installBox{margin-block:3px;gap:4px}
+ #home #offlineStatus{font-size:12px}
+}
+@media(orientation:landscape) and (max-height:620px){
+ #home{grid-template-columns:1fr 1fr;gap:4px 10px;padding-bottom:max(12px,var(--safeBottom))}
+ #home .menu,#home .menu:has(#restart:not([hidden])){
+  display:grid;grid-template-columns:auto 1fr;grid-template-areas:"logo brand" "logo byline" "actions actions";
+  grid-template-rows:auto auto auto;gap:6px 4px;align-content:center;justify-items:center;width:min(100%,410px)
+ }
+ #home .menu #fitraLogo,#home .menu:has(#restart:not([hidden])) #fitraLogo{grid-area:logo;box-sizing:content-box;margin:0;height:clamp(34px,10vh,55px);padding:4px 8px 6px}
+ #home .menu .brand,#home .menu:has(#restart:not([hidden])) .brand{grid-area:brand;font-size:min(5.1vw,9.6vh);transform:none}
+ #home .menu .brand strong{display:inline}
+ html[lang=en] #home .menu .brand,html[lang=en] #home .menu:has(#restart:not([hidden])) .brand{font-size:min(2.85vw,5.7vh)}
+ html[lang=en] #home .menu .brand strong{font-size:1em}
+ #home .sparkles,#home .shiny{display:none}
+ #home .menu #fitraByline,html[lang=en] #home .menu #fitraByline,#home .menu:has(#restart:not([hidden])) #fitraByline{grid-area:byline;font-size:13px;margin:0;padding:2px 9px}
+ #home .menu .actions,#home .menu:has(#restart:not([hidden])) .actions{grid-area:actions;width:100%;gap:7px}
+ #home .menu .actions button{padding:3px 5px;line-height:1.14}
+ #home .menu .actions>.big{font-size:16px}
+ #home #installBox{gap:3px}
+}
+@media(orientation:landscape) and (max-height:380px){
+ #home .menu:has(#restart:not([hidden])) .actions{grid-template-columns:1fr 1fr}
+ #home .menu:has(#restart:not([hidden])) .actions>.big{font-size:14px}
+ #home .menu:has(#restart:not([hidden])) .routePair{grid-column:1/-1;grid-row:2}
+ #home .menu:has(#restart:not([hidden])) #restart{grid-column:1/-1}
+}

@@ -1,0 +1,606 @@
+// Arabic is the source language for these labels and the narration cue IDs.
+let english=false
+try{english=localStorage.getItem('umrah.language')==='en'}catch{}
+// Both introductions follow the language selected in the toolbar.
+const hudhudIntro={
+ ar:{
+  title:'مرحبًا، أنا هُدهُد!',
+  text:'أنا من أصحاب أكاديمية فِطْرَة، مع آدم ومريم وزين وجنى، وحكيم ونور. أُحبّ الاستكشاف ونقل الأخبار، مثل الهدهد في قصة نبيّ الله سليمان عليه السلام في القرآن. سأكون دليلك في رحلة العمرة. اختر شخصيّتك لنبدأ!',
+  replay:'أعد سماع هُدهُد'
+ },
+ en:{
+  title:'Hi, I’m Hudhud!',
+  text:'I’m one of the friends at FITRA ACADEMY, with Adam, Maryam, Zain and Jana, and Hakim and Noor. Like the hoopoe in the story of Prophet Sulayman (peace be upon him) in the Quran, I love exploring and sharing news. I’ll guide you through Umrah. Choose your character and let’s begin!',
+  replay:'Replay Hudhud’s introduction'
+ }
+}
+const languageSwitch={ar:{label:'EN',title:'التبديل إلى الإنجليزية'},en:{label:'عربي',title:'Switch to Arabic'}}
+const mobileCopy={
+ "install": "ثبّت اللعبة على جهازك",
+ "offline": "هذه الجولة تحتاج إلى الإنترنت",
+ "more": "يمكنك مشاهدة الصور المحفوظة الآن، والعودة إلى الجولة عند الاتصال بالإنترنت.",
+ "local": "شاهد الصور",
+ "ios": "افتح اللعبة في سفاري. اضغط على «مشاركة»، ثم «إضافة إلى الشاشة الرئيسية»، وبعدها «إضافة».",
+ "share": "مشاركة",
+ "add": "إضافة إلى الشاشة الرئيسية",
+ "finish": "إضافة",
+ "retry": "حاول مرة أخرى",
+ "fail": "تعذّر تحميل المجسّمات. تأكّد من الاتصال وحاول مرة أخرى.",
+ "ready": "اللعبة جاهزة بدون إنترنت",
+ "wait": "جاري تجهيز اللعب بدون إنترنت…",
+ "nosave": "تعذّر حفظ اللعبة بدون إنترنت. تأكّد من المساحة والاتصال ثم أعد فتح اللعبة.",
+ "loading": "جاري تحميل المجسّمات…"
+}
+const players={
+ adam:{label:'آدم',gender:'boy',picture:'fitra/characters/cards/adam.webp',skin:'#d99760',hair:'#482820'},
+ maryam:{label:'مريم',gender:'girl',picture:'fitra/characters/cards/maryam.webp',skin:'#ffd0a8',hair:'#603735',veil:'#9B7FD1',dress:'#F08AA6',shoes:'#c14272'},
+ zain:{label:'زين',gender:'boy',picture:'fitra/characters/cards/zain.webp',skin:'#efaa79',hair:'#311d1f',height:1.07},
+ jana:{label:'جنى',gender:'girl',picture:'fitra/characters/cards/jana.webp',skin:'#ffbf9a',hair:'#45251f',veil:'#f29ac0',height:.93,dress:'#9152bd',shoes:'#df6294'}
+}
+const familyCast={
+ 'grandpa-reda':{label:'جدّو رضا',gender:'boy',skin:'#e7ac86',hair:'#a8a3a0',height:1.18},
+ mama:{label:'ماما',gender:'girl',skin:'#f4ba8d',hair:'#432828',veil:'#d48a90',dress:'#25395c',shoes:'#542e48',height:1.10},
+ ahmed:{label:'أحمد',gender:'boy',skin:'#efaf7b',hair:'#24171b',height:.77}
+}
+const familyCopy={title:'مَن يُرافقك؟',invite:'اختر مَن تحبّ من عائلتك، أو اضغط «تخطّي» لتُكمل الرحلة.',
+ wait:'لنتمهّل قليلًا وننتظر جدّو رضا. من الجميل أن نراعي الكبار.',limit:'على هذا الجهاز، يمكنك اختيار شخصين فقط. اضغط على شخص لإلغاء اختياره.',next:'نُكمل معًا',skip:'تخطّي',back:'تغيير الشخصية',label:'عائلتي'}
+const friendsCopy={noor:'نور',prompt:'فكّر مع نور',praise:'ما شاء الله! إجابة صحيحة!',hakim:'حكيم',award:'أنا حكيم. ما شاء الله، أتممنا رحلة التعلّم معًا، وهذه بطاقة الإنجاز!'}
+const enText={
+ [friendsCopy.noor]:"Noor",[friendsCopy.prompt]:"Think with Noor",[friendsCopy.praise]:"Masha’Allah! That’s right!",
+ [friendsCopy.hakim]:"Hakim",[friendsCopy.award]:"I’m Hakim. Masha’Allah, we finished our learning journey together. Here is your certificate!",
+ [familyCopy.title]:"Who’s coming with you?",[familyCopy.invite]:"Choose your companions, or tap Skip to continue.",
+ [familyCopy.wait]:"Let’s slow down and wait for Grandpa Reda. It’s kind to look after our elders.",[familyCopy.limit]:"On this device, choose up to two people. Tap someone again to deselect them.",
+ [familyCopy.next]:"Continue together",[familyCopy.skip]:"Skip",[familyCopy.back]:"Change character",[familyCopy.label]:"Family",
+ "جدّو رضا":"Grandpa Reda","ماما":"Mum","أحمد":"Ahmed",
+ "آدم":"Adam","مريم":"Maryam","زين":"Zain","جنى":"Jana",
+ "عن أكاديمية فِطْرَة": "About FITRA ACADEMY",
+ "أكاديمية إسلامية تفاعلية للأطفال من ٤ إلى ١٢ سنة. يتعلّم الأطفال العقيدة والسيرة النبوية والقيم والأخلاق والقرآن الكريم واللغة العربية بالعربية والإنجليزية.": "An interactive Islamic academy for children aged 4–12. Children learn about Islamic beliefs, the life of the Prophet, values and manners, the Quran and Arabic. Resources are available in Arabic and English.",
+ "من إصدارات فِطْرَة": "Explore our resources",
+ "كتيّب «أذكار المسلم الصغير» وجدول المتابعة الأسبوعي": "Little Muslim’s Daily Remembrances and a weekly tracker",
+ "كتاب «أسماء الله الحسنى للأطفال»": "The Beautiful Names of Allah for Children",
+ "«رحلتي مع القرآن» كتاب الطالب": "My Journey with the Quran · Student book",
+ "سلسلة «أنا مسلم في الغرب» بجزأيها": "I Am a Muslim in the West · Two volumes",
+ "«السيرة النبوية للأطفال» و«قصص الأنبياء»": "The Prophet’s Life for Children and Stories of the Prophets",
+ "فيديوهات العقيدة عن الله والإسلام والنبي محمد ﷺ ومعنى أن أكون مسلمًا": "Videos about Allah, Islam, Prophet Muhammad (peace be upon him) and what it means to be Muslim",
+ "واتساب الأكاديمية لأولياء الأمور": "Academy WhatsApp for parents",
+ "أكاديمية فِطْرَة": "FITRA ACADEMY",
+ "أكاديمية فِطْرَة تقدّم": "FITRA ACADEMY presents",
+ "اضغط للتخطّي": "Tap to skip",
+ "لعبة من أكاديمية فِطْرَة": "A FITRA ACADEMY game",
+ "شهادة من أكاديمية فِطْرَة": "Certificate from FITRA ACADEMY",
+ "رحلتي للعمرة لعبة تعليمية من أكاديمية فِطْرَة": "My Umrah Journey is an educational game by FITRA ACADEMY.",
+ "© ٢٠٢٦ أكاديمية فِطْرَة، جميع الحقوق محفوظة": "© 2026 FITRA ACADEMY. All rights reserved.",
+ "ثبّت اللعبة على جهازك": "Install the game on your phone",
+ "هذه الجولة تحتاج إلى الإنترنت": "This tour needs an internet connection",
+ "يمكنك مشاهدة الصور المحفوظة الآن، والعودة إلى الجولة عند الاتصال بالإنترنت.": "You can explore saved photos now and come back to the tour when you’re online.",
+ "شاهد الصور": "See photos",
+ "افتح اللعبة في سفاري. اضغط على «مشاركة»، ثم «إضافة إلى الشاشة الرئيسية»، وبعدها «إضافة».": "Open the game in Safari. Tap Share, then Add to Home Screen, then Add.",
+ "مشاركة": "Share",
+ "إضافة إلى الشاشة الرئيسية": "Add to Home Screen",
+ "إضافة": "Add",
+ "حاول مرة أخرى": "Try again",
+ "تعذّر تحميل المجسّمات. تأكّد من الاتصال وحاول مرة أخرى.": "The 3D models couldn’t load. Check your connection and try again.",
+ "اللعبة جاهزة بدون إنترنت": "Ready to play offline",
+ "جاري تجهيز اللعب بدون إنترنت…": "Preparing offline play…",
+ "تعذّر حفظ اللعبة بدون إنترنت. تأكّد من المساحة والاتصال ثم أعد فتح اللعبة.": "Couldn’t save the game offline. Check your storage and connection, then reopen the game.",
+ "جاري تحميل المجسّمات…": "Loading 3D models…",
+ "تجربة تعليمية للطفل مع أسرته. نتخيّل أننا قادمون من خارج المواقيت، ونبدأ قبل دخول مكة. المسافات والأزمنة والمباني تقريبية، ولا تُعدّ المحاكاة أداءً للعبادة.": "Explore Umrah as a family. We start outside the Miqat boundary, before entering Makkah. The scenery, distances and travel times are approximate. This is a learning activity.",
+ "كيف نلعب؟": "How to play",
+ "اختر شخصية واتبع هُدهُد. اضغط مطوّلًا للمشي، أو حرّك العصا، أو استخدم الأسهم أو W A S D. يضبط «امشِ معي» الاتجاه تلقائيًا. اسحب المشهد لتلتفت واضغط العين لتغيير الكاميرا. اضغط الخريطة لإيقاف الرحلة.": "Choose a character and follow Hudhud. Hold the walk button, move the joystick or use the arrow keys or W A S D. “Walk with me” guides your steps. Drag to look around. Tap the eye to change views or the map to pause.",
+ "اضغط هُدهُد لإعادة الشرح. التعليق الصوتي مولّد آليًا بالعربية والإنجليزية، وقد يختلف نطق بعض الكلمات. استمعوا للتلبية والأذكار من معلّم أيضًا. يُحفظ التقدّم في هذا المتصفح إن سمح بذلك. لا حاجة لاسم الطفل أو حساب.": "Tap Hudhud to replay the guide. The voices in Arabic and English are AI-generated. Pronunciation may vary. Practise the Talbiyah and prayers with a teacher too. Progress is saved on this browser when allowed. No name or account is needed.",
+ "لنتعلّم معًا": "Learning together",
+ "الإحرام نية الدخول في النسك. من محظوراته استعمال الطيب بعد الإحرام وقصّ الشعر والأظافر قبل التحلّل. نلازم الأهل ونتجنّب التدافع. في الطواف يُسنّ للرجل الاضطباع وكشف الكتف الأيمن، والرَّمَل في الثلاثة الأولى إن تيسّر بلا أذى. وفي السعي يسرع الرجال بين العلامتين الخضراوين إن تيسّر.": "Ihram begins with the intention to enter the ritual. Avoid applying perfume and cutting hair or nails while in Ihram. Stay with your family and avoid pushing. During Tawaf, men uncover the right shoulder and may walk briskly for the first three rounds if it is safe. During Sa’i, men may quicken their pace between the green markers.",
+ "اقتصرنا على محطات أساسية وسنن مختارة. راجعوا التفاصيل مع معلّم موثوق، خاصة عند وجود عذر أو اختلافٍ في مكان بدء الرحلة.": "This journey covers the main steps and some recommended practices. Ask a trusted teacher for guidance about your circumstances and starting point.",
+ "دليل العمرة والزيارة · وزارة الحج والعمرة ↗": "Umrah and visit guide · Ministry of Hajj and Umrah (Arabic) ↗",
+ "صفة العمرة · شؤون الحرمين ↗": "How to perform Umrah · Affairs of the Two Holy Mosques (Arabic) ↗",
+ "صور مكة والمدينة البانورامية من 360Riyadh وتُحمّل عند طلبها فقط. في الجولات الحرّة استخدم العصا أو الأسهم، واسحب للنظر، وجرّب الارتفاع بمفتاح E والهبوط بمفتاح Q. اضغط اسم المكان للخريطة أو اسم المعلم لقصته. المشاهد المجسّمة رسوم تعليمية أصلية.": "360Riyadh panoramas load only when opened. In free tours, use the joystick or arrows to move, drag to look around, and use E to rise and Q to descend. Tap the location name for the map or a landmark to learn about it. The 3D scenes are original educational illustrations.",
+ "حتى الآن": "So far",
+ "التبديل إلى العربية": "Switch to Arabic",
+ "التبديل إلى الإنجليزية": "Switch to English",
+ "عربي": "Arabic",
+ "اللغة": "Language",
+ "رحلتي للعمرة.png": "My-Umrah-Journey.png",
+ "M sh شراونة محمد": "M sh Sharawneh Muhammad",
+ "مغامرات هُدهُد | من أكاديمية فِطْرَة": "Hudhud’s Adventures | From FITRA ACADEMY",
+ "مغامرات هُدهُد": "Hudhud’s Adventures",
+ "من أكاديمية فِطْرَة": "From FITRA ACADEMY",
+ "المشهد ثلاثي الأبعاد، اسحب لتغيير زاوية الرؤية": "3D scene. Drag to look around.",
+ "رحلتي": "My Umrah",
+ "للعمرة": "Journey",
+ "تعلّم مناسك العمرة مع هُدهُد": "Learn Umrah with Hudhud",
+ "ابدأ الرحلة": "Start my journey",
+ "أكمل الرحلة": "Continue journey",
+ "رحلة جديدة": "New journey",
+ "الجولات والطيران": "Explore & fly",
+ "استكشف ٣٦٠°": "360° panoramas",
+ "دليل الأهل": "Parent guide",
+ "الصوت": "Sound",
+ "ملء الشاشة": "Full screen",
+ "تغيير الكاميرا": "Switch view",
+ "جولات حقيقية": "Real panoramas",
+ "اسمع هُدهُد": "Listen to Hudhud",
+ "حرّك عصا المشي": "Move the joystick",
+ "اضغط للمشي": "Hold to walk",
+ "امشِ معي": "Walk with me",
+ "توقّف": "Stop",
+ "العودة للرئيسية": "Back to home",
+ "طيران": "Fly",
+ "جولة جوية": "Fly around",
+ "الصور": "Photos",
+ "مشاهدة بلا أزرار": "Hide controls",
+ "ارتفاع": "Go up",
+ "انخفاض": "Go down",
+ "تقريب": "Zoom in",
+ "إبعاد": "Zoom out",
+ "إغلاق": "Close",
+ "كتم الصوت": "Mute",
+ "تشغيل الصوت": "Turn sound on",
+ "افتح اللعبة في نافذة مستقلة أو استخدم وضع ملء الشاشة من قائمة المتصفح.": "Open the game in its own window or use full screen from the browser menu.",
+ "شخصيتي": "Character",
+ "الإحرام": "Ihram",
+ "الوصول": "Arrival",
+ "الطواف": "Tawaf",
+ "الركعتان": "Prayer",
+ "زمزم": "Zamzam",
+ "السعي": "Sa’i",
+ "التحلّل": "Leaving Ihram",
+ "الختام": "Finish",
+ "اختيار الشخصية": "Choose a character",
+ "الميقات والإحرام": "Miqat and Ihram",
+ "الوصول إلى المسجد الحرام": "Enter the Sacred Mosque",
+ "الطواف بالكعبة": "Walk around the Kaaba",
+ "ركعتا الطواف وزمزم": "Prayer and Zamzam water",
+ "السعي بين الصفا والمروة": "Walk between Safa and Marwah",
+ "الحلق أو التقصير": "Shave or trim the hair",
+ "نهاية الرحلة": "Journey complete",
+ "خريطة الرحلة": "Journey map",
+ "◀ أنت هنا": "◀ You are here",
+ "تابع": "Continue",
+ "الرئيسية": "Home",
+ "العرض ثلاثي الأبعاد غير متاح": "3D is unavailable",
+ "تحتاج اللعبة إلى WebGL. جرّب متصفحًا حديثًا مع تشغيل تسريع الرسومات. يمكنك استكشاف الصور من القائمة الرئيسية.": "This game needs WebGL. Try a recent browser with graphics acceleration enabled. You can still browse photos from the main menu.",
+ "نبدأ من جديد؟": "Start over?",
+ "بدء رحلة جديدة يستبدل التقدّم المحفوظ.": "Starting a new journey will replace your saved progress.",
+ "ابدأ من الميقات": "Start at the Miqat",
+ "تحقّق من تشغيل الصوت في المتصفح": "Check the sound in your browser",
+ "ولد": "Boy",
+ "بنت": "Girl",
+ "نقاب وقفّازان": "Niqab and gloves",
+ "ملابس ساترة وحجاب": "Modest clothes and a hijab",
+ "إزار ورداء": "Two pieces of Ihram cloth",
+ "قميص وبنطال": "Shirt and trousers",
+ "بعد دخول مكة": "After entering Makkah",
+ "عند الميقات": "At the Miqat",
+ "إلى مكة": "On to Makkah",
+ "اليمنى": "Right foot",
+ "اليسرى": "Left foot",
+ "أنا مستعدّة للطواف": "I’m ready for Tawaf",
+ "أنا مستعدّ للطواف": "I’m ready for Tawaf",
+ "شاهد المطاف ٣٦٠°": "See the courtyard in 360°",
+ "من باب الكعبة": "At the Kaaba door",
+ "من محاذاة الحجر الأسود": "In line with the Black Stone",
+ "على يساري": "On my left",
+ "على يميني": "On my right",
+ "نصلّي في مكان مناسب من الحرم": "Pray in a clear space in the mosque",
+ "نقف في طريق الطائفين": "Stand in the pilgrims’ path",
+ "إلى المسعى": "To the walkway",
+ "من المروة": "At Marwah",
+ "من الصفا": "At Safa",
+ "تقصّر من أطراف شعرها": "Trim the ends of her hair",
+ "تحلق رأسها": "Shave her head",
+ "يقصّ خصلة واحدة": "Cut one lock of hair",
+ "يحلق أو يقصّر من كلّ الرأس": "Shave or trim all the hair",
+ "بطاقة إنجازي": "My certificate",
+ "بطاقة إنجاز": "Well done!",
+ "أتممتُ رحلة تعلّم العمرة مع هُدهُد": "I learned the steps of Umrah with Hudhud",
+ "الإحرام   ✦   الطواف   ✦   السعي   ✦   التحلّل": "Ihram   ✦   Tawaf   ✦   Sa’i   ✦   Leaving Ihram",
+ "تعلّمتُ أن أرافق أهلي وأرفق بالناس": "I stay with my family and care for others.",
+ "أتممت رحلة تعلم العمرة مع هدهد": "I learned about Umrah with Hudhud",
+ "احفظ البطاقة": "Save certificate",
+ "إلى المسجد": "To the mosque",
+ "بداية الطواف": "Tawaf start",
+ "خلف الشخصية": "Behind your character",
+ "بعينيك": "First person",
+ "من أعلى": "Overhead",
+ "نواصل المشي بين العلامتين": "Keep walking between the markers",
+ "هنا يُسرع الرجال إن تيسّر": "Men go faster here if they can",
+ "المسجد الحرام": "Sacred Mosque",
+ "تمور": "Dates",
+ "عطور": "Perfume",
+ "مكتبة": "Books",
+ "ضيافة": "Hospitality",
+ "هدايا": "Gifts",
+ "الميقات": "Miqat",
+ "الصفا": "Safa",
+ "المروة": "Marwah",
+ "المسجد النبوي": "Prophet’s Mosque",
+ "المسجد الأقصى": "Al-Aqsa Mosque",
+ "مكة المكرّمة": "Makkah",
+ "المطاف والمسعى وشوارع مكة": "The courtyard, walkway and streets",
+ "الساحات وقاعة الأساطين": "Courtyards and the Hall of Pillars",
+ "قبة الصخرة والجامع القبلي": "Dome of the Rock and Al-Qibli",
+ "صحن المطاف": "Tawaf courtyard",
+ "شوارع مكة": "Makkah streets",
+ "المسعى": "Sa’i walkway",
+ "ساحات المسجد النبوي": "Mosque courtyards",
+ "قاعة الأساطين": "Hall of Pillars",
+ "داخل الجامع القِبلي": "Inside Al-Qibli",
+ "المخلّقة": "Al-Mukhallaqah",
+ "عائشة": "Aisha",
+ "التوبة": "Repentance",
+ "السرير": "The Bed",
+ "المحرس": "The Guard",
+ "الوفود": "Delegations",
+ "جولات ٣٦٠°": "360° tours",
+ "شوارع مكة والساحات": "Makkah streets and courtyards",
+ "الأبواب والممرات": "Gates and passages",
+ "الكعبة والمطاف": "Kaaba and courtyard",
+ "المصليات": "Prayer halls",
+ "المسعى والمروة": "Walkway and Marwah",
+ "المدينة المنورة": "Madinah",
+ "السابق": "Previous",
+ "التالي": "Next",
+ "اختر المشهد": "Choose a view",
+ "جولة بانورامية": "Panoramic view",
+ "افتح على 360Riyadh ↗": "Open on 360Riyadh ↗",
+ "الجولات ثلاثية الأبعاد": "3D tours",
+ "اسحب للنظر حولك. الصور البانورامية من": "Drag to look around. Panoramas by",
+ "وتحتاج إنترنت. عند تعذّر العرض افتح المصدر مباشرة.": "require internet access. Open the source if a view does not load.",
+ "جولة الأقصى ٣٦٠° من الجزيرة ↗": "Al Jazeera’s 360° Al-Aqsa tour ↗",
+ "ملك عام": "Public domain",
+ "ألبوم الصور": "Photo album",
+ "كل الجولات": "All tours",
+ "تجوّل هنا": "Explore here",
+ "اختر جولتك": "Choose your tour",
+ "بانوراما ٣٦٠°": "360° views",
+ "اختر مكانًا للمشي والطيران. المجسّمات تقريبية، والمدينة والقدس زيارتان مستقلّتان عن العمرة. صور الألبوم من ويكيميديا كومنز، وتجد اسم المصوّر والرخصة تحت كل صورة.": "Choose a place to explore on foot or from the air. These are simplified models. Madinah and Jerusalem are separate visits from Umrah. Credits and licenses for Wikimedia Commons photos are below each image.",
+ "إلى أين نذهب؟": "Where shall we go?",
+ "الوجهات": "Destinations",
+ "تعذّر العرض": "Unable to show the scene",
+ "يلزم متصفح يدعم WebGL. يمكنك مشاهدة ألبوم الصور.": "Your browser needs WebGL. You can still visit the photo album.",
+ "ارتفع": "Rise",
+ "الأساطين": "Pillars",
+ "اختبر نفسك": "Take a quiz",
+ "ادخل الجامع": "Go inside",
+ "المعلم التالي": "Next landmark",
+ "الساحات": "Courtyards",
+ "المحطّة التالية": "Next stop",
+ "الأقصى ٣٦٠°": "Al-Aqsa 360°",
+ "اسحب لتلتفت • تحرّك بالعصا أو الأسهم": "Drag to look around. Move with the joystick or arrow keys.",
+ "الأسطوانة هي العمود. هذه قاعة تعليمية لترتيب الدروس، وأماكن الأعمدة فيها تقريبية.": "An ustuwanah is a pillar. Pillar positions in this teaching hall are approximate.",
+ "المصدر · واس": "Saudi Press Agency",
+ "تجوّل": "Explore",
+ "من أنا؟": "Which pillar am I?",
+ "حاول مرّة أخرى، تأمّل اسم الأسطوانة.": "Try again. Look closely at the names.",
+ "المسجد الأقصى في صور حقيقية": "Photos of Al-Aqsa Mosque",
+ "صور الأقصى": "Al-Aqsa photos",
+ "جولة ٣٦٠° مع الجزيرة ↗": "360° tour by Al Jazeera ↗",
+ "تفتح جولة الفيديو في موقع خارجي وتحتاج الإنترنت.": "The video opens on another website and requires internet access.",
+ "اهبط": "Land",
+ "نهبط عند محطّة الجولة": "Landing at the tour stop",
+ "اضغط اسم العمود لتعرف قصته": "Tap the pillar name to learn its story",
+ "الكعبة": "Kaaba",
+ "انظر إلى الباب الذهبي، ثم ابحث عن الحجر الأسود في الركن.": "Look for the golden door. Can you find the Black Stone at the corner?",
+ "الحجر الأسود": "Black Stone",
+ "من محاذاة هذا الركن يبدأ كل شوط وينتهي.": "Each round begins and ends in line with this corner.",
+ "باب الكعبة": "Kaaba door",
+ "هل ترى زخارف الباب؟ جرّب التقريب.": "Try zooming in to see the patterns on the door.",
+ "مقام إبراهيم": "Station of Abraham",
+ "انظر إلى السياج الذهبي حول المقام.": "Look at the gold lattice around the Station.",
+ "الحِجر": "Hijr",
+ "هذا الجدار المقوّس يحيط بالحِجر. عند الطواف نمرّ من خارجه.": "The curved wall marks the Hijr. During Tawaf, we walk around the outside.",
+ "ماء زمزم": "Zamzam water",
+ "هذه مجسّمات لحافظات ماء زمزم.": "These are models of Zamzam water dispensers.",
+ "الطريق إلى الحرم": "Road to the mosque",
+ "امشِ نحو المسجد، أو التفت لرؤية المحالّ وبرج الساعة.": "Walk towards the mosque or turn around to see the shops and the Clock Tower.",
+ "شاهد المداخل والمآذن، ثم اختر المطاف من قائمة الأماكن.": "Look at the gates and minarets. Then choose the Tawaf courtyard from the map.",
+ "برج الساعة": "Clock Tower",
+ "انظر إلى الساعة والهلال في أعلى البرج.": "Find the clock and the crescent at the top of the tower.",
+ "هنا يبدأ السعي، ونتجه إلى المروة.": "This is where Sa’i begins. We head towards Marwah.",
+ "بين العَلَمين": "Green markers",
+ "ابحث عن الإضاءة الخضراء في الممر.": "Look for green lights along the walkway.",
+ "هنا ينتهي الشوط السابع من السعي.": "The seventh crossing ends here.",
+ "الاستعداد للعمرة": "Getting ready for Umrah",
+ "مجسّم تعليمي للميقات. الصور البانورامية تعرض وجهتنا التالية، مكة.": "A model of the Miqat. The panoramic views show our next stop, Makkah.",
+ "القبة الخضراء": "Green Dome",
+ "لاحظ لون القبّة وشكل المآذن. افتح قاعة الأساطين لتتعلّم أسماءها.": "Look at the dome and minarets. Visit the Hall of Pillars to learn their names.",
+ "مظلّات الساحات": "Courtyard umbrellas",
+ "انظر إلى أعلى. كيف توفّر المظلّات الظلّ للزوّار؟": "Look up. How do the umbrellas shade visitors?",
+ "الأروقة": "Arcades",
+ "تأمّل تكرار الأقواس والأعمدة على طول الواجهة.": "Can you spot the repeating pattern of arches and columns?",
+ "رواق الصلاة": "Prayer hall",
+ "قاعة تقريبية للتعرّف إلى العقود والثريّات. شاهد الصور الحقيقية لتقارن التفاصيل.": "Explore the arches and chandeliers in this model. Compare them with the photos.",
+ "المحراب": "Mihrab",
+ "المحراب يبيّن اتّجاه القبلة للمصلّين.": "This niche shows worshippers which direction to face for prayer.",
+ "قبة الصخرة": "Dome of the Rock",
+ "البناء المثمّن ذو القبّة الذهبية من معالم المسجد الأقصى.": "This eight-sided building with a golden dome is part of Al-Aqsa Mosque.",
+ "الجامع القِبلي": "Al-Qibli Mosque",
+ "ابحث عن القبّة الرصاصية في الجهة الجنوبية من المسجد الأقصى.": "Look for a grey dome on the southern side of the Al-Aqsa compound.",
+ "البوائك": "Arcades",
+ "البائكة صفّ من العقود تحملها أعمدة. انظر عبرها نحو قبّة الصخرة.": "A row of arches supported by columns is called an arcade. Look through the arches at the Dome of the Rock.",
+ "قبّة السلسلة": "Dome of the Chain",
+ "قبة أصغر، بالقرب من قبة الصخرة. تأمّل الأعمدة التي تحمل السقف.": "This smaller dome stands near the Dome of the Rock. Look at the columns supporting it.",
+ "ساحات الأقصى": "Al-Aqsa courtyards",
+ "المسجد الأقصى يشمل الساحات والمصلّيات والقباب داخل سوره.": "Al-Aqsa Mosque includes the courtyards, prayer halls and domes within its walls.",
+ "المسجد الحرام بجوار الكعبة المشرفة": "Near the Kaaba",
+ "الكعبة المشرفة": "Kaaba 360°",
+ "إطلالة على الكعبة المشرفة من المسجد الحرام": "View of the Kaaba",
+ "الكعبة من صحن المطاف": "Kaaba from the courtyard",
+ "ساحات المسجد الحرام وإطلالة أبراج مكة": "Courtyards and towers",
+ "أروقة المسجد الحرام من الداخل": "Inside the arcades",
+ "الطواف حول الكعبة في صحن المطاف": "Tawaf around the Kaaba",
+ "مداخل المسجد الحرام والساحات الخارجية": "Entrances and outer courtyards",
+ "مصليات المسجد الحرام من الداخل": "Prayer halls",
+ "داخل المسجد الحرام في مكة": "Inside the Sacred Mosque",
+ "صفوف الصلاة داخل المسجد الحرام": "Prayer rows",
+ "المصليات الداخلية في الحرم المكي": "Indoor prayer areas",
+ "ساحات المسجد الحرام ليلاً": "Courtyards at night",
+ "فنادق مكة المطلة على المسجد الحرام": "Hotels near the mosque",
+ "المنطقة المركزية حول المسجد الحرام": "Central Makkah",
+ "منظر الكعبة من الأدوار العلوية": "Kaaba from above",
+ "الكعبة وصحن المطاف من الأعلى": "Courtyard from above",
+ "إطلالة الكعبة وتوسعة المسجد الحرام": "Mosque expansion",
+ "منطقة المروة داخل المسعى": "Marwah",
+ "المسعى بين الصفا والمروة": "Safa and Marwah walkway",
+ "العمارة الداخلية للمسجد الحرام": "Interior architecture",
+ "ساحات الحرم المكي وأبراج مكة": "Makkah skyline",
+ "مصليات الحرم المكي من الداخل": "Prayer areas",
+ "ممرات المسجد الحرام الداخلية": "Indoor passages",
+ "أروقة الحرم المكي الداخلية": "Interior arcades",
+ "ساحات المسجد الحرام قرب أبراج الساعة": "Clock Tower courtyards",
+ "الممرات الرخامية داخل المسجد الحرام": "Marble passages",
+ "أعمدة وأروقة المسجد الحرام": "Columns and arches",
+ "مصليات المسجد الحرام والأروقة الداخلية": "Prayer halls and arcades",
+ "داخل الحرم المكي أثناء العمرة": "During Umrah",
+ "المسعى بين الصفا والمروة داخل المسجد الحرام": "Sa’i walkway",
+ "الصفا والمروة داخل المسجد الحرام": "Safa and Marwah",
+ "الصلاة داخل المسجد الحرام بمكة": "Prayer inside the mosque",
+ "زخارف القبّة من الداخل": "Inside the dome",
+ "شارع إبراهيم الخليل": "Ibrahim Al Khalil Street",
+ "شارع في مكة": "A street in Makkah",
+ "تفاصيل من الداخل": "Interior details",
+ "قبّة المسجد النبوي": "Dome of the Prophet’s Mosque",
+ "مكة من أعلى": "Makkah from above",
+ "الكعبة وبرج الساعة": "Kaaba and Clock Tower",
+ "مدخل الحرم": "Mosque entrance",
+ "إحدى بوائك الأقصى": "Al-Aqsa arcade",
+ "قبة الصخرة وقبة السلسلة": "Dome of the Rock and Dome of the Chain",
+ "ساحة المسجد النبوي": "Courtyard in Madinah",
+ "أبراج البيت": "Abraj Al Bait Towers",
+ "موضعها بجانب المحراب النبوي، وتُسمّى أيضًا أسطوانة المصحف.": "It stands near the Prophet’s prayer niche. It is also known as the Pillar of the Quran.",
+ "تُعرف كذلك بأسطوانة القرعة وأسطوانة المهاجرين.": "It is also known as the Pillar of the Draw and the Pillar of the Emigrants.",
+ "اسمها الآخر أسطوانة أبي لُبابة.": "It is also called the Pillar of Abu Lubabah.",
+ "يقع جزء منها داخل الشبّاك المطلّ على الروضة.": "Part of this pillar is inside the grille overlooking the Rawdah.",
+ "تُعرف بأسطوانة عليّ بن أبي طالب، وتقع شمال أسطوانة السرير.": "Also called the Pillar of Ali ibn Abi Talib, it is north of the Pillar of the Bed.",
+ "كان النبي ﷺ يستقبل عندها وفود العرب.": "The Prophet, peace be upon him, received visiting Arab delegations here.",
+ [hudhudIntro.ar.title]:hudhudIntro.en.title,
+ [hudhudIntro.ar.text]:hudhudIntro.en.text,
+ "قبل دخول مكة": "Before we reach Makkah",
+ "نستعدّ للإحرام، ويُستحبّ أن نغتسل. ما اللباس المناسب؟": "Let’s get ready for Ihram. Taking a bath is recommended. What should we wear?",
+ "وصلنا إلى الميقات": "At the Miqat",
+ "عند الميقات ننوي بقلبنا الدخول في العمرة، ونقول «لبّيك اللهمّ عمرة». متى نُحرم؟": "We intend Umrah in our hearts and say “Labbayka Allahumma Umrah.” When do we enter Ihram?",
+ "يلبس المُحرِم إزارًا حول خصره ورداءً على كتفيه، ويكشف رأسه.": "A male pilgrim wears one cloth around his waist and one over his shoulders. He leaves his head uncovered.",
+ "نحن قادمون من خارج المواقيت بقصد العمرة. نُحرِم عند الميقات قبل أن نتجاوزه.": "We are coming for Umrah from beyond the Miqat. We enter Ihram before passing it.",
+ "نردّد التلبية في الطريق": "Say the Talbiyah with me",
+ "لبّيك اللهمّ لبّيك، لبّيك لا شريك لك لبّيك، إنّ الحمد والنعمة لك والملك، لا شريك لك.": "Labbayka Allahumma labbayk. Labbayka la sharika laka labbayk. Innal-hamda wan-ni‘mata laka wal-mulk. La sharika lak.",
+ "وصلنا إلى مكة": "Welcome to Makkah!",
+ "هيا نمشي مع أهلنا نحو باب المسجد الحرام. استمرّ بالضغط على زر المشي أو اختر «امشِ معي».": "Let’s walk to the Sacred Mosque with our family. Hold the walk button or choose “Walk with me”.",
+ "هيا نتبع الأسهم للأمام مع أهلنا.": "Follow the arrows forward. Stay close to your family.",
+ "عند باب المسجد": "At the entrance",
+ "نقول «اللهمّ افتح لي أبواب رحمتك». بأيّ قدم يُستحبّ أن ندخل؟": "“O Allah, open the doors of Your mercy for me.” Which foot should we step in with first?",
+ "ها هي الكعبة!": "There’s the Kaaba!",
+ "قبل الطواف نتأكّد من الوضوء، ونتوقّف عن التلبية عند بدء الطواف. نحافظ على الهدوء ونبقى مع أهلنا.": "Check that you have wudu. Stop the Talbiyah when you start Tawaf. Stay calm and close to your family.",
+ "نبدأ بالقدم اليمنى عند دخول المسجد، وباليسرى عند الخروج.": "Step in with your right foot first and step out with your left.",
+ "من أين نبدأ الطواف؟": "Where does Tawaf start?",
+ "نبحث عن ركن الكعبة الذي فيه الحجر الأسود. لا نزاحم أحدًا.": "Look for the corner with the Black Stone. Give other people space.",
+ "الباب الذهبيّ علامة جميلة. نبدأ من محاذاة الحجر الأسود في الركن، قبل الباب.": "Look just before the golden door. Start in line with the Black Stone at the corner.",
+ "لنصل إلى نقطة البداية": "Find the starting point",
+ "اتبع الأسهم إلى الدائرة الذهبية في محاذاة الحجر الأسود. لا نحتاج إلى الاقتراب منه أو لمسِه.": "Follow the arrows to the golden circle in line with the Black Stone. You don’t need to touch it.",
+ "الله أكبر": "Allahu Akbar",
+ "نشير إلى الحجر الأسود بيميننا من بعيد ونكبّر. على أيّ جانب تكون الكعبة ونحن نطوف؟": "Point to the Black Stone with your right hand from a distance and say “Allahu Akbar”. Which side should the Kaaba be on?",
+ "الطواف · الشوط ١": "Tawaf · Round 1",
+ "نتبع الأسهم، والكعبة على يسارنا. نعود إلى محاذاة الحجر الأسود لإكمال كلّ شوط.": "Follow the arrows. Keep the Kaaba on your left. Each round ends in line with the Black Stone.",
+ "لندُر بحيث تبقى الكعبة على يسارنا، مع اتجاه الطائفين.": "Turn the other way. Walk with the other pilgrims, keeping the Kaaba on your left.",
+ "انتبه للاتجاه. الكعبة على يسارنا، نتحرّك للأمام مع الطائفين.": "Check your direction. Walk forward with the pilgrims, keeping the Kaaba on your left.",
+ "الطواف · الشوط ٢": "Tawaf · Round 2",
+ "مررنا بالحجر الأسود، نكبّر ونواصل السير مع الطائفين.": "As we pass the Black Stone, we say “Allahu Akbar” and keep walking.",
+ "الطواف · الشوط ٣": "Tawaf · Round 3",
+ "يمكننا الدعاء بما نحب. لا نحتاج إلى دعاء خاصّ لكلّ شوط.": "Ask Allah for anything good. You don’t need a special prayer for each round.",
+ "الطواف · الشوط ٤": "Tawaf · Round 4",
+ "نبقى خارج الحِجر، وهو الجدار القصير المقوّس بجوار الكعبة.": "See that low, curved wall? It marks the Hijr. Walk around the outside.",
+ "الطواف · الشوط ٥": "Tawaf · Round 5",
+ "نترك مسافة للآخرين ونطوف بهدوء مع أهلنا.": "Give others space and walk calmly with your family.",
+ "الطواف · الشوط ٦": "Tawaf · Round 6",
+ "لنذكر الله وندعو لأهلنا وللمسلمين.": "Let’s remember Allah and pray for our families and all Muslims.",
+ "الطواف · الشوط ٧": "Tawaf · Round 7",
+ "هذا آخر شوط. ننهيه عند محاذاة الحجر الأسود.": "Last round! Finish in line with the Black Stone.",
+ "أتممنا سبعة أشواط": "Seven rounds complete!",
+ "نغطّي الكتفين ونصلّي ركعتين خلف مقام إبراهيم إن تيسّر. ماذا لو كان المكان مزدحمًا؟": "Cover both shoulders. Pray two rak‘ahs behind the Station of Abraham if you can. What if it’s crowded?",
+ "بعد الركعتين نستطيع شرب ماء زمزم والدعاء. والآن نتبع اللوحات إلى المسعى.": "After prayer, we can drink Zamzam water and make dua. Follow the signs to the walkway.",
+ "نترك الطريق مفتوحًا. يمكننا صلاة الركعتين في مكان آخر من المسجد.": "Keep the path clear for other pilgrims. We can pray elsewhere in the mosque.",
+ "بين الصفا والمروة": "Safa and Marwah",
+ "نقرأ عند الاقتراب من الصفا «إِنَّ الصَّفَا وَالْمَرْوَةَ مِن شَعَائِرِ اللَّهِ». من أين نبدأ السعي؟": "Near Safa we recite “Inna as-Safa wal-Marwata min sha‘a’irillah.” Where do we start Sa’i?",
+ "نبدأ بالصفا، ونصل إلى المروة في نهاية الشوط الأوّل.": "We start at Safa and reach Marwah at the end of the first crossing.",
+ "إلى المروة · الشوط ١": "To Marwah · Crossing 1",
+ "نستقبل القبلة عند الصفا ونذكر الله وندعو، ثم نمشي إلى المروة. هذا شوط واحد.": "At Safa we face the direction of prayer, remember Allah and make dua. The walk to Marwah counts as one crossing.",
+ "إلى الصفا · الشوط ٢": "To Safa · Crossing 2",
+ "عند المروة نذكر الله وندعو ثم نعود. العودة شوط آخر.": "At Marwah we remember Allah and make dua. The walk back to Safa counts as our second crossing.",
+ "إلى المروة · الشوط ٣": "To Marwah · Crossing 3",
+ "نستطيع ذكر الله والدعاء بما نحبّ ونحن نسعى.": "Remember Allah and ask Him for anything good as you walk.",
+ "إلى الصفا · الشوط ٤": "To Safa · Crossing 4",
+ "رائع! الآن نعود إلى الصفا مع أهلنا.": "Great! Let’s head back to Safa with our family.",
+ "إلى المروة · الشوط ٥": "To Marwah · Crossing 5",
+ "نترك ممرًّا للآخرين ونمشي برفق.": "Walk gently and leave room for others.",
+ "إلى الصفا · الشوط ٦": "To Safa · Crossing 6",
+ "هذا آخر رجوع إلى الصفا. بعده يبقى شوط واحد.": "This is our last walk back to Safa. Just one more to go!",
+ "إلى المروة · الشوط ٧": "To Marwah · Crossing 7",
+ "آخر شوط، ينتهي عند المروة.": "Our seventh and final crossing ends at Marwah.",
+ "انتهى السعي عند المروة": "We’ve reached Marwah!",
+ "بقي التحلّل بمساعدة الكبار. ما الذي يفعله المُعتمر؟": "With a grown-up’s help, how does a male pilgrim leave Ihram?",
+ "نحلق شعر الرأس أو نقصّر من جميعه بمساعدة الكبار.": "He shaves his head or trims the hair all over his head with a grown-up’s help.",
+ "أحسنتَ! أتممتَ رحلة التعلّم": "Well done! You finished the learning journey.",
+ "أحسنتِ! أتممتِ رحلة التعلّم": "Well done! You finished the learning journey.",
+ "بعد الحلق أو التقصير نتحلّل. تعلّمنا الإحرام والطواف والسعي والتحلّل. تقبّل الله منّا ومنكم.": "Shaving or trimming the hair completes Umrah. You’ve learned about Ihram, Tawaf, Sa’i and leaving Ihram. May Allah accept our worship.",
+ "المُحرِمة لا تلبس النقاب ولا القفّازين. تختار لباسًا ساترًا.": "A female pilgrim wears modest clothes. She doesn’t wear a niqab or gloves in Ihram.",
+ "بقي التحلّل بمساعدة الكبار. ما الذي تفعله المُعتمرة؟": "With a grown-up’s help, how does a female pilgrim leave Ihram?",
+ "تقصّر المرأة من أطراف شعرها قدر أُنملة. تعلّمنا الإحرام والطواف والسعي والتحلّل. تقبّل الله منّا ومنكم.": "She trims about a fingertip’s length from the ends of her hair. You’ve learned the steps of Umrah. May Allah accept our worship.",
+ "المرأة تقصّر من أطراف شعرها قدر أُنملة تقريبًا، ولا تحلقه.": "She trims about a fingertip’s length from the ends of her hair. She doesn’t shave her head.",
+ "لنبقَ في الممرّ مع أهلنا. حرّك العصا إلى الأمام.": "Stay on the path with your family. Push the joystick forward."
+}
+function tr(source){
+ if(!english)return source
+ const s=source.trim()
+ if(!s)return source
+ const digitsEn=x=>x.replace(/[٠-٩]/g,n=>String(n.charCodeAt(0)-1632))
+ let value=enText[s]
+ if(!value){
+  if(s.includes('　'))value=s.split('　').map(tr).join('　')
+  else if(s.startsWith('صحيح! هذه أسطوانة '))value='Correct! This is the '+tr(s.slice('صحيح! هذه أسطوانة '.length,-1))+' pillar.'
+  else if(s.startsWith('أسطوانة '))value='Pillar · '+tr(s.slice('أسطوانة '.length))
+  else if(s.startsWith('إلى '))value='To '+tr(s.slice(4))
+  else if(s.endsWith(' من ٧ مكتملة'))value=digitsEn(s[0])+' of 7 complete'
+  else if(s.startsWith('· '))value='· '+tr(s.slice(2))
+  else if(s.endsWith(' ·'))value=tr(s.slice(0,-2))+' ·'
+  else if(s.includes(' · '))value=s.split(' · ').map(tr).join(' · ')
+  else value=digitsEn(s)
+ }
+ return source.replace(s,()=>value)
+}
+function spokenText(text){
+ if(!english||enText[text])return tr(text)
+ const p=text.indexOf('. ')
+ return p<0?tr(text):tr(text.slice(0,p))+'. '+tr(text.slice(p+2))
+}
+// Translate rendered labels without changing the game state or the source of a cue.
+const sourceLabels=new WeakMap()
+const labelAttrs=['aria-label','title','label','alt']
+function localizeLabel(node,attr){
+ if((node.nodeType===3?node.parentElement:node)?.closest('#guide[data-intro],#lang,#home .brand h1'))return
+ const val=attr?node.getAttribute(attr):node.nodeValue
+ if(!val)return
+ const labels=sourceLabels.get(node)||{}
+ const prev=labels[attr]
+ const original=prev?.display===val?prev.original:val
+ if(!/[\u0600-\u06ff]/.test(original))return
+ const display=tr(original)
+ labels[attr]={original,display}
+ sourceLabels.set(node,labels)
+ if(display!==val){
+  if(attr)node.setAttribute(attr,display)
+  else node.nodeValue=display
+ }
+}
+function localize(root){
+ if(root.nodeType===3){localizeLabel(root,'');return}
+ if(root.nodeType!==1)return
+ for(const attr of labelAttrs)if(root.hasAttribute(attr))localizeLabel(root,attr)
+ for(const child of root.childNodes)localize(child)
+}
+const mainPanel=document.querySelector('main')
+const labelObserver=new MutationObserver(records=>{
+ if(!english)return
+ for(const change of records){
+  if(change.type==='childList'){for(const node of change.addedNodes)localize(node)}
+  else localizeLabel(change.target,change.attributeName||'')
+ }
+})
+labelObserver.observe(mainPanel,{characterData:true,childList:true,subtree:true,attributes:true,attributeFilter:labelAttrs})
+function applyLanguage(){
+ const lang=english?'en':'ar'
+ document.documentElement.lang=lang
+ document.documentElement.dir=english?'ltr':'rtl'
+ document.getElementById('guideCopy').dir=document.documentElement.dir
+ document.getElementById('guideCopy').lang=lang
+ document.title=tr('مغامرات هُدهُد | من أكاديمية فِطْرَة')
+ const manifest=document.querySelector('link[rel="manifest"]')
+ if(manifest)manifest.href=english?'manifest.en.json':'manifest.json'
+ const appTitle=tr('مغامرات هُدهُد')
+ document.querySelector('meta[name="apple-mobile-web-app-title"]').content=appTitle
+ const title=document.querySelector('#home .brand h1')
+ const [first,last]=appTitle.split(' ')
+ title.firstChild.nodeValue=first+' '
+ title.querySelector('strong').textContent=last
+ const button=document.getElementById('lang')
+ button.lang=english?'ar':'en'
+ button.textContent=languageSwitch[lang].label
+ button.title=languageSwitch[lang].title
+ button.setAttribute('aria-label',button.title)
+ localize(mainPanel)
+ try{localStorage.setItem('umrah.language',lang)}catch{}
+}
+
+// World UI and recorded lines. Each pair is [Arabic, English].
+const journeyText={
+ storyTitles:[['في الوادي','In the valley'],['فوق الصفا','On Safa'],['بين جبلين','Between two hills'],['ماء زمزم','Zamzam water'],['سؤال حكيم','Hakim’s question']],
+ story:[
+ ['كَانَتْ هَاجَرُ مَعَ ابْنِهَا الرَّضِيعِ إِسْمَاعِيلَ عَلَيْهِ السَّلَامُ فِي وَادِي مَكَّةَ. وَنَفِدَ الْمَاءُ الَّذِي كَانَ مَعَهُمَا.','Hajar was in the valley of Makkah with her baby Ismail, peace be upon him. The water they had brought ran out.'],
+ ['صَعِدَتْ هَاجَرُ إِلَى الصَّفَا. نَظَرَتْ حَوْلَهَا. هَلْ تَرَى أَحَدًا يُسَاعِدُهَا؟ ثُمَّ نَزَلَتْ إِلَى الْوَادِي.','Hajar climbed Safa and looked around. Could she see anyone who could help? Then she went down into the valley.'],
+ ['أَسْرَعَتْ فِي بَطْنِ الْوَادِي، ثُمَّ صَعِدَتِ الْمَرْوَةَ. وَظَلَّتْ تَسْعَى بَيْنَ الصَّفَا وَالْمَرْوَةِ حَتَّى أَتَمَّتْ سَبْعَ مَرَّاتٍ.','She hurried across the valley floor and climbed Marwah. She went between Safa and Marwah seven times in all.'],
+ ['وَبِإِذْنِ اللَّهِ نَبَعَ مَاءُ زَمْزَمَ! شَرِبَتْ هَاجَرُ وَأَرْضَعَتْ طِفْلَهَا. نَتَعَلَّمُ مِنْهَا أَنْ نَسْعَى وَنَتَوَكَّلَ عَلَى اللَّهِ.','By Allah’s permission, Zamzam water sprang up! Hajar drank and nursed her baby. She teaches us to keep trying and to trust Allah.'],
+ ['لِمَاذَا نَسْعَى سَبْعَةَ أَشْوَاطٍ بَيْنَ الصَّفَا وَالْمَرْوَةِ؟','Why do we make seven crossings between Safa and Marwah?']
+ ],
+ storyRight:['نتّبع هدي النبي ﷺ ونتذكّر سعي هاجر','We follow the Prophet’s example and remember Hajar’s search'],
+ storyWrong:['لنتسابق ونصل أوّلًا','To race and finish first'],
+ storyHint:['لَيْسَ السَّعْيُ سِبَاقًا. نَتَّبِعُ هَدْيَ النَّبِيِّ صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ، وَنَتَذَكَّرُ سَعْيَ هَاجَرَ سَبْعَ مَرَّاتٍ.','Sa’i is not a race. We follow the example of the Prophet, peace be upon him, and remember Hajar’s seven crossings.'],
+ storyNext:['نكمل القصة','Continue the story'],storyAsk:['سؤال حكيم','Hakim’s question'],
+ challenge:['تحدّي نور','Noor’s challenge'],skip:['تخطّي','Skip'],yes:['صح','True'],no:['غلط','False'],listen:['اسمع مرة أخرى','Listen again'],
+ readCard:['اسمع الكارت','Hear this card'],album:['ألبوم الكروت','Card album'],check:['لنراجع معًا','Let’s review'],ok:['رائع!','Great!'],end:['تمّ','Done'],card:['كارت جديد','New card'],
+ starLabels:[['إكمال المرحلة','Finish the stage'],['من أول محاولة','Right first time'],['تحدّي نور','Noor’s challenge']],
+ reward:['أَتْمَمْنَا الْمَرْحَلَةَ! لِنَفْتَحْ كَارْتَ الْمَعْلُومَةِ مَعًا.','Stage complete! Let’s open our discovery card together.'],
+ victory:['أَتْمَمْنَا الرِّحْلَةَ كُلَّهَا! هَذِهِ نُجُومُ التَّعَلُّمِ. أَحْسَنَّا جَمِيعًا!','We finished the whole journey! Here are our learning stars. Well done, everyone!'],
+ noorIntro:['هَيَّا نَلْعَبْ! نَسْحَبُ لِلْيَمِينِ إِذَا كَانَتِ الْجُمْلَةُ صَحِيحَةً، وَلِلْيَسَارِ إِذَا كَانَتْ خَاطِئَةً.','Let’s play! Swipe right for true and left for false.'],
+ facts:[
+ ['نَنْوِي الْعُمْرَةَ عِنْدَ الْمِيقَاتِ، وَنُرَدِّدُ التَّلْبِيَةَ فِي الطَّرِيقِ إِلَى مَكَّةَ.','We intend to perform Umrah at the Miqat and recite the Talbiyah on our way to Makkah.'],
+ ['نَدْخُلُ الْمَسْجِدَ بِالْقَدَمِ الْيُمْنَى، وَنَقُولُ شَيْئًا مِنْ دُعَاءِ الدُّخُولِ، مِثْلَ قَوْلِنَا، اللَّهُمَّ افْتَحْ لِي أَبْوَابَ رَحْمَتِكَ.','We enter with our right foot and ask Allah to open the doors of His mercy for us.'],
+ ['الْحَجَرُ الْأَسْوَدُ فِي رُكْنٍ مِنَ الْكَعْبَةِ. نَبْدَأُ كُلَّ شَوْطٍ مِنْ مُحَاذَاتِهِ دُونَ مُزَاحَمَةٍ.','The Black Stone is in a corner of the Kaaba. We begin each round in line with it, without pushing.'],
+ ['نَطُوفُ سَبْعَةَ أَشْوَاطٍ، وَالْكَعْبَةُ عَلَى يَسَارِنَا. نَمُرُّ مِنْ خَارِجِ الْحِجْرِ ذِي الْجِدَارِ الْمُقَوَّسِ.','We walk seven rounds with the Kaaba on our left. We stay outside the curved wall of the Hijr.'],
+ ['نُصَلِّي رَكْعَتَيْنِ خَلْفَ مَقَامِ إِبْرَاهِيمَ إِنْ تَيَسَّرَ، وَنَتْرُكُ الطَّرِيقَ لِلطَّائِفِينَ.','We pray two units behind the Station of Ibrahim if there is room, keeping the path clear.'],
+ ['سَعَتْ هَاجَرُ بَيْنَ الصَّفَا وَالْمَرْوَةِ سَبْعَ مَرَّاتٍ. وَرَزَقَهَا اللَّهُ وَابْنَهَا مَاءَ زَمْزَمَ.','Hajar went between Safa and Marwah seven times. Allah gave her and her son the water of Zamzam.'],
+ ['فِي الْمَسْعَى نَبْدَأُ بِالصَّفَا. الذَّهَابُ إِلَى الْمَرْوَةِ شَوْطٌ، وَالْعَوْدَةُ شَوْطٌ آخَرُ.','We start at Safa. Walking to Marwah is one crossing. Coming back is another.'],
+ ['بَعْدَ السَّعْيِ يَحْلِقُ الرَّجُلُ شَعْرَهُ أَوْ يُقَصِّرُهُ، وَتُقَصِّرُ الْمَرْأَةُ مِنْ أَطْرَافِ شَعْرِهَا.','After Sa’i, men shave or trim their hair. Women trim the ends of their hair.'],
+ ['تَعَلَّمْنَا الْإِحْرَامَ وَالطَّوَافَ وَالسَّعْيَ وَالتَّحَلُّلَ. وَفِي كُلِّ خُطْوَةٍ نَرْفُقُ بِالنَّاسِ.','We learned about Ihram, Tawaf, Sa’i and leaving Ihram. We are kind to others at every step.']
+ ],
+ quiz:[
+ ['نُحْرِمُ عِنْدَ الْمِيقَاتِ.','We enter Ihram at the Miqat.'],
+ ['نُؤَخِّرُ الْإِحْرَامَ حَتَّى نَصِلَ إِلَى الْكَعْبَةِ.','We wait until we reach the Kaaba to enter Ihram.'],
+ ['نُرَدِّدُ التَّلْبِيَةَ فِي الطَّرِيقِ إِلَى مَكَّةَ.','We recite the Talbiyah on our way to Makkah.'],
+ ['نَدْفَعُ النَّاسَ إِذَا كَانَ الْمَكَانُ مُزْدَحِمًا.','We push people when it is crowded.'],
+ ['نَبْقَى مَعَ أَهْلِنَا.','We stay with our family.'],
+ ['نَدْخُلُ الْمَسْجِدَ بِالْقَدَمِ الْيُمْنَى.','We enter the mosque with our right foot.'],
+ ['نَتَسَابَقُ عِنْدَ بَابِ الْمَسْجِدِ.','We race at the mosque door.'],
+ ['نَبْدَأُ الطَّوَافَ مِنْ مُحَاذَاةِ الْحَجَرِ الْأَسْوَدِ.','We start Tawaf in line with the Black Stone.'],
+ ['نَجْعَلُ الْكَعْبَةَ عَنْ يَمِينِنَا فِي الطَّوَافِ.','We keep the Kaaba on our right during Tawaf.'],
+ ['نَطُوفُ سَبْعَةَ أَشْوَاطٍ.','Tawaf has seven rounds.'],
+ ['نَطُوفُ مِنْ دَاخِلِ الْحِجْرِ.','We walk inside the Hijr during Tawaf.'],
+ ['نُصَلِّي رَكْعَتَيْنِ بَعْدَ الطَّوَافِ.','We pray two units after Tawaf.'],
+ ['نَقِفُ لِلصَّلَاةِ فِي طَرِيقِ الطَّائِفِينَ.','We stand in the path of people making Tawaf to pray.'],
+ ['سَعَتْ هَاجَرُ بَيْنَ الصَّفَا وَالْمَرْوَةِ.','Hajar went between Safa and Marwah.'],
+ ['سَعَتْ هَاجَرُ ثَلَاثَ مَرَّاتٍ فَقَطْ.','Hajar only went back and forth three times.'],
+ ['نَبْدَأُ السَّعْيَ مِنَ الْمَرْوَةِ.','We begin Sa’i at Marwah.'],
+ ['الرُّجُوعُ إِلَى الصَّفَا شَوْطٌ آخَرُ.','Returning to Safa counts as another crossing.'],
+ ['تَحْلِقُ الْمَرْأَةُ شَعْرَهَا بَعْدَ السَّعْيِ.','Women shave their heads after Sa’i.'],
+ ['يَجُوزُ لِلرَّجُلِ أَنْ يُقَصِّرَ شَعْرَهُ بَعْدَ السَّعْيِ.','Men may trim their hair after Sa’i.'],
+ ['نَتَمَهَّلُ وَنَتْرُكُ مَسَافَةً لِلْآخَرِينَ.','We slow down and give others space.'],
+ ['تَبْقَى الْكَعْبَةُ عَلَى يَسَارِنَا.','We keep the Kaaba on our left.']
+ ],
+ roundsTitle:['أَشْوَاطُ الطَّوَافِ','Tawaf rounds'],roundsQ:['كَمْ شَوْطًا طُفْنَا حَوْلَ الْكَعْبَةِ؟','How many rounds did we walk around the Kaaba?'],roundsHint:['لِنَعُدَّ الْحَبَّاتِ. أَتْمَمْنَا سَبْعَةَ أَشْوَاطٍ.','Let’s count the beads. We completed seven rounds.'],
+ five:['خمسة أشواط','Five rounds'],seven:['سبعة أشواط','Seven rounds'],next:['المرحلة التالية','Next stage'],finish:['ملخّص الرحلة','Journey results'],toStory:['نسمع قصة هاجر','Hear Hajar’s story'],
+ map:['خريطة الرحلة','Journey map'],short:['الخريطة','Map'],world:['رحلتي للعمرة','My Umrah journey'],
+ levels:[['الإحرام','Ihram'],['دخول الحرم','Entering the Mosque'],['بداية الطواف','Starting Tawaf'],['الطواف','Tawaf'],['الركعتان وزمزم','Prayer and Zamzam'],['قصة السيدة هاجر','Hajar’s story'],['السعي','Sa’i'],['التحلّل','Leaving Ihram'],['العمرة كاملة','Full Umrah']],
+ nextWorld:['الطهارة والصلاة','Purity and prayer'],soon:['قريبًا','Coming soon'],
+ days:['أيام التعلّم المتتالية','Learning streak in days'],stars:['نجوم التعلّم','Learning stars'],
+ passport:['جوازي','Passport'],locked:['مقفلة','Locked'],ready:['متاحة','Available'],again:['إعادة','Replay'],
+ home:['الرئيسية','Home'],back:['رجوع','Back'],resume:['تابع','Resume'],help:['دليل الأهل','Parents'],
+ fly:['هَيَّا نُكْمِلُ رِحْلَتَنَا!','Let’s keep going!'],
+ mapCue:['هَذِهِ خَرِيطَةُ رِحْلَتِنَا. لِنَخْتَرِ الدَّائِرَةَ الْمُضِيئَةَ!','Here’s our journey map. Let’s choose the glowing circle!'],
+ rules:['نجمة لإكمال المرحلة، ونجمة للإجابات الصحيحة من أول محاولة، ونجمة لإكمال تحدّي نور. وتبقى نجومك محفوظة حتى لو أعدت المرحلة.','Earn a star for finishing, one for answering correctly on the first try and one for completing Noor’s challenge. You keep your stars when you replay.']
+}
+function jt(key,index){
+ const pair=index===undefined?journeyText[key]:journeyText[key][index]
+ return pair[english?1:0]
+}
+for(const value of Object.values(journeyText)){
+ if(typeof value[0]==='string')enText[value[0]]=value[1]
+ else for(const [ar,en] of value)enText[ar]=en
+}
+

@@ -1,0 +1,662 @@
+'use strict'
+const $=id=>document.getElementById(id)
+const paths={
+ play:'M7 4L20 12 7 20Z',pause:'M6 5h4v14H6zM14 5h4v14h-4z',
+ pano:'M3 6c5 3 13 3 18 0v12c-5-3-13-3-18 0z M8 12h8m-2-2 2 2-2 2',
+ expand:'M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5',
+ sound:'M11 4 5.5 9H2v6h3.5L11 20zM15 8a6 6 0 0 1 0 8M18 5a10 10 0 0 1 0 14',
+ mute:'M11 4 5.5 9H2v6h3.5L11 20z M16 9l6 6M16 15l6-6',
+ close:'M6 6l12 12M18 6 6 18',up:'M5 15l7-7 7 7',
+ book:'M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14',
+ map:'M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15M15 6v15',
+ eye:'M2 12Q12 -3 22 12 12 27 2 12M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0',
+ feet:'M5 14q-3-10 2-11 4 0 3 10zm1 3 4-1q1 5-2 4zm13-5q4-9-1-10-4 0-4 9zm-1 3-4-1q-1 5 2 4z',
+ home:'M2 11 12 3l10 8M5 9v12h14V9M10 20v-7h4v7'
+}
+function icon(name){
+ return '<svg viewBox="0 0 24 24" aria-hidden="true" fill="'+(['play','pause','feet'].includes(name)?'currentColor':'none')+'" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="'+paths[name]+'"/></svg>'
+}
+document.querySelectorAll('[data-icon]').forEach(a=>a.insertAdjacentHTML('afterbegin',icon(a.dataset.icon)))
+for(let i=0;i<27;i++){
+ let mote=document.createElement('i')
+ mote.style.cssText='left:'+Math.random()*95+'%;top:'+(20+Math.random()*86)+'%;animation-delay:-'+9*Math.random()+'s'
+ $('dust').append(mote)
+}
+const digits=v=>String(v).replace(/[0-9]/g,d=>'٠١٢٣٤٥٦٧٨٩'[d])
+const synth=window.speechSynthesis
+let sound=true,ctx,voices=[],voiceId=0,voiceMissing=false
+function refresh(){
+ const language=english?'en':'ar'
+ voices=synth?.getVoices().filter(v=>v.lang.toLowerCase().split(/[-_]/)[0]===language)||[]
+}
+refresh();synth?.addEventListener('voiceschanged',refresh)
+const narrationAudio=new Audio()
+let guideClips=english?narrationEn:narration
+let currentCue='',normalCue=''
+function speak(text,backup=false,override=''){
+ const id=++voiceId
+ synth?.cancel();narrationAudio.pause()
+ if(!sound||!text)return
+ const clip=override||journeyClip(text)||(stage==='choose'?guideClips.choose:guideClips[text])
+ if(!backup&&clip){
+   narrationAudio.src=clip
+   narrationAudio.play().then(()=>{voiceMissing=false}).catch(()=>{if(voiceId===id)speak(text,true)})
+   return
+ }
+ refresh()
+ if(!voices.length){
+   setTimeout(()=>{if(id===voiceId&&!voices.length)voiceMissing=true;else if(id===voiceId)speak(text,true)},850)
+   return
+ }
+ const u=new SpeechSynthesisUtterance(spokenText(text))
+ u.voice=voices.find(v=>v.localService)||voices.find(v=>/Egypt|Salma|Saudi/.test(v.name))||voices[0]
+ u.lang=u.voice.lang;u.rate=.92;u.pitch=1.06
+ u.onerror=e=>{if(id===voiceId&& !['interrupted','canceled'].includes(e.error))voiceMissing=true}
+ u.onstart=()=>{voiceMissing=false}
+ synth.speak(u)
+}
+function chime(notes=[660,880]){
+ if(!sound||!window.AudioContext)return
+ ctx??=new AudioContext();if(ctx.state==='suspended')ctx.resume().catch(()=>{})
+ notes.forEach((f,i)=>{
+  const t=ctx.currentTime+i*.105,o=ctx.createOscillator(),g=ctx.createGain()
+  o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.042,t+.014);g.gain.exponentialRampToValueAtTime(.0001,t+.42)
+  o.connect(g).connect(ctx.destination);o.start(t);o.stop(t+.43)
+ })
+}
+function setSound(enabled){
+ sound=enabled;$('sound').innerHTML=icon(sound?'sound':'mute');$('sound').setAttribute('aria-label',sound?'كتم الصوت':'تشغيل الصوت')
+ if(!sound)speak('')
+ else {chime();if(active&&!free)speak(praiseNext?friendsCopy.praise:currentCue)}
+ if(praiseNext)waitForNoor()
+}
+$('sound').onclick=()=>setSound(!sound)
+$('full').onclick=async()=>{
+ try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}
+ catch{modal('ملء الشاشة','<p>افتح اللعبة في نافذة مستقلة أو استخدم وضع ملء الشاشة من قائمة المتصفح.</p>')}
+}
+const pop=$('popup')
+function modal(title,contents,kind=''){
+ if(praiseNext)finishPraise()
+ clearInputs();speak('');$('heading').textContent=title;pop.className=kind;$('content').innerHTML=contents
+ if(!pop.open)pop.showModal()
+}
+$('close').onclick=()=>{$('content').replaceChildren();pop.close()}
+pop.addEventListener('close',()=>{
+ if(pop.open)return
+ if([guideClips[friendsCopy.praise],guideClips[friendsCopy.award]].includes(narrationAudio.getAttribute('src'))&&!praiseNext)speak('')
+ $('content').replaceChildren();if(active)save()
+})
+bindExplorer()
+function about(){
+ modal('دليل الأهل',`<p class="fitraLead">رحلتي للعمرة لعبة تعليمية من أكاديمية فِطْرَة</p><p>تجربة تعليمية للطفل مع أسرته. نتخيّل أننا قادمون من خارج المواقيت، ونبدأ قبل دخول مكة. المسافات والأزمنة والمباني تقريبية، ولا تُعدّ المحاكاة أداءً للعبادة.</p>
+ <h3>كيف نلعب؟</h3><p>اختر شخصية واتبع هُدهُد. اضغط مطوّلًا للمشي، أو حرّك العصا، أو استخدم الأسهم أو W A S D. يضبط «امشِ معي» الاتجاه تلقائيًا. اسحب المشهد لتلتفت واضغط العين لتغيير الكاميرا. اضغط الخريطة لإيقاف الرحلة.</p>
+ <p>اضغط هُدهُد لإعادة الشرح. التعليق الصوتي مولّد آليًا بالعربية والإنجليزية، وقد يختلف نطق بعض الكلمات. استمعوا للتلبية والأذكار من معلّم أيضًا. يُحفظ التقدّم في هذا المتصفح إن سمح بذلك. لا حاجة لاسم الطفل أو حساب.</p>
+ <h3>لنتعلّم معًا</h3><p>الإحرام نية الدخول في النسك. من محظوراته استعمال الطيب بعد الإحرام وقصّ الشعر والأظافر قبل التحلّل. نلازم الأهل ونتجنّب التدافع. في الطواف يُسنّ للرجل الاضطباع وكشف الكتف الأيمن، والرَّمَل في الثلاثة الأولى إن تيسّر بلا أذى. وفي السعي يسرع الرجال بين العلامتين الخضراوين إن تيسّر.</p>
+ <p>اقتصرنا على محطات أساسية وسنن مختارة. راجعوا التفاصيل مع معلّم موثوق، خاصة عند وجود عذر أو اختلافٍ في مكان بدء الرحلة.</p>
+ <a href="https://haj.gov.sa/-/media/Project/HAJJ/Awareness-Guides/UMRAH-VISIT-GUIDE/Arabic/AR-Umrah-Visit-Guide.pdf#page=8" target="_blank" rel="noopener">دليل العمرة والزيارة · وزارة الحج والعمرة ↗</a>
+ <a href="https://alharamain.gov.sa/public/?page=umrah-description-ar" target="_blank" rel="noopener">صفة العمرة · شؤون الحرمين ↗</a>
+ <small>صور مكة والمدينة البانورامية من 360Riyadh وتُحمّل عند طلبها فقط. في الجولات الحرّة استخدم العصا أو الأسهم، واسحب للنظر، وجرّب الارتفاع بمفتاح E والهبوط بمفتاح Q. اضغط اسم المكان للخريطة أو اسم المعلم لقصته. المشاهد المجسّمة رسوم تعليمية أصلية.</small>
+ <details class="fitraDetails"><summary>عن أكاديمية فِطْرَة</summary>
+ <img src="${$('fitraOnCream').src}" alt=""><p>أكاديمية إسلامية تفاعلية للأطفال من ٤ إلى ١٢ سنة. يتعلّم الأطفال العقيدة والسيرة النبوية والقيم والأخلاق والقرآن الكريم واللغة العربية بالعربية والإنجليزية.</p>
+ <h3>من إصدارات فِطْرَة</h3><ul><li>كتيّب «أذكار المسلم الصغير» وجدول المتابعة الأسبوعي</li><li>كتاب «أسماء الله الحسنى للأطفال»</li><li>«رحلتي مع القرآن» كتاب الطالب</li><li>سلسلة «أنا مسلم في الغرب» بجزأيها</li><li>«السيرة النبوية للأطفال» و«قصص الأنبياء»</li><li>فيديوهات العقيدة عن الله والإسلام والنبي محمد ﷺ ومعنى أن أكون مسلمًا</li></ul>
+ <p>واتساب الأكاديمية لأولياء الأمور</p><b dir="ltr">01062543229</b>
+ </details>
+ <small class="fitraRights">© ٢٠٢٦ أكاديمية فِطْرَة، جميع الحقوق محفوظة</small>`)
+}
+$('about').onclick=about
+const steps=[
+ ['choose','شخصيتي',0],['family',familyCopy.label,0],['clothes','الإحرام',1],['intent','الإحرام',1],['talbiya','الإحرام',1],
+ ['approach','الوصول',2],['enter','الوصول',2],['arrival','الوصول',2],
+ ['stone','الطواف',3],['align','الطواف',3],['direction','الطواف',3],['tawaf','الطواف',3],['rounds','الطواف',3],['pray','الركعتان',4],['water','زمزم',4],
+ ['hajar',journeyText.levels[5][0],5],['safa','السعي',5],['sai','السعي',5],['finish','التحلّل',6],['done','الختام',7]
+]
+// Stage order and progress live in worlds/umrah.js.
+const key='umrah.hudhud.1'
+let playerId='adam',companions=[]
+const familyMax=mobile.lowPower?2:3
+let elderGap=0,waiting=false,matchedPace=false
+let active=false,stage='choose',gender='boy',lap=0,f=0,lane=0,world,autowalk=false,hold=false,joyX=0,joyY=0
+let guideText='',restore,notice,reversing=false,inGreen=false,sinceSave=0,turn=0
+const keys=new Set()
+const walking=()=>['approach','tawaf','sai','align'].includes(stage)
+function saved(){
+ try{
+  const data=JSON.parse(localStorage.getItem(key))
+  if(data&&steps.some(([s])=>s===data.stage)&&['boy','girl'].includes(data.gender)&&Number.isInteger(data.lap)&&data.lap>=0&&data.lap<(data.stage==='hajar'?5:7)&&data.f>=0&&data.f<1&&Number.isFinite(data.f)){
+   if(!Object.hasOwn(players,data.playerId))data.playerId=data.gender==='girl'?'maryam':'adam'
+   data.gender=players[data.playerId].gender
+   data.companions=Array.isArray(data.companions)?[...new Set(data.companions.filter(id=>typeof id==='string'&&Object.hasOwn(familyCast,id)))].slice(0,familyMax):[]
+   return data
+  }
+ }catch{}
+}
+function save(){
+ if(!active||free)return
+ try{localStorage.setItem(key,JSON.stringify({stage,gender,playerId,companions,lap,f,run:journey.snapshot()}))}catch{}
+}
+function home(){
+ cancelPraise()
+ save();clearInputs();active=false;speak('')
+ if(pop.open)pop.close()
+ $('home').hidden=false;$('game').hidden=$('view').hidden=$('tour').hidden=homeButton.hidden=true
+ const d=saved(),resume=d&&d.stage!=='choose'&&(d.stage!=='done'||d.run?.pending)
+ $('start').innerHTML=icon('play')+(resume?'أكمل الرحلة':'ابدأ الرحلة')
+ $('restart').hidden=!resume
+}
+function map(){journey.showMap()}
+// One home button for every in-game screen. home() saves before leaving.
+const homeButton=document.createElement('button')
+homeButton.id='goHome';homeButton.hidden=true;homeButton.innerHTML=icon('home');homeButton.setAttribute('aria-label',journeyText.home[0])
+homeButton.onclick=()=>{chime();home()}
+$('tools').prepend(homeButton)
+const journey=createJourney(umrahWorld)
+journey.migrate(saved())
+$('openMap').append(journeyText.short[0])
+enText[journeyText.short[0]]=journeyText.short[1]
+$('openMap').onclick=$('map').onclick=()=>journey.showMap()
+function start(fresh=false,selection=null){
+ if(typeof landmarkData==='undefined')return mobile.whenReady(()=>start(fresh,selection))
+ const d=journey.begin(fresh?null:saved(),selection,fresh)
+ try{
+  world??=createWorld()
+ }catch(e){
+  console.error(e)
+  modal('العرض ثلاثي الأبعاد غير متاح','<p>تحتاج اللعبة إلى WebGL. جرّب متصفحًا حديثًا مع تشغيل تسريع الرسومات. يمكنك استكشاف الصور من القائمة الرئيسية.</p>')
+  return
+ }
+ active=true;$('home').hidden=true;$('game').hidden=$('tour').hidden=homeButton.hidden=false;chime()
+ if(d){playerId=d.playerId;companions=d.companions;gender=d.gender;go(d.stage,d.lap,d.f);journey.restorePanel()}
+ else {companions=[];go('choose')}
+}
+$('start').onclick=()=>start()
+$('restart').onclick=()=>{
+ modal('نبدأ من جديد؟','<p>بدء رحلة جديدة يستبدل التقدّم المحفوظ.</p><button class="sunrise" id="confirm">ابدأ من الميقات</button>')
+ $('confirm').onclick=()=>{pop.close();start(true)}
+}
+function note(t){
+ clearTimeout(notice);$('note').textContent=t;$('note').hidden=false
+ notice=setTimeout(()=>$('note').hidden=true,2700)
+}
+function guide(text,warning=false){
+ clearTimeout(restore)
+ $('msg').textContent=text;$('guide').classList.toggle('warn',warning)
+ if(!warning){
+  guideText=text
+  normalCue=$('title').textContent+'. '+text
+ }else restore=setTimeout(restoreGuide,6000)
+ currentCue=warning?text:normalCue
+ speak(currentCue)
+}
+function restoreGuide(){
+ clearTimeout(restore)
+ currentCue=normalCue
+ $('msg').textContent=guideText
+ $('guide').classList.remove('warn')
+}
+$('speak').onclick=()=>{
+ if(!sound)setSound(true)
+ else speak(currentCue)
+ if(voiceMissing)note('تحقّق من تشغيل الصوت في المتصفح')
+}
+const friendImages={noor:'fitra/characters/noor.png',wow:'fitra/characters/noor-wow.png',hakim:'fitra/characters/hakeem.png',present:'fitra/characters/hakeem-talk.png'}
+const questions=new Set(['clothes','intent','enter','stone','direction','rounds','pray','hajar','safa','finish'])
+let praiseNext='',praiseTimer=0
+function friendBadge(friend='noor'){
+ const box=document.createElement('div'),image=new Image(),label=document.createElement('span')
+ box.className='friendBadge '+friend
+ box.setAttribute('role','status')
+ image.src=friendImages[friend];image.alt=''
+ label.textContent=friend==='hakim'?friendsCopy.hakim:friendsCopy.prompt
+ box.append(image,label)
+ return box
+}
+function congratulate(badge){
+ badge.classList.add('correct')
+ badge.firstChild.src=friendImages.wow
+ badge.lastChild.textContent=friendsCopy.praise
+ speak(friendsCopy.praise,false,guideClips[friendsCopy.praise])
+}
+function cancelPraise(){
+ clearTimeout(praiseTimer);praiseNext=''
+ narrationAudio.removeEventListener('ended',finishPraise)
+}
+function waitForNoor(){
+ clearTimeout(praiseTimer)
+ narrationAudio.removeEventListener('ended',finishPraise)
+ if(sound)narrationAudio.addEventListener('ended',finishPraise,{once:true})
+ // Allow the line to finish in either language. Keep the game moving if audio is unavailable.
+ praiseTimer=setTimeout(finishPraise,sound?4500:930)
+}
+function finishPraise(){
+ const next=praiseNext
+ cancelPraise()
+ if(next&&active&&!free)journey.advance(next)
+}
+function celebrateAnswer(button,next){
+ if(praiseNext)return
+ clearTimeout(restore)
+ praiseNext=next
+ for(const b of $('choices').querySelectorAll('button'))b.disabled=true
+ button.classList.add('aqua')
+ restoreGuide()
+ congratulate($('choices').querySelector('.noor'))
+ waitForNoor()
+}
+function answer(label,to,cls=''){
+ const b=document.createElement('button');b.textContent=label;b.className=cls
+ b.onclick=()=>{
+  chime()
+  if(typeof to==='function')to()
+  else if(questions.has(stage))celebrateAnswer(b,to)
+  else journey.advance(to)
+ }
+ $('choices').append(b)
+}
+function retry(label,hint){answer(label,()=>{journey.miss();guide(hint,true)})}
+function ask(title,msg){$('title').textContent=title;guide(msg)}
+const defaultReplay=$('speak').title,originalBird=$('speak').firstElementChild.src
+function portraitCard(id,profile,action){
+ const b=document.createElement('button'),picture=document.createElement('span'),label=document.createElement('span')
+ b.type='button';b.className='portraitCard';b.dataset.person=id
+ picture.className='portrait';label.textContent=profile.label
+ const image=new Image()
+ image.alt='';image.src=profile.picture;image.draggable=false
+ picture.append(image);b.append(picture,label)
+ b.onclick=()=>{chime();action(id)}
+ return b
+}
+function chooseChild(id){
+ playerId=id;gender=players[id].gender
+ go('family')
+}
+function familyChoices(){
+ ask(familyCopy.title,familyCopy.invite)
+ const choices=$('choices')
+ const next=document.createElement('button')
+ next.id='familyNext';next.className='sunrise'
+ next.onclick=()=>{chime();go(umrahWorld.levels[journey.snapshot().i].steps[0]||'clothes')}
+ function refreshFamily(){
+  world.previewFamily(companions)
+  next.textContent=companions.length?familyCopy.next:familyCopy.skip
+  for(const button of choices.querySelectorAll('[data-relative]')){
+   button.setAttribute('aria-pressed',String(companions.includes(button.dataset.relative)))
+  }
+ }
+ for(const [id,profile] of Object.entries(familyCast)){
+  const b=document.createElement('button')
+  b.dataset.relative=id;b.textContent=profile.label
+  b.onclick=()=>{
+   if(companions.includes(id))companions=companions.filter(x=>x!==id)
+   else if(companions.length===familyMax){guide(familyCopy.limit,true);return}
+   else companions.push(id)
+   restoreGuide();speak('');chime();refreshFamily();save()
+  }
+  choices.append(b)
+ }
+ answer(familyCopy.back,'choose')
+ choices.append(next);refreshFamily()
+}
+function showIntro(){
+ const introLanguage=english?'en':'ar'
+ const copy=hudhudIntro[introLanguage]
+ $('speak').title=copy.replay
+ $('speak').setAttribute('aria-label',copy.replay)
+ ask(copy.title,copy.text)
+}
+function toggleLanguage(){
+ english=!english
+ applyLanguage()
+ guideClips=english?narrationEn:narration
+ refresh()
+ world?.relabel()
+ if(!active||free)return
+ if(stage==='choose')showIntro()
+ else if(praiseNext){
+  speak(friendsCopy.praise)
+  waitForNoor()
+ }else speak(currentCue)
+}
+$('lang').onclick=toggleLanguage
+function go(next,round=0,progress=0){
+ cancelPraise()
+ clearInputs();$('note').hidden=true
+ $('choices').hidden=false;stage=next;lap=round;f=progress;lane=0;inGreen=false;turn=0
+ $('guide').toggleAttribute('data-intro',stage==='choose')
+ if(stage!=='choose'){
+   $('speak').title=defaultReplay
+   $('speak').setAttribute('aria-label',defaultReplay)
+ }
+ const girl=gender==='girl'
+ const [,name,n]=steps.find(([s])=>s===stage)
+ $('map').innerHTML=icon('map')+name
+ $('choices').replaceChildren();$('choices').classList.toggle('cast',stage==='choose')
+ $('choices').classList.toggle('familyPicker',stage==='family')
+ elderGap=0;waiting=false;matchedPace=false
+ $('controls').hidden=$('progress').hidden=$('view').hidden=!walking()
+ $('dots').hidden=stage==='approach'||stage==='align'
+ const scene=n===1?'miqat':stage==='rounds'?'arrival':stage
+ world.set(scene,gender,undefined,playerId,companions)
+ $('speak').firstElementChild.src=stage==='hajar'?friendImages.hakim:originalBird
+ if(stage==='hajar'){
+  $('speak').title=$('speak').ariaLabel=journeyText.listen[0]
+  $('map').innerHTML=icon('map')+journeyText.short[0]
+ }
+ $('game').classList.toggle('story',stage==='hajar')
+ switch(stage){
+ case 'choose':
+   showIntro()
+   for(const [id,p] of Object.entries(players))$('choices').append(portraitCard(id,p,chooseChild))
+   break
+ case 'family':
+   familyChoices()
+   break
+ case 'clothes':
+   ask('قبل دخول مكة','نستعدّ للإحرام، ويُستحبّ أن نغتسل. ما اللباس المناسب؟')
+   if(girl){
+    retry('نقاب وقفّازان','المُحرِمة لا تلبس النقاب ولا القفّازين. تختار لباسًا ساترًا.')
+    answer('ملابس ساترة وحجاب','intent')
+   }else{
+    answer('إزار ورداء','intent')
+    retry('قميص وبنطال','يلبس المُحرِم إزارًا حول خصره ورداءً على كتفيه، ويكشف رأسه.')
+   }
+   break
+ case 'intent':
+   ask('وصلنا إلى الميقات','عند الميقات ننوي بقلبنا الدخول في العمرة، ونقول «لبّيك اللهمّ عمرة». متى نُحرم؟')
+   retry('بعد دخول مكة','نحن قادمون من خارج المواقيت بقصد العمرة. نُحرِم عند الميقات قبل أن نتجاوزه.')
+   answer('عند الميقات','talbiya')
+   break
+ case 'talbiya':
+   ask('نردّد التلبية في الطريق','لبّيك اللهمّ لبّيك، لبّيك لا شريك لك لبّيك، إنّ الحمد والنعمة لك والملك، لا شريك لك.')
+   answer('إلى مكة','approach','sunrise')
+   break
+ case 'approach':
+   ask('وصلنا إلى مكة','هيا نمشي مع أهلنا نحو باب المسجد الحرام. استمرّ بالضغط على زر المشي أو اختر «امشِ معي».')
+   break
+ case 'enter':
+   ask('عند باب المسجد','نقول «اللهمّ افتح لي أبواب رحمتك». بأيّ قدم يُستحبّ أن ندخل؟')
+   answer('اليمنى','arrival');retry('اليسرى','نبدأ بالقدم اليمنى عند دخول المسجد، وباليسرى عند الخروج.')
+   break
+ case 'arrival':
+   ask('ها هي الكعبة!','قبل الطواف نتأكّد من الوضوء، ونتوقّف عن التلبية عند بدء الطواف. نحافظ على الهدوء ونبقى مع أهلنا.')
+   answer(girl?'أنا مستعدّة للطواف':'أنا مستعدّ للطواف','stone','sunrise');answer('شاهد المطاف ٣٦٠°',()=>tours(3))
+   break
+ case 'stone':
+   ask('من أين نبدأ الطواف؟','نبحث عن ركن الكعبة الذي فيه الحجر الأسود. لا نزاحم أحدًا.')
+   retry('من باب الكعبة','الباب الذهبيّ علامة جميلة. نبدأ من محاذاة الحجر الأسود في الركن، قبل الباب.')
+   answer('من محاذاة الحجر الأسود','align')
+   break
+ case 'align':
+   ask('لنصل إلى نقطة البداية','اتبع الأسهم إلى الدائرة الذهبية في محاذاة الحجر الأسود. لا نحتاج إلى الاقتراب منه أو لمسِه.')
+   break
+ case 'direction':
+   ask('الله أكبر','نشير إلى الحجر الأسود بيميننا من بعيد ونكبّر. على أيّ جانب تكون الكعبة ونحن نطوف؟')
+   answer('على يساري','tawaf')
+   retry('على يميني','لندُر بحيث تبقى الكعبة على يسارنا، مع اتجاه الطائفين.')
+   break
+ case 'tawaf':case 'sai':
+   walkingGuide();break
+ case 'rounds':
+   ask(journeyText.roundsTitle[0],journeyText.roundsQ[0])
+   retry(journeyText.five[0],journeyText.roundsHint[0]);answer(journeyText.seven[0],'pray')
+   break
+ case 'pray':
+   ask('أتممنا سبعة أشواط','نغطّي الكتفين ونصلّي ركعتين خلف مقام إبراهيم إن تيسّر. ماذا لو كان المكان مزدحمًا؟')
+   answer('نصلّي في مكان مناسب من الحرم','water')
+   retry('نقف في طريق الطائفين','نترك الطريق مفتوحًا. يمكننا صلاة الركعتين في مكان آخر من المسجد.')
+   break
+ case 'water':
+   ask('ماء زمزم','بعد الركعتين نستطيع شرب ماء زمزم والدعاء. والآن نتبع اللوحات إلى المسعى.')
+   answer(journeyText.toStory[0],'hajar','sunrise')
+   break
+ case 'hajar':
+   ask(journeyText.storyTitles[lap][0],journeyText.story[lap][0])
+   if(lap===4){
+    retry(journeyText.storyWrong[0],journeyText.storyHint[0])
+    answer(journeyText.storyRight[0],'safa')
+   }else{
+    answer((lap===3?journeyText.storyAsk:journeyText.storyNext)[0],()=>go('hajar',lap+1),'sunrise')
+    if(lap)answer(journeyText.back[0],()=>go('hajar',lap-1))
+   }
+   break
+ case 'safa':
+   ask('بين الصفا والمروة','نقرأ عند الاقتراب من الصفا «إِنَّ الصَّفَا وَالْمَرْوَةَ مِن شَعَائِرِ اللَّهِ». من أين نبدأ السعي؟')
+   retry('من المروة','نبدأ بالصفا، ونصل إلى المروة في نهاية الشوط الأوّل.')
+   answer('من الصفا','sai')
+   break
+ case 'finish':
+   ask('انتهى السعي عند المروة','بقي التحلّل بمساعدة الكبار. '+(girl?'ما الذي تفعله المُعتمرة؟':'ما الذي يفعله المُعتمر؟'))
+   if(girl){
+    answer('تقصّر من أطراف شعرها','done')
+    retry('تحلق رأسها','المرأة تقصّر من أطراف شعرها قدر أُنملة تقريبًا، ولا تحلقه.')
+   }else{
+    retry('يقصّ خصلة واحدة','نحلق شعر الرأس أو نقصّر من جميعه بمساعدة الكبار.')
+    answer('يحلق أو يقصّر من كلّ الرأس','done')
+   }
+   break
+ case 'done':
+   ask(girl?'أحسنتِ! أتممتِ رحلة التعلّم':'أحسنتَ! أتممتَ رحلة التعلّم', (girl?'تقصّر المرأة من أطراف شعرها قدر أُنملة. ':'بعد الحلق أو التقصير نتحلّل. ')+'تعلّمنا الإحرام والطواف والسعي والتحلّل. تقبّل الله منّا ومنكم.')
+   chime([523,659,784,1047]);answer('بطاقة إنجازي',certificate,'sunrise');answer(journeyText.finish[0],journey.results);answer('الرئيسية',home)
+   break
+ }
+ if(questions.has(stage)&&(stage!=='hajar'||lap===4))$('choices').append(friendBadge())
+ if(stage==='done')$('choices').append(friendBadge('hakim'))
+ updateBar();save();world.draw(0,f,lane,lap,false)
+}
+
+function certificate(){
+ const a=document.createElement('canvas');a.width=1200;a.height=820;const c=a.getContext('2d')
+ c.fillStyle='#056A4A';c.fillRect(0,0,1200,820);c.fillStyle='#F1EEE7';c.fillRect(24,24,1152,772)
+ c.strokeStyle='#efb237';c.lineWidth=4;c.strokeRect(44,44,1112,732)
+ c.drawImage($('fitraOnCream'),542,68,116,160)
+ c.fillStyle='#056A4A'
+ for(const x of [90,1110]){
+  c.beginPath();c.arc(x,90,34,0,Math.PI*2);c.fill()
+  c.drawImage($('fitraWhiteMark'),x-21,69,42,41)
+ }
+ c.drawImage($('speak').firstElementChild,985,626,125,125)
+ c.textAlign='center';c.direction=english?'ltr':'rtl'
+ function line(text,y,font,color='#113c59'){c.font=english?(font.includes('show')?'900 80px "Segoe UI",Arial':font.replace('body','"Segoe UI",Arial')):font;c.fillStyle=color;c.fillText(tr(text),600,y,1050)}
+ line('شهادة من أكاديمية فِطْرَة',296,'800 42px body','#056A4A')
+ line('بطاقة إنجاز',406,'90px show','#056A4A');line('أتممتُ رحلة تعلّم العمرة مع هُدهُد',505,'800 51px body')
+ line('الإحرام   ✦   الطواف   ✦   السعي   ✦   التحلّل',594,'800 44px body','#946100')
+ line('تعلّمتُ أن أرافق أهلي وأرفق بالناس',688,'700 34px body')
+ const url=a.toDataURL()
+ modal('بطاقة إنجازي','<img style="width:100%" alt="أتممت رحلة تعلم العمرة مع هدهد" src="'+url+'"><a class="btn" download="'+tr('رحلتي للعمرة.png')+'" href="'+url+'">احفظ البطاقة</a>')
+ const gift=friendBadge('hakim')
+ gift.firstChild.src=friendImages.present
+ gift.lastChild.textContent=friendsCopy.award
+ $('content').prepend(gift)
+ speak(friendsCopy.award)
+}
+const reminders=[
+ 'نتبع الأسهم، والكعبة على يسارنا. نعود إلى محاذاة الحجر الأسود لإكمال كلّ شوط.',
+ 'مررنا بالحجر الأسود، نكبّر ونواصل السير مع الطائفين.',
+ 'يمكننا الدعاء بما نحب. لا نحتاج إلى دعاء خاصّ لكلّ شوط.',
+ 'نبقى خارج الحِجر، وهو الجدار القصير المقوّس بجوار الكعبة.',
+ 'نترك مسافة للآخرين ونطوف بهدوء مع أهلنا.',
+ 'لنذكر الله وندعو لأهلنا وللمسلمين.',
+ 'هذا آخر شوط. ننهيه عند محاذاة الحجر الأسود.'
+]
+function walkingGuide(){
+ if(stage==='tawaf')ask('الطواف · الشوط '+digits(lap+1),reminders[lap])
+ else ask('إلى '+(lap%2?'الصفا':'المروة')+' · الشوط '+digits(lap+1),[
+  'نستقبل القبلة عند الصفا ونذكر الله وندعو، ثم نمشي إلى المروة. هذا شوط واحد.',
+  'عند المروة نذكر الله وندعو ثم نعود. العودة شوط آخر.',
+  'نستطيع ذكر الله والدعاء بما نحبّ ونحن نسعى.',
+  'رائع! الآن نعود إلى الصفا مع أهلنا.',
+  'نترك ممرًّا للآخرين ونمشي برفق.',
+  'هذا آخر رجوع إلى الصفا. بعده يبقى شوط واحد.',
+  'آخر شوط، ينتهي عند المروة.'
+ ][lap])
+}
+function updateBar(){
+ if(!walking())return
+ $('count').textContent=stage==='approach'?'إلى المسجد':stage==='align'?'بداية الطواف':digits(lap)+' من ٧ مكتملة'
+ $('dots').innerHTML=Array.from({length:7},(_,i)=>'<b class="'+(i<lap?'done':i===lap?'now':'')+'"></b>').join('')
+ $('track').firstElementChild.style.width=(f*100)+'%'
+}
+function auto(on){
+ autowalk=on;$('auto').classList.toggle('on',on)
+ $('auto').innerHTML=icon(on?'pause':'play')+(on?'توقّف':'امشِ معي')
+}
+function clearInputs(){
+ raise=0;auto(false);keys.clear();hold=false;joyX=joyY=0;reversing=false
+ $('stick').lastElementChild.style.transform=''
+}
+$('auto').onclick=()=>auto(!autowalk)
+$('view').onclick=()=>note(['خلف الشخصية','بعينيك','من أعلى'][world.view()])
+let drag=null
+$('world').onpointerdown=e=>{
+ if(!active||pop.open)return
+ drag=[e.clientX,e.clientY];$('world').setPointerCapture(e.pointerId)
+}
+$('world').onpointermove=e=>{
+ if(!drag)return
+ if(free){
+   endOrbit()
+   const sensitivity=.005*free.fov/65
+   free.a-=(e.clientX-drag[0])*sensitivity
+   free.b=clamp(free.b+(e.clientY-drag[1])*sensitivity,-1.48,1.4)
+ }else world.turn(e.clientX-drag[0],e.clientY-drag[1])
+ drag=[e.clientX,e.clientY]
+}
+$('world').onlostpointercapture=()=>drag=null
+$('world').ondblclick=()=>{if(free){free.zoom=65;free.b=0}else world?.center()}
+$('walk').onpointerdown=e=>{auto(false);hold=true;$('walk').setPointerCapture(e.pointerId)}
+$('walk').onlostpointercapture=$('walk').onpointercancel=$('walk').onpointerup=()=>hold=false
+$('walk').onclick=e=>{if(e.detail===0)auto(!autowalk)}
+const stick=$('stick')
+function joystick(e){
+ if(!stick.hasPointerCapture(e.pointerId))return
+ const r=stick.getBoundingClientRect(),half=r.width/2,x=e.clientX-r.x-half,y=e.clientY-r.y-half
+ const m=Math.max(half*.65,Math.hypot(x,y));joyX=x/m;joyY=-y/m
+ stick.lastElementChild.style.transform='translate('+joyX*half*.56+'px,'+(-joyY*half*.56)+'px)'
+}
+stick.onpointerdown=e=>{auto(false);stick.setPointerCapture(e.pointerId);joystick(e)}
+stick.onpointermove=joystick
+stick.onlostpointercapture=()=>{joyX=joyY=0;stick.lastElementChild.style.transform=''}
+window.addEventListener('keydown',e=>{
+ if(!active||pop.open)return
+ if(free){
+  if(e.code==='Escape'){locations();return}
+  if(['KeyW','KeyA','KeyS','KeyD','KeyQ','KeyE','PageUp','PageDown','ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.code)){keys.add(e.code);e.preventDefault()}
+  return
+ }
+ if(e.code==='Escape'){journey.showMap();return}
+ if(walking()&&['ArrowUp','ArrowDown','ArrowRight','ArrowLeft','KeyW','KeyA','KeyS','KeyD','Space'].includes(e.code)){
+   e.preventDefault();if(autowalk)auto(false);keys.add(e.code)
+ }
+})
+window.addEventListener('keyup',e=>keys.delete(e.code))
+window.addEventListener('blur',()=>{clearInputs();save()})
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden){
+  cancelAnimationFrame(frameId);frameId=0
+  clearInputs();speak('');save()
+ }else resumeDrawing()
+})
+window.addEventListener('pagehide',save)
+// Track the extra distance beyond Grandpa's place in the group, in scene units.
+function elderPace(dt,speed){
+ const length=stage==='tawaf'?97.39:48
+ const base=1/(stage==='tawaf'?12:9)
+ const pace=base*.78
+ if(waiting){
+  elderGap=Math.max(0,elderGap-dt*1.12)
+  if(elderGap<.05){waiting=false;matchedPace=true;restoreGuide()}
+  return 0
+ }
+ const together=matchedPace?Math.min(speed,pace):speed*.94
+ elderGap=Math.max(0,elderGap+(together-pace)*dt*length)
+ if(elderGap>2.85){
+  waiting=true
+  guide(familyCopy.wait,true)
+ }
+ return together
+}
+function update(dt){
+ if(turn>0){turn=Math.max(0,turn-dt/1.35);return false}
+ const forward=hold||autowalk||keys.has('ArrowUp')||keys.has('KeyW')||keys.has('Space')
+ const back=joyY<-.27||keys.has('ArrowDown')||keys.has('KeyS')
+ const side=joyX+Number(keys.has('ArrowRight')||keys.has('KeyD'))-Number(keys.has('ArrowLeft')||keys.has('KeyA'))
+ if(back&&!reversing)guide(stage==='tawaf'?'انتبه للاتجاه. الكعبة على يسارنا، نتحرّك للأمام مع الطائفين.':'هيا نتبع الأسهم للأمام مع أهلنا.',true)
+ reversing=back
+ if(back){if(waiting)elderPace(dt,0);return false}
+ if(Math.abs(side)>.2){
+   lane+=side*dt*2.1
+   if(Math.abs(lane)>1.05&&!$('guide').classList.contains('warn'))guide('لنبقَ في الممرّ مع أهلنا. حرّك العصا إلى الأمام.',true)
+   lane=Math.min(1.05,Math.max(-1.05,lane))
+ }else lane*=Math.exp(-dt*3.1)
+ const speed=forward?1:joyY>.18?joyY:0
+ const withGrandpa=(stage==='tawaf'||stage==='sai')&&companions.includes('grandpa-reda')
+ if(!speed){if(withGrandpa)elderPace(dt,0);return false}
+ if(!waiting&&$('guide').classList.contains('warn')&&Math.abs(side)<.2)restoreGuide()
+ const z=(24-48*f)*(lap%2?-1:1),green=stage==='sai'&&z>10&&z<20
+ if(green&&!inGreen)note(gender==='girl'?'نواصل المشي بين العلامتين':'هنا يُسرع الرجال إن تيسّر')
+ inGreen=green
+ const duration=stage==='approach'?(sound?10:5):stage==='align'?(sound?10:4):stage==='sai'?(sound&&lap===0?12:9):(sound&&lap===0?14:12)
+ const faster=gender==='boy'&&(green||stage==='tawaf'&&lap<3)
+ const rate=speed*(faster?1.18:1)/duration
+ const pace=withGrandpa?elderPace(dt,rate):rate
+ if(!pace)return false
+ f+=dt*pace
+ if(f>=1){
+   f=0;lane=0;world.center()
+   if(stage==='approach'){go('enter');return false}
+   if(stage==='align'){go('direction');return false}
+   lap++;elderGap=0;chime([550,825])
+   if(lap>=7){journey.advance(stage==='tawaf'?'rounds':'finish');return false}
+   if(stage==='sai')turn=1
+   walkingGuide();updateBar();save()
+ }
+ if((sinceSave+=dt)>1){sinceSave=0;save()}
+ $('track').firstElementChild.style.width=f*100+'%'
+
+ return true
+}
+let last=0,frameId=0
+function resumeDrawing(){
+ if(frameId||document.hidden)return
+ last=performance.now()
+ frameId=requestAnimationFrame(frame)
+}
+function frame(now){
+ if(document.hidden){frameId=0;return}
+ frameId=requestAnimationFrame(frame)
+ const dt=Math.min((now-last)/1000,.1);last=now
+ if(!active||pop.open||document.hidden)return
+ if(free){tickTour(dt);return}
+ const moving=walking()&&update(dt)
+ world.draw(dt,f,lane,lap,moving,turn,null,elderGap)
+}
+new ResizeObserver(()=>{$('game').style.setProperty('--guide-bottom',$('guide').getBoundingClientRect().bottom+'px')}).observe($('guide'))
+// A local calendar day keeps the skip rule independent of the journey save.
+function presentAcademy(){
+ const splash=$('fitraSplash'),skip=$('skipFitra'),now=new Date()
+ const day=[now.getFullYear(),now.getMonth()+1,now.getDate()].join('-')
+ const id='umrah.fitra.opened'
+ let returning=false
+ try{ returning=localStorage.getItem(id)===day;localStorage.setItem(id,day) }catch{}
+ localize(skip)
+ splash.querySelector('img').alt=tr('أكاديمية فِطْرَة')
+ skip.hidden=!returning
+ let timer
+ function finish(){
+  if(!splash.isConnected)return
+  clearTimeout(timer)
+  splash.remove()
+  mainPanel.inert=false
+  mobile.afterWelcome()
+ }
+ if(returning){
+  splash.classList.add('canSkip')
+  splash.onclick=finish
+ }
+ requestAnimationFrame(()=>{
+  splash.classList.add('presenting')
+  timer=setTimeout(finish,2000)
+ })
+}
+home();applyLanguage();mobile.init();presentAcademy();resumeDrawing()
+

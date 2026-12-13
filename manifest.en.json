@@ -1,0 +1,34 @@
+{
+  "name": "Hudhud’s Adventures | From FITRA ACADEMY",
+  "short_name": "Hudhud’s Adventures",
+  "description": "Educational adventures for children from FITRA ACADEMY in Arabic and English, starting with My Umrah Journey.",
+  "lang": "en",
+  "dir": "ltr",
+  "id": "./index.html",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "theme_color": "#207fc5",
+  "background_color": "#207fc5",
+  "icons": [
+    {
+      "src": "icons/hudhud-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/hudhud-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/hudhud-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

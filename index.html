@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#207fc5">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="مغامرات هُدهُد">
+<title>مغامرات هُدهُد | من أكاديمية فِطْرَة</title>
+<link rel="icon" href="fitra/fitra-mark.png">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="mobile.css">
+<link rel="stylesheet" href="fitra.css">
+<link rel="stylesheet" href="cast.css">
+<link rel="stylesheet" href="journey.css">
+<link rel="stylesheet" href="adventures.css">
+</head>
+<body>
+<div id="fitraSplash">
+ <div class="fitraIntroMark"><img src="fitra/fitra-logo-white.png" alt="أكاديمية فِطْرَة" fetchpriority="high" width="130" height="180"></div>
+ <p lang="ar" dir="rtl">أكاديمية فِطْرَة تقدّم</p>
+ <div class="fitraEnglish" lang="en" dir="ltr">FITRA ACADEMY presents</div>
+ <span class="fitraTimer" aria-hidden="true"></span>
+ <button id="skipFitra" hidden>اضغط للتخطّي</button>
+</div>
+<main inert>
+<canvas id="world" aria-label="المشهد ثلاثي الأبعاد، اسحب لتغيير زاوية الرؤية"></canvas>
+<section id="home">
+<div id="dust"></div>
+<div class="adventureArt" aria-hidden="true"></div>
+<div class="menu">
+<img id="fitraLogo" src="fitra/fitra-logo-white.png" alt="أكاديمية فِطْرَة" width="65" height="90">
+<img id="fitraOnCream" hidden src="fitra/fitra-logo.png" alt="">
+<img id="fitraWhiteMark" hidden src="fitra/fitra-mark-white.png" alt="">
+<div class="brand">
+<div class="sparkles">✦ <span>✦</span></div>
+<h1>مغامرات <strong>هُدهُد</strong></h1>
+<span class="shiny">✦</span>
+</div>
+<p id="fitraByline">من أكاديمية فِطْرَة</p>
+<div class="actions">
+<button id="start" class="big sunrise" data-icon="play">ابدأ الرحلة</button>
+<button id="showToursHome" class="big aqua" data-icon="map">الجولات والطيران</button>
+<div class="routePair"><button id="openMap" data-icon="map"></button>
+<button id="explore" class="big" data-icon="pano">استكشف ٣٦٠°</button></div>
+<button id="restart" class="plain" hidden>رحلة جديدة</button>
+</div>
+</div>
+<button class="chip" id="about" data-icon="book">دليل الأهل</button>
+<div id="installBox">
+<button id="installGame" hidden><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg><span></span></button>
+<small id="offlineStatus" role="status" hidden></small>
+</div>
+</section>
+<nav id="tools">
+<button id="lang" lang="en">EN</button>
+
+<button id="sound" data-icon="sound" aria-label="الصوت"></button>
+<button id="full" data-icon="expand" aria-label="ملء الشاشة"></button>
+<button id="view" data-icon="eye" aria-label="تغيير الكاميرا" hidden></button>
+<button id="tour" data-icon="pano" aria-label="جولات حقيقية" hidden></button>
+</nav>
+<section hidden id="game">
+<button class="chip" id="map" data-icon="map"></button>
+<div id="guide">
+<button id="speak" title="اسمع هُدهُد" aria-label="اسمع هُدهُد"><img src="guide.svg" alt=""><i data-icon="sound"></i></button>
+<div id="guideCopy">
+
+<div aria-live="polite"><h2 id="title"></h2><p id="msg"></p></div>
+</div>
+</div>
+<div id="progress" hidden>
+<div id="count"></div><div id="dots"></div><div id="track"><div></div></div>
+</div>
+<div id="choices"></div>
+<div id="controls" hidden>
+<div id="stick" role="group" aria-label="حرّك عصا المشي"><span data-icon="up"></span><b></b></div>
+<div id="walkers">
+<button id="walk" class="sunrise" data-icon="feet">اضغط للمشي</button>
+<button id="auto" class="chip" data-icon="play">امشِ معي</button>
+</div>
+</div>
+<div id="freeUI" hidden>
+<div class="tourTop"><button id="place"></button><button id="leave" data-icon="home" aria-label="العودة للرئيسية"></button></div>
+<div class="tourInfo"><button id="curiosity"></button><button id="extra"></button></div>
+<div class="tourFly"><button id="flight">طيران</button><button id="showOrbit">جولة جوية</button><button id="album">الصور</button></div>
+<button id="clean" aria-label="مشاهدة بلا أزرار" title="مشاهدة بلا أزرار" data-icon="eye"></button>
+<button id="portal" class="sunrise" hidden></button>
+<div id="height" hidden><button id="ascend" aria-label="ارتفاع">↑</button><button id="descend" aria-label="انخفاض">↓</button></div>
+<div id="lens"><button id="zoomMore" aria-label="تقريب">+</button><button id="zoomLess" aria-label="إبعاد">−</button></div>
+<a id="real" target="_blank" rel="noopener"></a></div>
+<div id="note" role="status" hidden></div>
+</section>
+<dialog id="popup"><div class="head"><h2 id="heading"></h2><button id="close" data-icon="close" aria-label="إغلاق"></button></div><div id="content"></div></dialog>
+</main>
+<script src="mobile.js"></script>
+<script src="vendor/three.min.js"></script>
+<script src="language.js"></script>
+<script src="atlas.js"></script>
+<script src="world.js"></script>
+<script src="voice.js"></script>
+<script src="worlds/valley.js"></script>
+<script src="worlds/umrah.js"></script>
+<script src="worlds/audio.js"></script>
+<script src="journey.js"></script>
+<script src="game.js"></script>
+</body></html>

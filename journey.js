@@ -1,0 +1,281 @@
+'use strict'
+const journeyLines={
+ ...Object.fromEntries(journeyText.story.map(([line],i)=>[journeyText.storyTitles[i][0]+'. '+line,'story'+i])),
+ [journeyText.storyHint[0]]:'storyHint',
+ [journeyText.roundsTitle[0]+'. '+journeyText.roundsQ[0]]:'roundsQ',
+ [journeyText.roundsHint[0]]:'roundsHint'
+}
+function journeyClip(text){
+ const id=journeyLines[text]
+ return id?journeyAudio[english?'en':'ar'][id]:''
+}
+function createJourney(config){
+ const {levels,id}=config,final=levels.length-1,storageKey='fitra.worlds.1'
+ const num=n=>english?String(n):digits(n)
+ let data={worlds:{}}
+ try{const raw=JSON.parse(localStorage.getItem(storageKey));if(raw?.worlds?.constructor===Object)data=raw}catch{}
+ const progress=data.worlds[id]??={stars:{}}
+ if(progress.stars?.constructor!==Object)progress.stars={}
+ const flags=i=>(Number(progress.stars[levels[i].id])||0)&7
+ const count=i=>[1,2,4].filter(bit=>flags(i)&bit).length
+ const total=()=>levels.reduce((a,_,i)=>a+count(i),0)
+ const done=i=>!!(flags(i)&1)
+ const unlocked=i=>Number.isInteger(i)&&i>=0&&i<=final&&(i<=(progress.legacyReached||0)||levels.slice(0,i).every((_,j)=>done(j)||j<(progress.legacyReached||0)))
+ const current=()=>{const i=levels.findIndex((_,j)=>j>=(progress.legacyReached||0)&&!done(j));return i<0?final:i}
+ function persist(){try{localStorage.setItem(storageKey,JSON.stringify(data))}catch{}}
+ function day(){const d=new Date();return Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000)}
+ function streak(){return day()-data.day<=1?data.streak||0:0}
+ function award(i,perfect=false,noor=false){
+  if(!unlocked(i))return false
+  progress.stars[levels[i].id]=flags(i)|1|(perfect?2:0)|(noor?4:0)
+  if(data.day!==day()){data.streak=streak()+1;data.day=day()}
+  persist();return true
+ }
+ const glyphs={
+  robe:'M7 4l5 4 5-4 5 4-3 4-2-2v11H7V10l-2 2-3-4zM7 15l10-9M7 19l10-9',
+  gate:'M3 21V7h18v14M2 21h20M4 7V3m16 4V3M8 21v-6q0-3 4-5 4 2 4 5v6',
+  stone:'M12 2C3 6 2 15 8 20q4 4 8 0C22 15 21 6 12 2ZM12 7q-6 6-2 10 2 2 4 0 4-4-2-10Z',
+  kaaba:'M2 6l10-4 10 4v13l-10 3-10-3zM2 6l10 4 10-4M2 10l10 4 10-4M12 10v12m3-1v-5l4-1v5',
+  hills:'M1 20 8 6l7 14ZM12 14l4-9 7 15h-8M6 10l2 2 2-2',
+  drop:'M12 2C10 6 4 11 5 16a7.2 7.2 0 0 0 14 0c1-5-5-10-7-14ZM8 15q0 3 3 3',
+  feet:paths.feet,trim:'M8 10l12 11M8 16 20 3M9 7a3 3 0 1 1-6 0 3 3 0 1 1 6 0M9 18a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
+  lock:'M5 10h14v11H5zM8 10V7a4 4 0 0 1 8 0v3m-4 5v2',
+  calendar:'M3 5h18v16H3zM7 3v5M17 3v5M3 11h18M8 16l3 2 5-5',tick:'M4 12l5 6L20 6'
+ }
+ const glyph=k=>'<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+glyphs[k]+'"/></svg>'
+ const stars=i=>'<span class="medals" dir="ltr">'+[1,2,4].map(bit=>'<b class="'+(flags(i)&bit?'won':'')+'">★</b>').join('')+'</span>'
+ const btn=(key,content,cls='')=>'<button id="j-'+key+'" class="'+cls+'">'+content+'</button>'
+ const on=(id,fn)=>$('j-'+id).onclick=fn
+ const bird=()=>originalBird
+ const view=(mode,title,html)=>{
+  modal(title,html,'journey '+mode)
+  // Every journey panel offers the same one-tap way back to the main menu.
+  let top=$('j-top')
+  if(!top){
+   top=document.createElement('button');top.id='j-top';top.innerHTML=icon('home')
+   top.onclick=()=>{chime();home()}
+   $('close').before(top)
+  }
+  top.setAttribute('aria-label',jt('home'));top.title=jt('home')
+  pop.scrollTop=0
+ }
+ let panelVoice=-1
+ function say(key){
+  const [,group,n]=key.match(/^(.*?)(\d*)$/)
+  const line=jt(group,n===''?undefined:Number(n))
+  speak(line,false,journeyAudio[english?'en':'ar'][key]);panelVoice=voiceId
+ }
+ const landscape=`<svg class="j-land" viewBox="0 0 660 1100" preserveAspectRatio="none" aria-hidden="true">
+ <defs>
+  <linearGradient id="j-sky" x2="0" y2="1"><stop stop-color="#7ad6e4"/><stop offset=".22" stop-color="#fff2ce"/><stop offset="1" stop-color="#ffdf99"/></linearGradient>
+  <g id="j-palm"><path d="M-4 0Q-4-32 6-64Q4-30 5 0" fill="#986638"/><path d="M5-58Q-27-73-38-41Q-16-54 1-54Q-28-51-23-25Q-5-44 6-54Q30-51 36-28Q40-52 10-58Q31-65 46-48Q36-79 6-62Q-1-88-21-79Q-7-74 5-58" fill="#168363"/><path d="M5-58Q4-89 28-86Q16-78 5-58M4-56Q-4-51 6-30Q13-52 4-56" fill="#54ad63"/></g>
+  <g id="j-rock"><path fill="#d69e65" d="M0 0l15-22 17-4L48-6 42 1Z"/><path fill="#ffdead" d="M0 0l15-22 17-4L21-8Z"/></g>
+  <pattern id="j-sand" width="78" height="75" patternUnits="userSpaceOnUse"><path d="M10 8q6-4 12 0m33 40 6-1" stroke="#cc904e" fill="none" stroke-width="2" opacity=".22" stroke-linecap="round"/></pattern>
+ </defs>
+ <rect width="660" height="1100" fill="url(#j-sky)"/><circle cx="535" cy="106" r="52" fill="#fff7ce"/>
+ <path fill="#fff" opacity=".75" d="M11 70q15-15 35-15a28 29 0 0 1 51-8q40-10 51 23M450 55q23-15 43-10 28-47 55-4 26-5 41 14"/>
+ <path fill="#d39b6e" d="M0 215V103l54 57 52-42 58 61 80-30 201 42 122-72 56 39 37-35v137"/>
+ <path fill="#ffe5b0" d="M0 167q230 94 660 0v933H0Z"/><rect y="211" width="660" height="889" fill="url(#j-sand)"/>
+ <path fill="#efb974" opacity=".68" d="M0 230Q170 260 0 455M660 345Q435 416 660 600M0 630Q200 690 0 810M660 740Q470 860 660 999M0 914Q150 1120 660 1010v90H0Z"/>
+ <path fill="#8ecf8b" d="M0 477Q160 534 0 589M660 641Q468 698 660 761M0 858Q175 920 0 971M660 1014Q530 1060 365 1100h295Z"/>
+ <g fill="#56c8c6" stroke="#b9efda" stroke-width="6"><path d="M0 509q94 24 0 54M660 665q-115 39 0 66M0 889q96 27 0 58"/></g>
+ <use href="#j-palm" x="69" y="256"/><use href="#j-palm" x="605" y="390"/><use href="#j-palm" x="62" y="518"/><use href="#j-palm" x="605" y="686"/><use href="#j-palm" x="56" y="892"/><use href="#j-palm" x="586" y="1074"/>
+ <use href="#j-rock" x="56" y="390"/><use href="#j-rock" x="550" y="279"/><use href="#j-rock" x="58" y="564"/><use href="#j-rock" x="570" y="755"/><use href="#j-rock" x="60" y="780"/><use href="#j-rock" x="55" y="1043"/>
+ </svg>`
+ function showMap(from){
+  if(praiseNext){finishPraise();if(run.pending)return}
+  const here=current(),xs=[50,65,50,35,50,65,50,35,50],y=i=>i===final?191:1000-i*99
+  const path=xs.map((x,i)=>i?'C'+xs[i-1]+' '+(y(i)+49)+' '+x+' '+(y(i)+49)+' '+x+' '+y(i):'M'+x+' '+y(i)).join(' ')
+  const nodes=levels.map((l,i)=>{
+   const status=!unlocked(i)?'locked':done(i)?'again':'ready'
+   return '<button data-level="'+i+'" class="j-node '+status+(i===final?' j-full':'')+'" style="left:'+xs[i]+'%;top:'+y(i)+'px" '+(status==='locked'?'disabled':'')+' aria-label="'+jt('levels',i)+' · '+jt(status)+' · '+num(count(i))+'/3">'+
+    '<span class="j-coin">'+glyph(status==='locked'?'lock':l.icon)+'<small>'+num(i+1)+'</small></span>'+
+    '<span class="j-name">'+jt('levels',i)+'</span>'+(done(i)?stars(i):'')+'</button>'
+  }).join('')
+  const nav=btn('help',icon('book'))+btn('resume',active?jt('resume'):jt('back'),'aqua')
+  view('j-map',jt('world'),`<div class="j-stats"><span title="${jt('stars')}">⭐ <b dir="ltr">${num(total())} / ${num(3*levels.length)}</b></span><span title="${jt('days')}">${glyph('calendar')} ${num(streak())}</span>${btn('passport',icon('book')+jt('passport'))}</div>
+   <div class="j-scroll"><div class="j-atlas">${landscape}
+   <svg class="j-road" viewBox="0 0 100 1100" preserveAspectRatio="none"><path d="${path}"/><path d="${path}"/></svg>
+   <div class="j-gate">${glyph('gate')}<strong>${jt('nextWorld')}</strong><span>${done(final)?'✓':'🔒'} ${jt('soon')}</span></div>
+   ${nodes}<button id="j-bird" aria-label="${jt('fly')}" style="left:${xs[here]}%;top:${y(here)}px"><img src="${bird()}" alt=""></button></div></div>
+   <div class="j-nav">${nav}</div>`)
+  const sc=pop.querySelector('.j-scroll'),guide=$('j-bird')
+  sc.scrollTop=y(here)-sc.clientHeight*.58
+  if(Number.isInteger(from)&&from!==here&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+   guide.animate([{transform:'translate('+((xs[from]-xs[here])*sc.clientWidth/100)+'px,'+(y(from)-y(here))+'px) rotate(-14deg)'},{transform:'translateY(-12px) rotate(7deg)'},{transform:'none'}],{duration:850,easing:'ease-out'})
+  }
+  $('j-help').setAttribute('aria-label',jt('help'))
+  on('resume',()=>active&&run.pending?results():pop.close());on('help',about)
+  on('bird',()=>{say('fly');guide.animate([{transform:'translateY(-12px)'},{transform:'none'}],400)})
+  on('passport',passport)
+  for(const node of pop.querySelectorAll('[data-level]'))node.onclick=()=>launch(Number(node.dataset.level))
+  say('mapCue')
+ }
+ let run={i:0}
+ const indexOf=s=>Math.max(0,levels.findIndex(l=>l.steps.includes(s)))
+ // The old checkpoint remains usable by earlier builds. Map progress is additive.
+ function migrate(d){
+  if(!d||d.run||progress.migrated)return
+  const reached=d.stage==='done'?final:indexOf(d.stage)
+  try{
+   const old=localStorage.getItem(key)
+   if(old&&!localStorage.getItem(key+'.before-worlds'))localStorage.setItem(key+'.before-worlds',old)
+  }catch{}
+  for(let i=0;i<reached;i++){
+   if(levels[i].id!=='hajar')progress.stars[levels[i].id]=flags(i)|1
+  }
+  progress.legacyReached=reached
+  progress.migrated=true;persist()
+ }
+ function checkpoint(d){
+  const i=d.stage==='done'?final-1:indexOf(d.stage)
+  const r=d.run
+  if(!r||(r.i!==i&&r.i!==final))return {i}
+  const out={i:r.i,missed:!!r.missed,pending:!!r.pending&&done(r.i)}
+  const q=r.quiz
+  if(out.pending&&Number.isInteger(q?.at)&&q.at>=0&&q.at<=5&&Array.isArray(q.wrong)&&q.wrong.every(n=>config.quizzes[r.i].includes(n)))out.quiz=q
+  return out
+ }
+ function begin(d,selection,fresh){
+  if(fresh){delete progress.parked;persist()}
+  if(d)d.run=checkpoint(d)
+  if(selection===null){
+   if(d&&d.stage==='done'&&!d.run.pending)d=null
+   if(progress.parked&&(!d||d.run.pending&&d.run.i<progress.parked.run.i)){
+    d=progress.parked;delete progress.parked;persist()
+   }
+   run=d?d.run:{i:0}
+   return d
+  }
+  if(!unlocked(selection))return d
+  if(d&&d.run.i===selection&&!d.run.pending&&d.stage!=='done'){
+   run=d.run;return d
+  }
+  if(d&&!d.run.pending&&d.stage!=='done'&&d.run.i>selection&&d.run.i>(progress.parked?.run?.i??-1)){
+   progress.parked=d;persist()
+  }
+  if(progress.parked?.run?.i===selection){
+   const restored=progress.parked
+   delete progress.parked;persist()
+   run=restored.run;return restored
+  }
+  run={i:selection}
+  if(!d||d.stage==='choose'||d.stage==='family')return null
+  return {...d,stage:levels[selection===final?0:selection].steps[0],lap:0,f:0}
+ }
+ // Clouds sweep across with Hudhud; the screen changes while it is covered.
+ function transition(done){
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches){done();return}
+  const veil=document.createElement('div')
+  veil.className='j-veil';veil.setAttribute('aria-hidden','true')
+  veil.innerHTML='<i></i><i></i><i></i><i></i><i></i><img src="'+bird()+'" alt="">'
+  // A popover sits above the open dialog in the top layer.
+  if(veil.showPopover){veil.popover='manual';document.body.append(veil);veil.showPopover()}
+  else (pop.open?pop:document.body).append(veil)
+  chime([392,523,659])
+  setTimeout(done,560)
+  setTimeout(()=>veil.remove(),1250)
+ }
+ function launch(i){
+  if(!unlocked(i))return
+  if(active&&!run.pending&&run.i===i&&stage!=='done'){pop.close();return}
+  transition(()=>{
+   if(active)save()
+   pop.close();start(false,i)
+  })
+ }
+ function advance(next){
+  if(next==='choose'||next==='family'){go(next);return}
+  const here=indexOf(stage)
+  if(next!=='done'&&indexOf(next)===here){go(next);return}
+  if(run.i===final&&next!=='done'){go(next);return}
+  if(run.i!==final)run.i=here
+  award(run.i,!run.missed)
+  run.pending=true
+  if(next==='done'){go('done');return}
+  if(stage==='sai'){lap=6;f=.999;clearInputs()}
+  save();results()
+ }
+ function fact(i){
+  return '<div class="j-fact"><div class="j-seal">'+glyph(levels[i].icon)+'</div><h3>'+jt('levels',i)+'</h3><p>'+jt('facts',i)+'</p>'+btn('read',icon('sound')+jt('readCard'))+'</div>'
+ }
+ function results(){
+  const i=run.i
+  const portrait=i===final?friendImages.present:bird()
+  const missing=!(flags(i)&4)
+  const scores=journeyText.starLabels.map((_,j)=>'<div class="'+(flags(i)&(1<<j)?'won':'')+'"><b>★</b>'+jt('starLabels',j)+'</div>').join('')
+  view('j-detail j-summary',jt('levels',i),`<div class="j-congrats"><img src="${portrait}" alt="">${jt(i===final?'victory':'reward')}</div>
+   <div class="j-score">${scores}</div>${fact(i)}<div class="j-nextrow">
+    ${missing?btn('quiz',jt('challenge')):''}${btn('next',icon('map')+jt('map'),'aqua')}</div>`)
+  if(missing)on('quiz',()=>{run.quiz={at:0,wrong:[]};save();challenge()})
+  // The child chooses the next circle on the map; nothing starts by itself.
+  on('next',()=>transition(()=>showMap(i)))
+  on('read',()=>say('facts'+i))
+  say(i===final?'victory':'reward')
+ }
+ function challenge(){
+  const i=run.i,q=run.quiz,items=config.quizzes[i]
+  if(q.at===items.length){
+   award(i,false,true)
+   delete run.quiz;save();chime([523,659,784])
+   if(!q.wrong.length){results();return}
+   const corrections=q.wrong.map(n=>{
+    const key=config.corrections[n]||'quiz'+n
+    const [,group,num]=key.match(/^([a-z]+)(\d+)$/)
+    return '<div class="j-correction"><small>'+jt('quiz',n)+' · '+jt(config.corrections[n]?'no':'yes')+'</small><p>'+jt(group,+num)+'</p><button data-explain="'+key+'" aria-label="'+jt('listen')+'">'+icon('sound')+'</button></div>'
+   }).join('')
+   view('j-detail j-review',jt('check'),corrections+btn('done',jt('end'),'aqua'))
+   for(const b of pop.querySelectorAll('[data-explain]'))b.onclick=()=>say(b.dataset.explain)
+   on('done',results)
+   return
+  }
+  const n=items[q.at]
+  view('j-detail j-quiz',jt('challenge'),`<div class="j-prompt"><img src="${friendImages.noor}" alt=""><span>${jt('noorIntro')}</span></div>
+   <button id="j-swipe" aria-label="${jt('listen')}"><small dir="ltr">${num(q.at+1)} / ${num(items.length)}</small>${jt('quiz',n)}${icon('sound')}</button>
+   <div class="j-options" dir="ltr">${btn('no','← '+jt('no'))}${btn('yes',jt('yes')+' →','aqua')}</div>${btn('skip',jt('skip'))}`)
+  const card=$('j-swipe')
+  function submit(value){
+   if(!card.isConnected)return
+   if(value!==!Object.hasOwn(config.corrections,n))q.wrong.push(n)
+   q.at++;save();challenge()
+  }
+  let startX
+  card.onpointerdown=e=>{startX=e.clientX;card.setPointerCapture(e.pointerId)}
+  card.onpointermove=e=>{if(startX!=null)card.style.transform='translateX('+clamp(e.clientX-startX,-56,56)+'px)'}
+  card.onpointercancel=()=>{startX=null;card.style.transform=''}
+  card.onpointerup=e=>{
+   const dx=e.clientX-startX
+   card.onpointercancel()
+   if(Math.abs(dx)>36)submit(dx>0)
+  }
+  on('yes',()=>submit(true));on('no',()=>submit(false))
+  on('skip',()=>{delete run.quiz;save();results()})
+  on('swipe',()=>say('quiz'+n))
+  if(!q.at){
+   say('noorIntro')
+   const token=voiceId
+   narrationAudio.addEventListener('ended',()=>{if(voiceId===token&&card.isConnected)say('quiz'+n)},{once:true})
+  }else say('quiz'+n)
+ }
+ function restorePanel(){if(run.quiz)challenge();else if(run.pending)results()}
+ function miss(){run.missed=true;save()}
+ function snapshot(){return {...run}}
+ function passport(){
+  const tiles=levels.map((l,i)=>'<button data-card="'+i+'" '+(done(i)?'':'disabled')+'>'+glyph(done(i)?l.icon:'lock')+jt('levels',i)+stars(i)+'</button>').join('')
+  view('j-detail j-album',jt('passport'),'<h3>'+jt('album')+'</h3><div class="j-tiles">'+tiles+'</div><p>'+jt('rules')+'</p>'+btn('back',jt('back'),'aqua'))
+  for(const tile of pop.querySelectorAll('[data-card]'))tile.onclick=()=>{
+   const i=Number(tile.dataset.card)
+   if(!done(i))return
+   view('j-detail j-card',jt('album'),fact(i)+btn('back',jt('back'),'aqua'))
+   on('back',passport);on('read',()=>say('facts'+i));say('facts'+i)
+  }
+  on('back',()=>showMap())
+ }
+ pop.addEventListener('close',()=>{
+  if(pop.open||!pop.classList.contains('journey'))return
+  if(panelVoice===voiceId)speak('')
+  if(active&&run.pending&&stage!=='done')home()
+  else if(active&&run.pending&&stage==='done'){run.pending=false;delete run.quiz;save()}
+ })
+ return {showMap,award,flags,current,unlocked,total,streak,advance,begin,snapshot,results,miss,restorePanel,migrate}
+}

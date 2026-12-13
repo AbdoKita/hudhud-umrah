@@ -1,0 +1,166 @@
+/* Mobile viewport, touch targets and install affordances */
+:root{
+ --safeTop:env(safe-area-inset-top,0px);
+ --safeBottom:env(safe-area-inset-bottom,0px);
+ --safeLeft:env(safe-area-inset-left,0px);
+ --safeRight:env(safe-area-inset-right,0px);
+ --top:max(var(--edge),calc(var(--safeTop) + 6px));
+ --bottom:max(var(--edge),calc(var(--safeBottom) + 9px));
+ --left:max(var(--edge),calc(var(--safeLeft) + 6px));
+ --right:max(var(--edge),calc(var(--safeRight) + 6px))
+}
+html,body,main{overscroll-behavior:none;overflow:hidden;touch-action:manipulation}
+body{-webkit-text-size-adjust:100%}
+button,.btn,select,#real{min-width:44px;min-height:44px;touch-action:manipulation}
+dialog{overscroll-behavior:contain;max-height:calc(94dvh - var(--safeTop) - var(--safeBottom));max-width:calc(96vw - var(--safeLeft) - var(--safeRight));top:var(--safeTop);bottom:var(--safeBottom)}
+dialog .head h2{line-height:1.22}
+#content{padding-bottom:max(20px,var(--safeBottom))}
+#tools{top:var(--top);left:var(--left)}
+#map,#about,.tourTop{top:var(--top);right:var(--right)}
+#guide,#freeUI .tourInfo{top:var(--top)}
+#guide,#guideCopy,#guideCopy h2,#guideCopy p,html[lang=en] #guide{text-align:start}
+#choices{bottom:max(5%,var(--bottom));max-width:calc(98vw - var(--safeLeft) - var(--safeRight))}
+#walkers,#stick{bottom:max(4%,var(--bottom))}
+#stick{left:max(calc(2 * var(--edge)),var(--left))}
+#walkers,.tourFly,#height{right:var(--right)}
+.tourFly,#real{bottom:var(--bottom)}
+#lens,#freeUI #clean{left:var(--left)}
+#freeUI #clean{top:calc(50% + 60px)}
+#progress{right:var(--right)}
+#installBox{position:absolute;top:calc(var(--top) + 72px);left:var(--left);display:grid;gap:10px;justify-items:center;max-width:min(38vw,345px);text-align:center}
+#installGame{font-size:17px;padding:9px 16px;background:linear-gradient(#1264a3,#103f77);color:#fff;box-shadow:0 4px #073869,0 6px 10px #00375c25}
+#offlineStatus{background:#093950e3;color:white;font-size:14px;line-height:1.2;border-radius:15px;padding:6px 12px;max-width:100%}
+#offlineStatus[data-state=ready]:before{content:'✓ ';color:#81ffd6}
+.phoneHelp{display:flex;align-items:center;gap:12px}
+.appBird{display:block;width:76px;max-width:24%;margin:auto}
+#content .iosSteps{padding:0;margin:0;display:grid;gap:10px}
+#content .iosSteps li{display:flex;align-items:center;gap:13px;background:white;border:1px solid #c2e1ef;border-radius:16px;padding:10px}
+.iosSteps b{background:#0a7e74;color:#fff;border-radius:50%;width:30px;text-align:center;line-height:30px}
+.iosSteps svg{width:32px;height:32px;color:#0878d4}
+#content .iosSteps span{flex:1}
+@media(max-width:1020px) and (min-height:551px){
+ #freeUI .tourInfo{top:calc(var(--top) + 60px)}
+}
+@media(max-aspect-ratio:1/1){
+ #installBox{top:max(34%,calc(var(--safeTop) + 220px));left:50%;transform:translateX(-50%);width:max-content;max-width:90%;gap:7px}
+ #installGame{font-size:15px;padding:7px 14px}
+ #offlineStatus{font-size:12px}
+ .menu{bottom:max(4.8%,var(--bottom));top:max(11%,calc(var(--top) + 58px))}
+ #guide{top:calc(var(--top) + 59px)}
+ #stick{left:var(--left)}
+ #choices.split{bottom:max(13%,var(--bottom))}
+ #note{left:var(--left);max-width:48vw}
+ #freeUI .tourInfo{top:calc(var(--top) + 58px)}
+ #freeUI #portal{bottom:calc(var(--bottom) + 172px)}
+ #freeUI #clean{top:calc(50% + 62px)}
+ .roaming #note{bottom:calc(var(--bottom) + 172px);left:50%}
+ #game:has(#portal:not([hidden])) #note{display:none}
+}
+@media(max-width:510px) and (orientation:portrait){
+ :root{--edge:10px}
+ #tools{gap:5px;max-width:none;flex-wrap:nowrap}
+ #tools button{width:44px;height:44px}
+ #home[hidden]~#tools #full,.roaming #tools #full{display:inline-flex}
+ #map,html[lang=en] #map,#about{padding:6px 9px;font-size:14px;max-width:calc(100vw - var(--left) - var(--right) - 244px);line-height:1.14}
+ #about{max-width:42%}
+ #map svg{display:none}
+ #home[hidden]~#tools:has(#view[hidden])+#game #map{max-width:calc(100vw - var(--left) - var(--right) - 200px)}
+ #freeUI .tourTop{gap:6px}
+ #freeUI #place,html[lang=en] #freeUI #place{max-width:calc(100vw - var(--left) - var(--right) - 248px);font-size:12px;padding:3px 6px;line-height:1.12}
+ #freeUI #place svg{display:none}
+ #freeUI .tourInfo{max-width:97%;width:max-content;gap:5px;padding:4px 6px;border-radius:18px}
+ #freeUI .tourInfo button{font-size:14px;padding:4px 8px;white-space:normal}
+ .actions{gap:12px}
+ #home .plain{padding:6px 14px}
+ #game #guide h2{font-size:17px}
+ #game #guide p{font-size:15px}
+ html[lang=en] #game #guide p{font-size:14px}
+ #game #guide{padding:8px 11px;gap:9px}
+ #choices{gap:9px}
+ #choices button,html[lang=en] #choices button{padding:7px 12px}
+ #progress{max-width:45%;min-width:108px}
+ #game #walk,#game #auto{font-size:16px;max-width:47vw;line-height:1.15;padding:7px 12px}
+ #game #auto{font-size:15px}
+ #walkers{gap:11px}
+ #freeUI .tourFly{gap:9px}
+ #content .row{gap:7px}
+ dialog.tours select{width:calc(100% - 116px);max-width:none}
+ #guideCopy[lang=en] p{line-height:1.33}
+ .head{padding:10px 14px}
+}
+@media(max-height:550px) and (orientation:landscape){
+ :root{--edge:10px}
+ #installBox{top:calc(var(--top) + 112px);max-width:32vw;gap:9px}
+ #installGame{font-size:14px;padding:5px 10px}
+ #offlineStatus{font-size:12px}
+ .menu{right:max(5%,var(--right));width:41%;top:54%;--size:12vh}
+ .actions{gap:8px;width:min(83%,295px)}
+ .menu p{font-size:15px;margin:.4em auto}
+ .big,#explore,.actions .plain{padding:3px 8px;line-height:1.1;font-size:15px}
+ html[lang=en] .brand{font-size:8.5vh}
+ #home .menu:has(#restart:not([hidden])){--size:10vh;top:55%}
+ html[lang=en] #home .menu:has(#restart:not([hidden])) .brand{font-size:7vh}
+ #home:has(#restart:not([hidden])) #about{right:auto;left:calc(var(--left) + 164px);font-size:13px}
+ #home #about{padding:5px 9px}
+ #home:not([hidden])~#tools{flex-wrap:nowrap;max-width:none}
+ #home[hidden]~#tools,.roaming #tools{flex-wrap:wrap;max-width:96px;gap:6px}
+ #tools button{width:44px;height:44px}
+ #home[hidden]~#tools:has(#view:not([hidden])){max-width:144px}
+ #game #map,html[lang=en] #game #map{font-size:13px;max-width:124px;padding:5px 10px}
+ #game #guide,#game #guide[data-intro]{max-width:min(61%,calc(100vw - 2 * max(var(--left),var(--right)) - 304px));padding:6px 9px}
+ #game #guide[data-intro]{max-width:min(62%,calc(100vw - 2 * max(var(--left),var(--right)) - 265px))}
+ #game #guide h2,#game #guide p{font-size:14px;line-height:1.32}
+ html[lang=en] #game #guide p{font-size:13px}
+ #game #guide #speak{width:44px;height:44px}
+ #game #progress{top:calc(var(--top) + 56px);min-width:104px;font-size:13px}
+ #choices{gap:9px;bottom:max(var(--bottom),15px)}
+ #choices button,html[lang=en] #choices button{padding:6px 12px;font-size:15px;max-width:45vw}
+ #game #walk,#game #auto{padding:6px 11px;font-size:14px}
+ #stick{left:var(--left);width:86px}
+ #freeUI #lens{top:calc(50% - 8px);left:var(--left);gap:5px}
+ #freeUI #clean{top:calc(50% - 27px);left:calc(var(--left) + 52px)}
+ body.cinema #freeUI #clean{top:var(--top);left:var(--left)}
+ #freeUI .tourInfo{top:var(--top);max-width:38%;gap:4px;padding:4px 7px}
+ #freeUI .tourInfo button{white-space:normal;font-size:12px;padding:3px 6px}
+ #freeUI .tourTop{gap:6px}
+ #freeUI #place,html[lang=en] #freeUI #place{max-width:17vw;padding:4px 8px;font-size:12px}
+ #freeUI #place svg{display:none}
+ #freeUI .tourFly{gap:7px}
+ #freeUI #height{right:calc(var(--right) + 112px);gap:7px;top:auto;bottom:var(--bottom);transform:none}
+ #freeUI #portal{bottom:calc(var(--bottom) + 52px);max-width:38%}
+ #game:has(#portal:not([hidden])) #note{display:none}
+ .roaming #note{bottom:calc(var(--bottom) + 56px);font-size:13px;max-width:37%}
+ #real{min-height:44px;display:flex;align-items:center}
+ #content .row{gap:7px}
+ dialog .head{padding:6px 15px}
+ dialog.tours select{max-width:64%}
+}
+@media(max-height:395px) and (orientation:landscape){
+ #home .menu{top:52%}
+ #home #about{right:auto;left:calc(var(--left) + 164px);font-size:13px}
+ .actions{gap:6px}
+ #home .menu:has(#restart:not([hidden])){top:50%}
+ .menu p{margin:4px auto 6px;font-size:14px}
+ #game #guide[data-intro] p{font-size:13px}
+}
+@media(max-height:765px) and (orientation:portrait){
+ #home .menu{top:calc(var(--top) + 62px)}
+ .menu p{font-size:16px;margin:.45em auto}
+ #home .brand{--size:15vw}
+ #home .actions{gap:10px}
+ #installBox{top:max(31%,calc(var(--safeTop) + 204px))}
+}
+@media(max-height:550px) and (orientation:landscape),(max-width:510px) and (orientation:portrait){
+ #home .menu p{margin-top:13px}
+}
+@media(max-height:395px) and (orientation:landscape){
+ #home .menu:has(#restart:not([hidden])) .big{font-size:14px}
+ #home .menu{top:50%}
+ #installBox{top:calc(var(--top) + 68px)}
+}
+@media(max-height:375px) and (orientation:landscape){
+ #home .menu:has(#restart:not([hidden])) .brand{font-size:8vh}
+ html[lang=en] #home .menu:has(#restart:not([hidden])) .brand{font-size:6.5vh}
+ #home .menu:has(#restart:not([hidden])) .actions{gap:6px}
+}
+

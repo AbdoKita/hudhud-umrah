@@ -1,0 +1,113 @@
+/* The guide's measured edge accounts for language, font loading and rotation. */
+#game:has(#choices.cast:not([hidden])):before{
+ content:"";position:absolute;inset:0;background:linear-gradient(#12294328,#09364c88);backdrop-filter:blur(3px)
+}
+#game #choices.cast{
+ top:calc(var(--guide-bottom,180px) + 16px);bottom:calc(var(--bottom) + 10px);
+ width:min(93%,940px);max-width:calc(100% - var(--left) - var(--right));
+ display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(9px,1.6vw,22px);
+ grid-template-rows:minmax(0, min(100%,350px));align-content:center;justify-content:center
+}
+#choices .portraitCard{--tone:#056a4a;--tint:#bbf1d4}
+#choices [data-person=maryam]{--tone:#7443a2;--tint:#ebdafa}
+#choices [data-person=zain]{--tone:#086682;--tint:#c2ebff}
+#choices [data-person=jana]{--tone:#a43a6b;--tint:#ffd4e7}
+#game #choices .portraitCard{
+ display:flex;flex-direction:column;overflow:hidden;min-width:0;max-width:none;gap:0;
+ background:var(--tone);padding:0 0 2px;border:3px solid white;
+ color:white;border-radius:clamp(18px,3.4vmin,32px);
+ box-shadow:0 5px 0 var(--tone),0 12px 24px #00263948;
+ font-size:clamp(18px,3.1vmin,28px);line-height:1.55;position:relative
+}
+.portrait{
+ position:relative;display:flex;align-items:center;justify-content:center;
+ flex:1;min-height:0;background:radial-gradient(ellipse,white 54%,var(--tint));width:100%;overflow:hidden
+}
+.portrait img{height:94%;width:100%;object-fit:contain;mix-blend-mode:multiply;transition:transform .2s}
+.portrait:before,.portrait:after{position:absolute;content:"✦";color:var(--tone);opacity:.65;left:9%;top:9%;font-size:.8em}
+.portrait:after{top:auto;bottom:9%;left:auto;right:8%;font-size:.55em}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+ #game #choices .portraitCard:hover{transform:translateY(-5px);border-color:#ffe893;filter:none}
+ .portraitCard:hover img{transform:scale(1.045)}
+}
+@media(orientation:portrait){
+ #game #choices.cast{width:min(87vw,540px);grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(2,minmax(0,min(48%,325px)));gap:15px 12px}
+}
+@media(orientation:landscape) and (max-height:550px){
+ #game #choices.cast{width:min(78vw,135vh);grid-template-rows:minmax(0,min(100%,53vh));top:calc(var(--guide-bottom,165px) + 13px)}
+ #game #choices .portraitCard{font-size:16px;border-width:2px}
+}
+#game #choices.familyPicker{
+ display:grid;width:min(94vw,624px);grid-template-columns:repeat(6,minmax(0,1fr));
+ gap:14px 10px;bottom:max(4%,var(--bottom));padding-bottom:5px
+}
+#game #choices.familyPicker button{grid-column:span 3;font-size:clamp(15px,2vw,20px);line-height:1.16;padding:7px;max-width:none}
+#game #choices.familyPicker [data-relative]{grid-column:span 2;border-radius:17px;color:#175441}
+#game #choices.familyPicker [data-relative]:before{
+ content:"";border-radius:50%;border:2px solid #88bbab;width:1.15em;height:1.15em;flex:none
+}
+#game #choices.familyPicker [aria-pressed=true]{background:#056a4a;color:white;box-shadow:0 4px #023d29}
+#game #choices.familyPicker [aria-pressed=true]:before{content:"✓";color:#4e390f;background:#ffd564;border-color:#ffd564}
+@media(max-width:480px),(orientation:landscape) and (max-height:500px){
+ #game #choices.familyPicker{gap:9px 6px}
+ #game #choices.familyPicker button{font-size:14px;gap:4px;padding:5px}
+}
+@media(orientation:landscape) and (max-height:460px){
+ #game #choices.familyPicker{display:flex;flex-wrap:nowrap;width:max-content}
+ #game #choices.familyPicker button{padding-inline:9px}
+}
+.friendBadge{
+ display:flex;gap:7px;align-items:center;justify-content:center;
+ color:#724409;background:#fff9db;border:2px solid #ffd357;border-radius:28px;
+ padding:4px 14px;line-height:1.24;font-weight:800;font-size:clamp(14px,2.3vmin,19px)
+}
+.friendBadge img{width:54px;height:58px;object-fit:contain;flex:none}
+#choices .friendBadge{
+ position:absolute;bottom:calc(100% + 15px);inset-inline-start:2%;
+ max-width:93%;box-shadow:0 3px #c5891b,0 6px 13px #15373c33
+}
+#choices .friendBadge img{margin:-12px -5px -5px}
+#choices .friendBadge.correct{
+ inset-inline-start:50%;translate:50% 0;width:max-content;color:#064733;background:#fff5bd
+}
+html[lang=en] #choices .friendBadge.correct{translate:-50% 0}
+.friendBadge.hakim{background:#fbfff8;color:#056a4a;border-color:#7cc9a8}
+#choices .friendBadge.hakim{
+ flex-direction:column;gap:3px;inset-inline-start:50%;translate:50% 0;
+ border-color:#ffd565;min-width:110px
+}
+html[lang=en] #choices .friendBadge.hakim{translate:-50% 0}
+#choices .hakim img{height:clamp(75px,22vh,200px);width:auto;margin:-15px 0 0}
+@media(orientation:portrait){
+ #choices .friendBadge{inset-inline-start:4%}
+ #choices .friendBadge img{width:46px;height:50px}
+ #choices .hakim img{width:auto;height:20vh}
+}
+@media(orientation:landscape) and (max-height:550px){
+ #choices .friendBadge{bottom:calc(100% + 11px);padding:3px 9px}
+ #choices .friendBadge img{width:40px;height:44px}
+ #choices .hakim img{height:20vh;width:auto;margin:-8px 0 0}
+}
+@media(prefers-reduced-motion:no-preference){
+ .friendBadge.correct img{animation:noorGlow .45s ease-out}
+ @keyframes noorGlow{50%{transform:scale(1.15);filter:drop-shadow(0 0 7px #ffc634)}}
+}
+#content:has(>.hakim){padding:12px 16px 18px;gap:10px}
+#content:has(>.hakim)>img{max-height:max(170px,calc(94dvh - 268px - var(--safeTop) - var(--safeBottom)));object-fit:contain}
+@media(orientation:landscape) and (max-height:530px){
+ #content:has(>.hakim){grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);grid-template-rows:auto auto;align-items:center}
+ #content:has(>.hakim)>img{grid-column:1;grid-row:1/3;max-height:calc(94dvh - 114px - var(--safeTop) - var(--safeBottom))}
+ #content>.hakim{font-size:14px;flex-direction:column;text-align:center;gap:1px;padding:6px}
+ #content>.hakim img{height:46px}
+ #content:has(>.hakim) .btn{padding:6px;font-size:15px}
+}
+/* Character cards use in-game renders of each 3D hero, so all four share one look */
+#choices .portraitCard .portrait{background:#dfe9ef}
+#choices .portraitCard .portrait img{height:100%;width:100%;object-fit:cover;object-position:50% 40%;mix-blend-mode:normal}
+#choices .portraitCard .portrait:before,#choices .portraitCard .portrait:after{color:#fff;opacity:.9;text-shadow:0 1px 3px #0005;z-index:1}
+/* Hakeem stands beside the hero on the final screen instead of covering them */
+#choices .friendBadge.hakim,html[lang=en] #choices .friendBadge.hakim{inset-inline-start:3%;translate:none}
+@media(orientation:portrait){
+ #choices .friendBadge.hakim{inset-inline-start:2%;min-width:0;padding:3px 8px}
+ #choices .hakim img{height:15vh}
+}

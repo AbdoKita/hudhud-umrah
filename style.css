@@ -1,0 +1,283 @@
+@font-face{font-family:show;src:url(vendor/lalezar-arabic-400-normal.woff2)}
+@font-face{font-family:body;src:url(vendor/tajawal-arabic-700-normal.woff2);font-weight:400 750}
+@font-face{font-family:body;src:url(vendor/tajawal-arabic-800-normal.woff2);font-weight:800 1000}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+:root{--ink:#113c59;--aqua:#007475;--edge:max(18px,3vmin);--round:24px}
+body{margin:0;background:#64bcf2;color:var(--ink);font:700 18px/1.45 body,Arial;user-select:none;overscroll-behavior:none}
+main,#home,#world,#game,#dust{position:absolute;inset:0;width:100%;height:100%;overflow:hidden}
+main{isolation:isolate}
+#home{background:url(cover.png) center/cover no-repeat}
+button,.btn{display:inline-flex;align-items:center;justify-content:center;gap:.46em;cursor:pointer;touch-action:manipulation;border:2px solid #fff;border-radius:40px;background:#fffefa;color:var(--ink);padding:10px 21px 8px;font:800 18px/1.36 body,Arial;box-shadow:0 4px 0 #cfe4eb,0 7px 15px #16486c38;text-decoration:none;transition:filter .15s,transform .15s}
+button:hover,.btn:hover{filter:brightness(1.05);transform:translateY(-2px)}
+button:active,.btn:active{transform:translateY(3px);box-shadow:0 1px 1px #16486c30}
+button:focus-visible,.btn:focus-visible{outline:4px solid #e89412;outline-offset:5px}
+svg{width:1.3em;height:1.3em;flex:none;margin-top:-.1em}
+h1,h2,h3,p{margin:0}
+#tools{position:absolute;top:var(--edge);left:var(--edge);direction:ltr;display:flex;gap:12px;z-index:3}
+#tools button,#close{padding:0;width:48px;height:48px;color:#15527e}
+#tools svg,#close svg{margin:0}
+.sunrise{color:#5b3404;border-color:#fff2b1;background:linear-gradient(#ffed80,#ffba17 89%);box-shadow:inset 0 -3px 0 #ffad08,0 5px 0 #d6790c,0 9px 21px #73390e42}
+.aqua{background:linear-gradient(#14baaf,#00877f);color:white;border-color:#89f6dd;box-shadow:0 4px 0 #006564,0 7px 16px #13344b28}
+.menu{position:absolute;top:50%;right:5%;transform:translateY(-50%);width:42%;display:flex;align-items:center;flex-direction:column;text-align:center;--size:min(11.2vw,18vh)}
+.brand{position:relative;transform:rotate(-5deg);font:400 var(--size)/.82 show;padding-bottom:.05em}
+h1{font:inherit;display:block;color:white;paint-order:stroke fill;-webkit-text-stroke:.087em #07528c;text-shadow:0 .062em #073e73,0 .09em #073e73,0 .14em .09em #00386355}
+strong{display:block;color:#ffda45;font-size:1.1em;font-weight:400;text-shadow:0 .035em #ed930a,0 .084em #073e73,0 .11em #073e73,0 .14em .09em #00386355}
+.shiny,.sparkles{position:absolute;left:-.45em;top:.2em;color:#ffdf48;font:900 .33em/1 Arial;-webkit-text-stroke:2px white;text-shadow:0 3px 0 #0060a9;animation:glint 3s ease-in-out infinite}
+.sparkles{left:auto;right:-.65em;top:.96em}
+.sparkles span{position:absolute;right:-.2em;top:-1em;font-size:.55em}
+.menu p{color:white;text-shadow:0 2px 4px #104d85,0 0 12px #1463aa;margin:1.1em 0 1em;font-size:clamp(19px,min(2.1vw,3.3vh),34px);font-weight:800}
+.actions{display:grid;gap:clamp(12px,2.1vh,26px);width:min(75%,385px)}
+.big{font-size:clamp(22px,min(4.1vh,2.35vw),36px);padding:.43em .45em .35em;border-width:3px;border-radius:1.2em}
+.big svg{width:1.15em}
+#explore{font-size:clamp(18px,min(3.3vh,1.94vw),29px);color:#07568e}
+#explore svg{width:1.6em;height:1.6em}
+#about,#map{position:absolute;right:var(--edge);top:var(--edge)}
+.plain{box-shadow:none;background:#114774ad;color:white;border:0;justify-self:center;font-size:16px}
+#dust i{position:absolute;background:#ffffbd;border-radius:100%;width:5px;height:5px;box-shadow:0 0 9px 3px #ffde7e;animation:float 9s infinite linear;opacity:0}
+@keyframes glint{50%{transform:scale(.8) rotate(12deg)}}
+@keyframes float{20%,75%{opacity:.8}100%{transform:translate(55px,-200px);opacity:0}}
+#world{touch-action:none}
+#game{pointer-events:none}
+#game button,#stick,#guide{pointer-events:auto}
+#guide,#choices,#progress,#note{position:absolute;left:50%;transform:translateX(-50%);text-align:center}
+#guide{top:var(--edge);display:flex;align-items:center;gap:12px;width:max-content;max-width:min(620px,58%);background:#fffef9f5;box-shadow:0 5px 0 #c8e7ec,0 10px 30px #003a6030;border-radius:30px;padding:12px 15px 12px 24px;text-align:right;border:2px solid #fff}
+#guide h2{font-size:21px;color:var(--aqua);font-weight:900}
+#guide p{font-size:18px}
+#guide.warn{background:#fff5d9;box-shadow:0 5px #f5b944}
+#guideCopy,#guideCopy h2,#guideCopy p{text-align:start;min-width:0}
+#guide[data-intro] #guideCopy[lang=en]{font:600 1em/1.35 "Segoe UI",Arial,sans-serif}
+#guide[data-intro] #guideCopy[lang=en] p{font-size:min(16px,.92em)}
+@media(orientation:landscape) and (max-height:550px){
+ #game #guide[data-intro]{max-width:65%;width:65%;padding:6px 12px}
+ #game #guide[data-intro] #speak{width:44px;height:44px}
+ #game #guide[data-intro] #guideCopy[lang=en] p{font-size:13px}
+}
+#speak{position:relative;border-radius:50%;width:68px;height:68px;flex:none;padding:0;background:#c7efff;box-shadow:none}
+#speak img{width:110%;margin-top:-12px}
+#speak i{position:absolute;bottom:-3px;left:-4px;width:25px;height:25px;display:grid;place-items:center;background:#006c85;color:white;border-radius:50%;font-size:12px}
+#choices{bottom:max(5%,25px);display:flex;flex-wrap:wrap;justify-content:center;width:min(96%,870px);gap:16px}
+#choices button,#walk{font-size:clamp(19px,2vw,26px);padding:.55em 1.2em .45em}
+#choices.split{width:min(86vw,75vh);justify-content:space-around;flex-wrap:nowrap}
+#progress{top:calc(var(--edge) + 72px);left:auto;right:var(--edge);transform:none;background:#0b3658e6;border-radius:18px;color:white;padding:10px 15px;min-width:145px;box-shadow:0 4px 12px #00204326}
+#dots{display:flex;gap:5px;margin:5px 0 9px}
+#dots b{height:10px;flex:1;border-radius:6px;background:#7394ac}
+#dots b.done{background:#ffd956}
+#dots b.now{background:#fff}
+#track{height:5px;border-radius:8px;background:#ffffff4d;overflow:hidden}
+#track div{height:100%;background:#35edce}
+#walkers,#stick{position:absolute;bottom:max(4%,22px);touch-action:none}
+#walkers{right:var(--edge);display:grid;justify-items:center;gap:16px}
+#walk{touch-action:none}
+#auto.on{color:white;background:#027974}
+#stick{direction:ltr;left:calc(2 * var(--edge));background:#0a3d6666;border:3px solid #fffe;box-shadow:inset 0 0 16px #0a476c66,0 4px 12px #00204333;border-radius:50%;width:clamp(112px,19vmin,166px);aspect-ratio:1;display:grid;place-items:center}
+#stick span{position:absolute;color:#fff;top:4%;font-size:1em}
+#stick b{width:45%;aspect-ratio:1;background:radial-gradient(at 50% 32%,#fff,#cceaf5);box-shadow:0 4px 1px #9ac9d9,0 8px 12px #08446377;border-radius:100%;border:3px solid #fff}
+#note{bottom:6%;background:#093750ec;color:white;max-width:45%;padding:10px 20px;border-radius:32px}
+dialog{border:none;border-radius:30px;background:#f4fbfd;color:var(--ink);width:min(92vw,575px);max-height:91dvh;padding:0;box-shadow:0 20px 70px #04263f55}
+dialog::backdrop{background:#03294c99;backdrop-filter:blur(5px)}
+.head{display:flex;align-items:center;justify-content:space-between;background:white;position:sticky;top:0;padding:16px 24px;z-index:1}
+.head h2{font-size:24px}
+#close{width:38px;height:38px;background:#eaf5fa}
+#content{padding:22px 26px 28px;display:grid;gap:16px}
+#content a{color:#006183}
+#content h3{color:var(--aqua)}
+#content .row{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:12px}
+#content ol{margin:0;padding:0;list-style:none}
+#content li{border-bottom:1px solid #d5e7ed;padding:8px 14px}
+#content .active{background:#d8f5eb;border-radius:14px;color:#026854}
+dialog.tours{width:min(94vw,980px)}
+iframe{width:100%;height:52vh;background:#132e46;border:none;border-radius:16px}
+select{color:var(--ink);padding:7px;border:1px solid #95cfdb;border-radius:14px;font:inherit;background:white;max-width:100%}
+small{font-size:15px}
+@media(max-width:1100px){#tools{gap:8px}#tools button{width:42px;height:42px}#guide{max-width:52%}#guide p{font-size:16px}.chip{font-size:16px;padding:9px 13px}}
+@media(max-aspect-ratio:1/1){
+#home{background-position:22% center}
+#home:before{content:"";position:absolute;inset:0;background:linear-gradient(#066bc977,transparent 38%,transparent 60%,#04365566)}
+.menu{top:11%;width:100%;right:0;transform:none;bottom:5%;--size:min(17vw,10vh)}
+h1 strong{display:inline}
+.menu p{margin:.8em 0}
+.actions{margin-top:auto;width:min(66vw,330px)}
+#tools button{width:40px;height:40px}
+#guide{max-width:94%;width:94%;top:79px;padding:9px 10px 9px 15px;border-radius:22px;gap:8px}
+#guide h2{font-size:18px}
+#speak{width:52px;height:52px}
+#progress{top:calc(var(--guide-bottom,205px) + 14px);right:14px;padding:7px;font-size:14px;min-width:112px}
+#choices{gap:12px}
+#choices.split{bottom:14%}
+#choices button,#walk{font-size:18px;padding:11px 16px 8px}
+#note{bottom:auto;top:calc(var(--guide-bottom,205px) + 14px);left:10px;transform:none;max-width:54%;font-size:15px}
+#stick{left:var(--edge)}
+#content{padding:15px}
+}
+@media(max-width:550px){#home{background-size:auto 100%;background-position:17% center}.menu{--size:min(18vw,10vh)}.menu p{font-size:18px}#map{max-width:39%;font-size:14px;padding:10px}.actions{gap:15px}.big{font-size:22px}.head h2{font-size:20px}}
+@media(max-height:550px) and (orientation:landscape){
+:root{--edge:12px}
+#tools{max-width:104px;flex-wrap:wrap}
+#tools button{width:36px;height:36px}
+.chip{font-size:14px;padding:7px 12px}
+.menu p{font-size:16px;margin:.8em 0 .6em}
+.menu{--size:15vh;right:8%;top:53%}.big,#explore{font-size:16px;padding:5px}.actions{width:75%;gap:10px}
+#guide{padding:6px 10px;max-width:59%;gap:5px;border-radius:20px}
+#guide h2,#guide p,#note{font-size:14px}
+#speak{width:42px;height:42px}
+#choices{bottom:16px;gap:10px}
+#choices button,#walk{font-size:16px;padding:8px 15px}
+#stick{width:90px}
+#walkers{gap:10px}
+#progress{min-width:100px;top:65px;padding:8px;font-size:14px}
+#dots{gap:3px;margin:3px 0}#dots b{height:6px}
+#note{padding:6px 12px}
+.head{padding:7px 15px}#content{padding:12px;gap:9px}
+}
+@media(max-width:370px){:root{--edge:10px}#tools{gap:6px}#tools button{width:35px;height:35px}#guide{top:60px}#walk,#choices button{font-size:16px;padding:10px 11px 8px}#stick{width:95px}#progress{min-width:96px}#choices{gap:9px}}
+@media(min-aspect-ratio:1/1) and (max-width:920px) and (min-height:551px){#tools{max-width:105px;flex-wrap:wrap}#map{font-size:14px}}
+#showToursHome{font-size:clamp(18px,min(3.4vh,1.94vw),29px)}
+.menu{--size:min(10vw,16vh)}
+.actions{gap:min(2vh,20px)}
+#freeUI button{font-size:17px;padding:10px 18px}
+#freeUI button.on,.tourFly #flight{background:#00776f;color:#fff;border-color:#acf7e2;box-shadow:0 4px #075451}
+#freeUI .tourTop,#freeUI .tourFly,#freeUI .tourInfo,#lens,#height{position:absolute;display:flex;gap:10px;align-items:center}
+.tourTop{right:var(--edge);top:var(--edge)}
+.tourFly{right:var(--edge);bottom:var(--edge);flex-direction:column}
+#freeUI .tourFly button{width:134px}
+.tourInfo{top:var(--edge);left:50%;transform:translateX(-50%);background:#0b324ee8;padding:6px 9px;border-radius:38px}
+#freeUI .tourInfo button{box-shadow:none;padding:6px 13px;font-size:16px;white-space:nowrap}
+#freeUI #curiosity{background:none;color:#fff;border:none}
+#freeUI #clean{position:absolute;left:var(--edge);top:calc(50% + 64px);width:44px;height:44px;padding:0}
+#freeUI #portal{position:absolute;bottom:90px;left:50%;transform:translateX(-50%)}
+body.cinema #freeUI>*:not(#clean),body.cinema #game #controls,body.cinema #tools,body.cinema #note{display:none!important}
+body.cinema #freeUI #clean{opacity:.28;top:var(--edge)}
+body.cinema #freeUI #clean:hover{opacity:1}
+body.cinema #world{cursor:grab}
+#curiosity:after{content:'ⓘ';margin-inline-start:.25em;font-family:Arial}
+#freeUI #extra{color:#50321a;background:#ffdc5c;border-color:#ffe58b}
+#freeUI #leave,#height button,#lens button{width:44px;height:44px;padding:0}
+#height,#lens{top:50%;transform:translateY(-50%);flex-direction:column;touch-action:none}
+#height{right:var(--edge)}
+#lens{left:var(--edge)}
+#freeUI #height button,#freeUI #lens button{font:700 24px Arial;touch-action:none}
+#real{position:absolute;left:50%;transform:translateX(-50%);bottom:var(--edge);background:#0a3754dc;color:white;text-decoration:none;pointer-events:auto;padding:8px 18px;border-radius:32px;font-size:16px}
+#real:after{content:' ↗'}
+.roaming #note{bottom:104px;font-size:16px}
+dialog.destinations,dialog.stops,dialog.book{width:min(95vw,910px)}
+.cityCards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.cityCards button{display:block;overflow:hidden;padding:0 0 16px;border-radius:20px;box-shadow:0 4px 15px #00517920;text-align:right}
+.cityCards img{width:100%;height:min(32vh,240px);object-fit:cover}
+.cityCards button:first-child img{object-position:50% 80%}
+.cityCards strong,.cityCards small{display:block;padding:0 14px}
+.cityCards strong{font-size:24px;color:var(--aqua);margin:9px 0 4px}
+.routeOptions{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+.routeOptions section{background:#def2f3;padding:14px;border-radius:18px}
+.routeOptions h3{font-size:18px;margin-bottom:6px}
+.routeOptions button,dialog.book button:not(#close),dialog.tours button:not(#close){font-size:16px;padding:7px 13px;margin:4px}
+#photo{width:100%;height:51dvh;object-fit:contain;background:#082942;border-radius:16px}
+dialog.book #content{gap:9px}
+dialog.book small{text-align:center}
+dialog.tours select{max-width:69%;font-size:16px;text-overflow:ellipsis}
+dialog.tours #content{gap:10px}
+dialog.tours #previous,dialog.tours #next{padding:6px;width:34px;margin:0}
+@media(max-width:1020px){
+#freeUI button{font-size:15px;padding:9px 12px}
+#freeUI .tourInfo{top:79px}
+#freeUI .tourInfo button{font-size:14px}
+}
+@media(max-aspect-ratio:1/1){
+.menu{--size:min(17vw,10vh)}
+}
+@media(max-width:650px){
+#freeUI .tourFly button{width:110px}
+#freeUI button{font-size:14px}
+#freeUI #place{padding:9px 11px}
+#freeUI #leave,#freeUI #height button,#freeUI #lens button{width:38px;height:38px}
+#real{display:none}
+.cityCards,.routeOptions{grid-template-columns:1fr;gap:12px}
+.cityCards button{padding:0;min-height:92px}
+.cityCards img{float:right;width:36%;height:109px;margin-left:12px}
+.cityCards strong{font-size:19px}
+.cityCards small{font-size:14px}
+#freeUI .tourInfo{top:73px}
+.roaming #note{bottom:190px;top:auto;left:50%;transform:translateX(-50%);max-width:80%;width:max-content;font-size:14px}
+#photo{height:42dvh}
+dialog.book .row,dialog.tours .row{gap:5px}
+dialog.book button:not(#close),dialog.tours button:not(#close){padding:6px 9px;font-size:14px;margin:1px}
+dialog.tours select{max-width:58%}
+}
+@media(max-height:550px) and (orientation:landscape){
+.menu{--size:13vh;top:54%}
+#showToursHome{font-size:16px}
+.actions{gap:9px}
+.menu p{margin:.7em 0 .3em}
+#freeUI .tourInfo{top:11px}
+#freeUI .tourInfo button{font-size:13px;padding:4px 8px}
+#freeUI button{font-size:13px;padding:6px 9px}
+#freeUI .tourFly button{width:102px}
+#freeUI #height{right:132px;top:70%}
+#freeUI #height button,#freeUI #lens button,#freeUI #leave{height:33px;width:33px}
+#freeUI #lens{left:16px}
+.roaming #note{bottom:65px;top:auto;left:50%;transform:translateX(-50%);width:44%}
+#real{font-size:13px}
+}
+@media(max-width:775px) and (max-height:550px){#freeUI .tourInfo{top:62px}}
+@media(max-width:455px){#freeUI #place svg{display:none}#freeUI #place{font-size:13px;max-width:40vw}#freeUI #clean{width:38px;height:38px;top:calc(50% + 57px)}#freeUI #portal{bottom:184px}}
+@media(max-height:550px) and (orientation:landscape){#freeUI #clean{width:33px;height:33px;top:48%;left:60px}#freeUI #portal{bottom:60px}}
+/* Language controls and the Latin layout keep each character above its own button. */
+#tools #lang{background:#ffdf75;color:#214258;border-color:#fff3bb;box-shadow:0 4px #db9629;font-size:16px}
+#choices.split{direction:rtl}
+html[lang=en] body,html[lang=en] button,html[lang=en] .btn{font-family:"Segoe UI",Arial,sans-serif}
+html[lang=en] .brand{font:900 calc(var(--size) * .7)/.95 "Segoe UI",Arial,sans-serif;letter-spacing:-.045em}
+html[lang=en] .brand strong{font-weight:900;font-size:1.15em}
+html[lang=en] #guide,html[lang=en] .cityCards button{text-align:left}
+html[lang=en] #guide{padding-inline:13px 18px}
+html[lang=en] #guide p{font-size:clamp(14px,1.45vw,17px);font-weight:600}
+html[lang=en] #guide h2{font-size:clamp(16px,1.7vw,21px)}
+html[lang=en] #choices button,html[lang=en] #walk{font-size:clamp(16px,1.7vw,23px);padding:.5em 1em}
+html[lang=en] .cityCards strong{font-family:inherit;font-weight:800;font-size:20px}
+html[lang=en] #content{font-size:16px;font-weight:600}
+html[lang=en] #place,html[lang=en] #curiosity{white-space:normal}
+html[lang=en] #curiosity:after{content:" ⓘ"}
+html[lang=en] #newer,html[lang=en] #older,html[lang=en] #previous,html[lang=en] #next{direction:rtl}
+@media(min-aspect-ratio:1/1) and (max-width:1380px){
+ #home[hidden]~#tools{flex-wrap:wrap;max-width:171px}
+}
+@media(min-aspect-ratio:1/1) and (max-width:940px){
+ #home[hidden]~#tools{max-width:102px}
+}
+@media(max-aspect-ratio:1/1){
+ html[lang=en] .brand{font-size:calc(var(--size) * .71)}
+ html[lang=en] .brand strong{display:block}
+ html[lang=en] #home .big{font-size:min(5.4vw,23px)}
+ html[lang=en] .cityCards img{float:left;margin:0 10px 0 0}
+ html[lang=en] #freeUI .tourInfo{max-width:96vw;width:max-content;text-align:center;border-radius:20px}
+ html[lang=en] #freeUI .tourInfo button{white-space:normal;font-size:13px;padding:5px 7px}
+}
+@media(max-width:510px){
+ #tools{gap:5px}
+ #tools button{width:35px;height:38px}
+ #map,#about{max-width:40%;font-size:14px;padding:8px 10px}
+ html[lang=en] #map{font-size:13px;padding:6px 9px}
+ html[lang=en] #map svg{display:none}
+ .roaming #tools #full{display:none}
+ #tools #lang{font-size:14px}
+ #freeUI #place{max-width:43vw}
+}
+@media(max-width:370px){
+ #home[hidden]~#tools #full{display:none}
+ #tools button{width:33px;height:35px}
+ #about{padding:6px 9px}
+}
+@media(max-height:550px) and (orientation:landscape){
+ #home[hidden]~#tools{max-width:90px}
+ html[lang=en] #guide p{font-size:13px}
+ html[lang=en] #guide h2{font-size:15px}
+ html[lang=en] #map{max-width:18vw;font-size:13px}
+ html[lang=en] #map svg{display:none}
+ html[lang=en] #choices button,html[lang=en] #walk{font-size:15px}
+ html[lang=en] .brand{font-size:9vh}
+ html[lang=en] #freeUI #place{max-width:24vw;font-size:12px}
+ html[lang=en] #freeUI .tourInfo{max-width:42%;border-radius:18px}
+ html[lang=en] #freeUI .tourInfo button{font-size:12px;padding:4px 6px;white-space:normal}
+ .roaming #tools{max-width:92px}
+ #freeUI #lens{top:52%}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
