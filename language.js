@@ -532,6 +532,7 @@ function applyLanguage(){
 
 // World UI and recorded lines. Each pair is [Arabic, English].
 const journeyText={
+ grandpaReplay:['اضغط على جدّو لسماع الحكاية','Tap Grandpa to hear the story'],
  storyInvite:['هَلْ أَنْتَ مُسْتَعِدٌّ لِتَحَدِّي نُورٍ؟ اِضْغَطْ لِنَلْعَبَ مَعًا!','Ready for Noor’s challenge? Tap to play with me!'],
  storyTrue:['لِنُحَاوِلْ مَرَّةً أُخْرَى. الْجُمْلَةُ صَحِيحَةٌ. اِضْغَطْ عَلَى «صَحّ».','Let’s try again. The sentence is true. Tap True.'],
  storyFalse:['لِنُحَاوِلْ مَرَّةً أُخْرَى. الْجُمْلَةُ غَيْرُ صَحِيحَةٍ. اِضْغَطْ عَلَى «غَلَط».','Let’s try again. The sentence is false. Tap False.'],

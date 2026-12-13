@@ -36,6 +36,7 @@ let currentCue='',normalCue='',voiceRetry=0
 function speak(text,backup=false,override=''){
  const id=++voiceId
  clearTimeout(voiceRetry)
+ $('speak').classList.remove('needsTap')
  synth?.cancel();narrationAudio.pause()
  if(!sound||!text)return
  const lang=english?'en':'ar',intro=hudhudIntro[lang]
@@ -47,7 +48,16 @@ function speak(text,backup=false,override=''){
  const clip=override||(introducing?guideClips.choose:storyClip||journeyClip(text)||guideClips[text])
  if(!backup&&clip){
    narrationAudio.src=clip
-   narrationAudio.play().then(()=>{if(id===voiceId)voiceMissing=false}).catch(()=>{if(voiceId===id)speak(text,true)})
+   narrationAudio.play().then(()=>{if(id===voiceId)voiceMissing=false}).catch(error=>{
+    if(voiceId!==id)return
+    if(storyClip&&error.name==='NotAllowedError'){
+     voiceMissing=false
+     $('speak').classList.add('needsTap')
+     note(jt('grandpaReplay'))
+     return
+    }
+    speak(text,true)
+   })
    return
  }
  if(!synth||!window.SpeechSynthesisUtterance){voiceMissing=true;return}
@@ -228,11 +238,11 @@ function friendBadge(friend='noor'){
  box.append(image,label)
  return box
 }
-function congratulate(badge){
+function congratulate(badge,read=true){
  badge.classList.add('correct')
  badge.firstChild.src=friendImages.wow
  badge.lastChild.textContent=friendsCopy.praise
- speak(friendsCopy.praise,false,guideClips[friendsCopy.praise])
+ if(read)speak(friendsCopy.praise,false,guideClips[friendsCopy.praise])
 }
 function cancelPraise(){
  clearTimeout(praiseTimer);praiseNext=''

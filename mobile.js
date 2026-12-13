@@ -91,12 +91,12 @@ const mobile=(()=>{
    showState('ready')
   }catch{showState('nosave')}
  }
- // Unlock the same element used for later, automatically timed narration on iOS.
+ // Unlock the same element used for later, automatically timed narration on phones.
  function prime(){
   if(!sound||!narrationAudio.paused||narrationAudio.currentSrc)return
   const AC=window.AudioContext||window.webkitAudioContext
   if(AC)try{ctx??=new AC();ctx.resume().catch(()=>{})}catch{}
-  if(!apple)return
+  if(!isPhone&&!apple)return
   const sample=new Uint8Array(124),v=new DataView(sample.buffer)
   for(const [i,s] of [[0,'RIFF'],[8,'WAVEfmt '],[36,'data']])for(let j=0;j<s.length;j++)sample[i+j]=s.charCodeAt(j)
   for(const [i,x] of [[4,116],[16,16],[24,8000],[28,8000],[40,80]])v.setUint32(i,x,true)

@@ -45,6 +45,7 @@ function createStoryPlayer(config){
   $('home').hidden=true;$('game').hidden=false;homeButton.hidden=false
   $('controls').hidden=$('progress').hidden=$('view').hidden=$('tour').hidden=true
   $('game').classList.add('story')
+  $('guide').removeAttribute('data-intro')
   $('speak').firstElementChild.src=config.narrator
   world.set('scene:'+level.id)
   chime();step()
@@ -54,6 +55,7 @@ function createStoryPlayer(config){
   cur=null
   $('game').classList.remove('story')
   $('speak').firstElementChild.src=originalBird
+  $('speak').title=tr(defaultReplay);$('speak').setAttribute('aria-label',tr(defaultReplay))
  }
  function title(){return L(config.text.levels[cur.i])}
  function button(label,cls,fn){
@@ -68,6 +70,7 @@ function createStoryPlayer(config){
  function forward(){cur.at++;step()}
  function step(){
   if(!cur)return
+  $('speak').title=jt('grandpaReplay');$('speak').setAttribute('aria-label',jt('grandpaReplay'))
   const s=cur.steps[cur.at]
   $('choices').replaceChildren();$('choices').hidden=false;$('choices').className=''
   if(!s){finish();return}
@@ -87,27 +90,16 @@ function createStoryPlayer(config){
     if(right){
      for(const x of $('choices').querySelectorAll('button'))x.disabled=true
      b.classList.add('aqua','j-right');burstFrom(b,20)
-     congratulate($('choices').querySelector('.noor'))
+     speak('');congratulate($('choices').querySelector('.noor'),false)
      // Muting or replaying changes voiceId. The answer still belongs to this question.
      const question=cur
-     let timer
      const go=()=>{
-      clearTimeout(timer)
-      narrationAudio.removeEventListener('ended',go)
-      narrationAudio.removeEventListener('pause',paused)
       if(cur!==question||!b.isConnected||cur.steps[cur.at]!==s)return
       if(pop.open){pop.addEventListener('close',go,{once:true});return}
       if(document.hidden){document.addEventListener('visibilitychange',go,{once:true});return}
       forward()
      }
-     const paused=()=>{
-      if(!sound){clearTimeout(timer);timer=setTimeout(go,700)}
-     }
-     if(sound){
-      narrationAudio.addEventListener('ended',go,{once:true})
-      narrationAudio.addEventListener('pause',paused)
-     }
-     timer=setTimeout(go,sound?4500:1100)
+     setTimeout(go,1000)
     }else{
      cur.missed=true;b.disabled=true
      b.animate([{transform:'translateX(-8px)'},{transform:'translateX(8px)'},{transform:'none'}],{duration:300})

@@ -1,4 +1,5 @@
 /* The Prophets world uses an invitation and immediate spoken hints. */
+#game.story #speak.needsTap{outline:4px solid #ffce41;outline-offset:2px;box-shadow:0 0 0 7px #056a4a}
 #popup.j-invite #content{gap:12px}
 #popup.j-invite #j-quiz{
  width:100%;background:linear-gradient(140deg,#ffeb97,#ffc947);color:#513915;
