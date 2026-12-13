@@ -46,6 +46,7 @@ const familyCopy={title:'مَن يُرافقك؟',invite:'اختر مَن تحب
  wait:'لنتمهّل قليلًا وننتظر جدّو رضا. من الجميل أن نراعي الكبار.',limit:'على هذا الجهاز، يمكنك اختيار شخصين فقط. اضغط على شخص لإلغاء اختياره.',next:'نُكمل معًا',skip:'تخطّي',back:'تغيير الشخصية',label:'عائلتي'}
 const friendsCopy={noor:'نور',prompt:'فكّر مع نور',praise:'ما شاء الله! إجابة صحيحة!',hakim:'حكيم',award:'أنا حكيم. ما شاء الله، أتممنا رحلة التعلّم معًا، وهذه بطاقة الإنجاز!'}
 const enText={
+ "إعادة الكاميرا إلى البداية":"Reset camera view",
  [friendsCopy.noor]:"Noor",[friendsCopy.prompt]:"Think with Noor",[friendsCopy.praise]:"Masha’Allah! That’s right!",
  [friendsCopy.hakim]:"Hakim",[friendsCopy.award]:"I’m Hakim. Masha’Allah, we finished our learning journey together. Here is your certificate!",
  [familyCopy.title]:"Who’s coming with you?",[familyCopy.invite]:"Choose your companions, or tap Skip to continue.",

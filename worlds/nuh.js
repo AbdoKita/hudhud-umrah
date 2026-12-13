@@ -355,8 +355,10 @@ storyScenes.nuh=T=>{
   else if(camera.view?.enabled)camera.clearViewOffset()
   else camera.updateProjectionMatrix()
   camera.lookAt(focus)
+  const savedEye=window.storyWalk?.move(camera,focus,dt,index)
   sky.position.copy(camera.position)
   renderer.render(scene,camera)
+  if(savedEye)camera.position.copy(savedEye)
  }
  return {draw,page,progress,pick}
 }

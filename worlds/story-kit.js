@@ -200,7 +200,9 @@ function makeStoryScene(T,build){
   if(wide)cam.setViewOffset(a,1,0,-.047,a,1)
   else if(cam.view?.enabled)cam.clearViewOffset()
   else cam.updateProjectionMatrix()
-  cam.lookAt(look);sky.position.copy(cam.position)
+  cam.lookAt(look)
+  const savedEye=window.storyWalk?.move(cam,look,dt,n)
+  sky.position.copy(cam.position)
   const frame={time:t,age,dt,still,k,aspect,portrait,wide}
   for(const f of scripts)f(frame)
   for(const [i,a] of targets.entries()){
@@ -208,6 +210,7 @@ function makeStoryScene(T,build){
    a.fn(smooth(a.value),frame,i)
   }
   renderer.render(scene,cam)
+  if(savedEye)cam.position.copy(savedEye)
  }
  return {draw,page,progress,pick}
 }
