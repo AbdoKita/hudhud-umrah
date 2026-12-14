@@ -890,3 +890,218 @@ const prayerSpeech={
   const s=prayerText.qibla[lang];return (i===0?s.intro+' ':'')+s.cities[i].name+'. '+s.cities[i].hint+' '+s.turn
  })]))
 }
+
+// Makkah stories. All script, titles, hints and sources are paired here for review.
+// REVIEW Every source tag below covers the story and the corresponding album and quiz lines.
+const seerahWorld=(()=>{
+ const names=[['بناء الكعبة','Building the Kaaba'],['عام الفيل','Year of the Elephant'],['الصادق الأمين','Truthful and trusted'],['غار حراء و«اقرأ»','Hira and “Read”'],['الصبر','Patience'],['مكة كاملة','Makkah review']]
+ const ids=['foundations','elephant','truth','hira','patience','makkah']
+ const glyphs={
+  stones:'M3 7h18v13H3zM3 13h18M9 7v6m6 0v7M3 7l9-4 9 4',
+  flock:'M2 8q5-1 8 4 3-5 8-4M7 15q4-1 7 4 3-5 8-4',
+  trueHeart:'M12 21 4 13C-2 6 7 1 12 7 17 1 26 6 20 13ZM8 12l3 3 5-5',
+  cave:'M2 20 11 4l5 8 2-3 4 11ZM8 20l4-7 4 7',
+  dawn:'M2 17h20M6 17a6 6 0 0 1 12 0M12 3v4M3 7l3 3m15-3-3 3M7 21h10',
+  review:'M12 2l3 7 7 .6-5.5 5 1.5 7-6-4-6 4 1.5-7-5.5-5L9 9Z'
+ }
+ const levels=ids.map((id,i)=>({id,icon:Object.keys(glyphs)[i]}))
+ // REVIEW Al-Baqarah 2:127 and Sahih al-Bukhari 3364
+ const build=['البقرة ١٢٧ · البخاري ٣٣٦٤','Al-Baqarah 2:127 · Bukhari 3364']
+ // REVIEW Al-Fil 105:1–5
+ const fil=['سورة الفيل ١–٥','Al-Fil 105:1–5']
+ // REVIEW Sahih al-Bukhari 4770
+ const safa=['صحيح البخاري ٤٧٧٠','Bukhari 4770']
+ // REVIEW Sahih al-Bukhari 3 and Al-‘Alaq 96:1–5
+ const cave=['البخاري ٣ · العلق ١–٥','Bukhari 3 · Al-Alaq 96:1–5']
+ // REVIEW Sahih al-Bukhari 3852, Ar-Rum 30:60 and Sunan Ibn Majah 150 (hasan)
+ const sabr=['البخاري ٣٨٥٢ · الروم ٦٠','Bukhari 3852 · Ar-Rum 30:60']
+ const bilal=['ابن ماجه ١٥٠ · حسن','Ibn Majah 150 · Hasan']
+ const refs=[build,fil,safa,cave,sabr]
+ const facts=[
+  ['رَفَعَ إِبْرَاهِيمُ وَإِسْمَاعِيلُ عَلَيْهِمَا السَّلَامُ قَوَاعِدَ الْكَعْبَةِ، وَسَأَلَا اللَّهَ أَنْ يَتَقَبَّلَ مِنْهُمَا.','Ibrahim and Ismail, peace be upon them, raised the foundations of the Kaaba and asked Allah to accept their work.'],
+  ['حَمَى اللَّهُ بَيْتَهُ، وَأَرْسَلَ عَلَى أَصْحَابِ الْفِيلِ طُيُورًا فِي جَمَاعَاتٍ.','Allah protected His House and sent flocks of birds against the people of the elephant.'],
+  ['عَلَى الصَّفَا، شَهِدَ قَوْمُ النَّبِيِّ صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ لَهُ بِالصِّدْقِ.','At Safa, the people of the Prophet, peace be upon him, said that he had always told the truth.'],
+  ['فِي غَارِ حِرَاءٍ نَزَلَتْ أَوَّلُ آيَاتِ سُورَةِ الْعَلَقِ. وَزِيَارَةُ الْغَارِ لَيْسَتْ مِنَ الْعُمْرَةِ.','The opening verses of Surah Al-Alaq were revealed in Hira. Visiting the cave is not part of Umrah.'],
+  ['الصَّبْرُ أَنْ نَثْبُتَ عَلَى الْخَيْرِ. وَإِذَا آذَانَا أَحَدٌ، نَبْتَعِدُ وَنَطْلُبُ الْمُسَاعَدَةَ مِنْ كَبِيرٍ نَثِقُ بِهِ.','Patience means keeping to what is right. If someone hurts us, we move away and ask a trusted adult for help.'],
+  ['مِنْ مَكَّةَ نَأْخُذُ إِلَى بُيُوتِنَا الصِّدْقَ وَالصَّبْرَ وَحُبَّ الْعِلْمِ.','We can bring honesty, patience and a love of learning home from Makkah.']
+ ]
+ const tell=(page,ar,en,ref)=>({type:'tell',page,text:[ar,en],ref})
+ const tap=(page,target,count,ar,en,a,b)=>({type:'tap',page,target,count,text:[ar,en],help:[a,b]})
+ const question=(page,q,yes,no,hint)=>({type:'choice',page,q,options:[yes,no],hint})
+ const order=(page,words,ref,intro,meaning)=>({type:'order',page,words,ref,intro,meaning:[meaning]})
+ const qa=[
+  question(2,['مَنْ رَفَعَ قَوَاعِدَ الْكَعْبَةِ؟','Who raised the foundations of the Kaaba?'],['إبراهيم وإسماعيل','Ibrahim and Ismail'],['أصحاب الفيل','The people of the elephant'],facts[0]),
+  question(2,['مَاذَا طَلَبَا مِنَ اللَّهِ؟','What did they ask Allah for?'],['أن يتقبّل عملهما','To accept their work'],['أن يمدحهما الناس','For people to praise them'],facts[0]),
+  question(2,['مَنْ حَمَى الْكَعْبَةَ؟','Who protected the Kaaba?'],['الله','Allah'],['أصحاب الفيل','The people of the elephant'],facts[1]),
+  question(2,['مَا مَعْنَى أَبَابِيلَ؟','What does ababil mean?'],['جماعات','Flocks'],['طائر واحد','One bird'],facts[1]),
+  question(2,['كَسَرْتُ كُوبًا بِالْخَطَأِ، فَقُلْتُ الْحَقِيقَةَ. صَحٌّ أَمْ غَلَطٌ؟','I broke a cup by accident and told the truth. Right or wrong?'],['صح','Right'],['غلط','Wrong'],['أَقُولُ الْحَقِيقَةَ وَأَعْتَذِرُ، حَتَّى لَوْ خِفْتُ.','I can tell the truth and say sorry even when I feel scared.']),
+  question(2,['نَسِيتُ وَاجِبِي فَلُمْتُ أَخِي. صَحٌّ أَمْ غَلَطٌ؟','I forgot my homework and blamed my brother. Right or wrong?'],['غلط','Wrong'],['صح','Right'],['أَتَحَمَّلُ مَسْؤُولِيَّتِي وَأَقُولُ إِنِّي نَسِيتُ.','I take responsibility and say I forgot.']),
+  question(3,['بِأَيِّ كَلِمَةٍ تَبْدَأُ سُورَةُ الْعَلَقِ؟','Which word begins Surah Al-Alaq?'],['ٱقۡرَأۡ','Read'],['اكتب','Write'],['أَوَّلُ كَلِمَةٍ هِيَ اِقْرَأْ.','The first word is Read.']),
+  question(3,['هَلْ زِيَارَةُ غَارِ حِرَاءٍ مِنْ مَنَاسِكِ الْعُمْرَةِ؟','Is visiting Hira part of Umrah?'],['لا','No'],['نعم','Yes'],facts[3]),
+  question(2,['لَوْ آذَاكَ أَحَدٌ، مَاذَا تَفْعَلُ؟','What can you do if someone hurts you?'],['أبتعد وأخبر كبيرًا أثق به','Move away and tell a trusted adult'],['أؤذيه أيضًا','Hurt them back'],facts[4]),
+  question(2,['صَعُبَتْ عَلَيَّ الْقِرَاءَةُ. كَيْفَ أَصْبِرُ؟','Reading feels hard. How can I practise patience?'],['أطلب المساعدة وأحاول','Ask for help and try again'],['أتوقّف عن التعلّم','Give up learning'],['يُمْكِنُنَا أَنْ نَتَعَلَّمَ كَلِمَةً كُلَّ يَوْمٍ.','We can learn one word each day.'])
+ ]
+ // REVIEW Uthmani passages for supervised listening and ordering. No verse numbers on the movable tiles.
+ const verses=[
+  ['رَبَّنَا','تَقَبَّلۡ','مِنَّآۖ'],
+  ['أَلَمۡ تَرَ كَيۡفَ فَعَلَ رَبُّكَ بِأَصۡحَٰبِ ٱلۡفِيلِ','أَلَمۡ يَجۡعَلۡ كَيۡدَهُمۡ فِي تَضۡلِيلٖ','وَأَرۡسَلَ عَلَيۡهِمۡ طَيۡرًا أَبَابِيلَ','تَرۡمِيهِم بِحِجَارَةٖ مِّن سِجِّيلٖ','فَجَعَلَهُمۡ كَعَصۡفٖ مَّأۡكُولِۭ'],
+  ['ٱقۡرَأۡ','بِٱسۡمِ','رَبِّكَ','ٱلَّذِي','خَلَقَ']
+ ]
+ const stories={
+  foundations:[
+   tell(0,'هَذَا وَادِي مَكَّةَ. هَلْ تَرَى الْحِجَارَةَ عِنْدَ قَوَاعِدِ الْبَيْتِ؟','Here is the valley of Makkah. Can you see the stones by the foundations of the House?',build),
+   tell(1,'كَانَ إِسْمَاعِيلُ يُنَاوِلُ أَبَاهُ إِبْرَاهِيمَ الْحِجَارَةَ، وَإِبْرَاهِيمُ يَبْنِي. عَلَيْهِمَا السَّلَامُ.','Ismail passed stones to his father Ibrahim, who was building. Peace be upon them both.',build),
+   tap(1,'row',5,'اِلْمَسِ الْحَجَرَ الْمُضِيءَ لِنَرْفَعَ الْجِدَارَ صَفًّا صَفًّا.','Touch the glowing stone to raise the wall one row at a time.','أضف صفًّا','Add a row'),
+   tell(2,'وَهُمَا يَبْنِيَانِ، دَعَوَا اللَّهَ أَنْ يَتَقَبَّلَ عَمَلَهُمَا. وَنَحْنُ أَيْضًا نَدْعُوهُ عِنْدَمَا نَعْمَلُ خَيْرًا.','As they built, they asked Allah to accept their work. We can ask Him too when we do something good.',build),
+   order(2,verses[0],['البقرة ١٢٧','Al-Baqarah 2:127'],['رَتِّبْ كَلِمَاتِ الدُّعَاءِ.','Put the words of the prayer in order.'],'Our Lord, accept this from us.'),qa[0],qa[1]],
+  elephant:[
+   tell(0,'جَاءَ أَصْحَابُ الْفِيلِ لِهَدْمِ الْكَعْبَةِ. تُرَى مَاذَا حَدَثَ لِخُطَّتِهِمْ؟','The people of the elephant came to destroy the Kaaba. What happened to their plan?',fil),
+   tell(1,'أَبْطَلَ اللَّهُ خُطَّتَهُمْ، وَأَرْسَلَ عَلَيْهِمْ طَيْرًا أَبَابِيلَ، أَيْ جَمَاعَاتٍ.','Allah foiled their plan and sent birds in flocks.',fil),
+   tap(1,'flock',3,'اِبْحَثْ عَنْ ثَلَاثَةِ أَسْرَابٍ فِي السَّمَاءِ وَالْمِسْهَا.','Find and touch three flocks in the sky.','أرِني سربًا','Find a flock'),
+   tell(2,'رَمَتِ الطُّيُورُ أَصْحَابَ الْفِيلِ بِحِجَارَةٍ مِنْ سِجِّيلٍ، وَحَمَى اللَّهُ بَيْتَهُ.','The birds pelted the people of the elephant with stones of baked clay. Allah protected His House.',fil),
+   order(2,verses[1],fil,['رَتِّبْ آيَاتِ سُورَةِ الْفِيلِ.','Put the verses of Surah Al-Fil in order.'],'Allah protected His House and foiled the plan of the people of the elephant.'),qa[2],qa[3]],
+  truth:[
+   tell(0,'هُنَا جَبَلُ الصَّفَا. صَعِدَهُ النَّبِيُّ مُحَمَّدٌ صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ، وَنَادَى قَوْمَهُ.','This is Safa. Prophet Muhammad, peace be upon him, climbed it and called his people.',safa),
+   tell(1,'سَأَلَهُمْ إِنْ كَانُوا سَيُصَدِّقُونَهُ لَوْ أَخْبَرَهُمْ بِخَطَرٍ فِي الْوَادِي.','He asked if they would believe him if he told them of danger in the valley.',safa),
+   tell(2,'قَالُوا إِنَّهُمْ لَمْ يَعْرِفُوا عَنْهُ إِلَّا الصِّدْقَ. وَالْآنَ، مَاذَا نَفْعَلُ نَحْنُ؟','They said they had only known him to tell the truth. Now, what would we do?',safa),
+   qa[4],qa[5]],
+  hira:[
+   tell(0,'نَنْظُرُ إِلَى غَارِ حِرَاءٍ لِنَتَعَلَّمَ مِنَ السِّيرَةِ. زِيَارَتُهُ لَيْسَتْ مِنْ مَنَاسِكِ الْعُمْرَةِ.','We explore Hira to learn about the Prophet’s life. Visiting it is not part of Umrah.',cave),
+   {type:'walk',page:1,count:3,text:['حَرِّكِ الْعَصَا لِلْأَمَامِ لِنَصْعَدَ الطَّرِيقَ نَحْوَ الْغَارِ.','Push the stick forward to climb the path to the cave.'],help:['خطوة للأمام','Step forward']},
+   tell(2,'فِي غَارِ حِرَاءٍ، جَاءَ الْمَلَكُ إِلَى النَّبِيِّ صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ، فَنَزَلَتْ أَوَّلُ آيَاتِ سُورَةِ الْعَلَقِ.','In Hira, the angel came to the Prophet, peace be upon him. The first verses of Surah Al-Alaq were revealed.',cave),
+   order(2,verses[2],['العلق ١','Al-Alaq 96:1'],['رَتِّبْ كَلِمَاتِ الْآيَةِ الْأُولَى.','Put the words of the first verse in order.'],'Read in the name of your Lord who created.'),
+   tell(3,'وَلَمَّا عَادَ إِلَى بَيْتِهِ، طَمْأَنَتْهُ خَدِيجَةُ رَضِيَ اللَّهُ عَنْهَا، وَذَكَّرَتْهُ بِمُسَاعَدَتِهِ لِلنَّاسِ.','When he came home, Khadijah, may Allah be pleased with her, comforted him and reminded him how he helped others.',cave),qa[6],qa[7]],
+  patience:[
+   tell(0,'فِي مَكَّةَ، شَكَا خَبَّابٌ وَأَصْحَابُهُ إِلَى النَّبِيِّ صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ مَا لَقُوا مِنْ أَذًى.','In Makkah, Khabbab and his companions told the Prophet, peace be upon him, about the harm they faced.',sabr),
+   tell(1,'بَشَّرَهُمُ النَّبِيُّ صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ بِأَنَّ اللَّهَ سَيُتِمُّ هَذَا الْأَمْرَ. وَثَبَتَ بِلَالٌ رَضِيَ اللَّهُ عَنْهُ وَهُوَ يَقُولُ أَحَدٌ أَحَدٌ.','The Prophet, peace be upon him, reassured them that Allah would bring His cause to completion. Bilal held firm, saying Allah is One.',[sabr[0].split(' · ')[0]+' · '+bilal[0],'Bukhari 3852 · Ibn Majah 150']),
+   tell(2,'فَٱصۡبِرۡ إِنَّ وَعۡدَ ٱللَّهِ حَقّٞۖ','Be patient. Allah’s promise is true.',sabr),qa[8],qa[9]],
+  makkah: [0,2,4,6,8].map((i,page)=>({...qa[i],page}))
+ }
+
+ // REVIEW Quiz and corrections draw on the same source labels as their story pages.
+ const quiz=[
+ ['رَفَعَ إِبْرَاهِيمُ وَإِسْمَاعِيلُ قَوَاعِدَ الْبَيْتِ.','Ibrahim and Ismail raised the foundations of the House.'],
+ ['طَلَبَا مِنَ النَّاسِ أَنْ يَمْدَحُوهُمَا.','They asked people to praise them.'],
+ ['نَسْأَلُ اللَّهَ أَنْ يَتَقَبَّلَ الْخَيْرَ مِنَّا.','We ask Allah to accept the good we do.'],
+ ['كَانَ إِسْمَاعِيلُ يُنَاوِلُ أَبَاهُ الْحِجَارَةَ.','Ismail passed the stones to his father.'],
+ ['الْكَعْبَةُ فِي مَكَّةَ.','The Kaaba is in Makkah.'],
+ ['أَبَابِيلُ تَعْنِي طَائِرًا وَاحِدًا.','Ababil means just one bird.'],
+ ['حَمَى اللَّهُ الْكَعْبَةَ.','Allah protected the Kaaba.'],
+ ['جَاءَ ذِكْرُ الطَّيْرِ فِي سُورَةِ الْفِيلِ.','Surah Al-Fil mentions birds.'],
+ ['نَجَحَ أَصْحَابُ الْفِيلِ فِي هَدْمِ الْكَعْبَةِ.','The people of the elephant destroyed the Kaaba.'],
+ ['سُورَةُ الْفِيلِ خَمْسُ آيَاتٍ.','Surah Al-Fil has five verses.'],
+ ['نَادَى النَّبِيُّ قَوْمَهُ عَلَى الصَّفَا.','The Prophet called his people from Safa.'],
+ ['قَالَ قَوْمُهُ إِنَّهُ كَانَ يَكْذِبُ.','His people said he had lied to them.'],
+ ['أَقُولُ الْحَقِيقَةَ إِذَا أَخْطَأْتُ.','I tell the truth when I make a mistake.'],
+ ['الصِّدْقُ يَبْنِي الثِّقَةَ.','Telling the truth builds trust.'],
+ ['إِذَا نَسِيتُ وَاجِبِي أَقُولُ إِنِّي نَسِيتُ.','If I forget my homework, I say I forgot.'],
+ ['نَزَلَتْ أَوَّلُ آيَاتِ الْعَلَقِ فِي حِرَاءٍ.','The first verses of Al-Alaq were revealed in Hira.'],
+ ['يَجِبُ أَنْ نَصْعَدَ إِلَى حِرَاءٍ لِنُتِمَّ الْعُمْرَةَ.','We must climb to Hira to complete Umrah.'],
+ ['تَبْدَأُ سُورَةُ الْعَلَقِ بِكَلِمَةِ اِقْرَأْ.','Surah Al-Alaq starts with the word Read.'],
+ ['طَمْأَنَتْ خَدِيجَةُ النَّبِيَّ عِنْدَ عَوْدَتِهِ.','Khadijah comforted the Prophet when he came home.'],
+ ['أَتَعَلَّمُ مِنْ قِصَّةِ حِرَاءٍ حُبَّ الْقِرَاءَةِ.','The story of Hira inspires me to read.'],
+ ['أَطْلُبُ الْمُسَاعَدَةَ إِذَا تَعَرَّضْتُ لِلْأَذَى.','I ask for help if someone hurts me.'],
+ ['الصَّبْرُ يَعْنِي أَنْ أَسْكُتَ عَنِ الْأَذَى.','Patience means keeping quiet about being hurt.'],
+ ['إِذَا صَعُبَ الدَّرْسُ أُحَاوِلُ مِنْ جَدِيدٍ.','If a lesson is difficult, I try again.'],
+ ['ثَبَتَ بِلَالٌ عَلَى إِيمَانِهِ.','Bilal stayed firm in his faith.'],
+ ['أَصْبِرُ وَأَثِقُ بِوَعْدِ اللَّهِ.','I am patient and trust Allah’s promise.']]
+ return {id:'seerah',narrator:'fitra/characters/series/grandpa-reda-portrait.webp',levels,glyphs,stories,refs,
+ text:{world:['السيرة في مكة','The Seerah in Makkah'],nextWorld:['الهجرة','The Hijrah'],levels:names,facts,quiz},
+ quizzes:[0,1,2,3,4].map(i=>[0,1,2,3,4].map(j=>i*5+j)).concat([[3,5,10,16,20]]),
+ corrections:{1:'facts0',5:'facts1',8:'facts1',11:'facts2',16:'facts3',21:'facts4'}}
+})()
+
+// Hijrah. REVIEW sources are attached to the corresponding pages and album cards.
+const certificateFields={name:['اكتب اسمك على البطاقة','Write your name on the certificate'],hint:['اسمك','Your name']}
+const hijraWorld=(()=>{
+ const names=[['غار ثور','The cave of Thawr'],['الطريق إلى المدينة','The road to Madinah'],['بناء المسجد النبوي','Building the mosque'],['المؤاخاة','Brotherhood'],['الهجرة كاملة','Hijrah review']]
+ const glyphs={
+  thawrMoon:'M2 21 9 9l5 8 3-5 5 9ZM7 21l2-4 2 4M19 3a4 4 0 1 0 3 5 5 5 0 0 1-3-5',
+  coastPath:'M3 21c0-8 18-5 18-11S2 12 6 3M16 4l3-2 2 3M9 21c0-3 11-1 13-6',
+  palmHall:'M3 20V9h18v11M2 20h20M8 9v11m8-11v11M2 8l10-5 10 5',
+  sharing:'M12 14 6 8C2 3 9 0 12 5 15 0 22 3 18 8ZM2 13l6 7h8l6-7M8 15l4 3 4-3',
+  hijraStar:'M12 2l3 7 7 .6-5.5 5 1.5 7-6-4-6 4 1.5-7-5.5-5L9 9Z'
+ }
+ const levels=['thawr','coast','masjid','brothers','migration'].map((id,i)=>({id,icon:Object.keys(glyphs)[i]}))
+ // REVIEW At-Tawbah 9:40 (excerpt), Sahih al-Bukhari 3653 and 3905.
+ const cave=['التوبة ٤٠ · البخاري ٣٦٥٣، ٣٩٠٥','At-Tawbah 9:40 · Bukhari 3653, 3905']
+ const verse=['من سورة التوبة، الآية ٤٠','From At-Tawbah 9:40']
+ // REVIEW Sahih al-Bukhari 3905, 3906.
+ const road=['البخاري ٣٩٠٥، ٣٩٠٦','Bukhari 3905, 3906']
+ // REVIEW Sahih al-Bukhari 428, 446 and 3906.
+ const mosque=['البخاري ٤٢٨، ٤٤٦، ٣٩٠٦','Bukhari 428, 446, 3906']
+ // REVIEW Sahih al-Bukhari 2049.
+ const bond=['البخاري ٢٠٤٩','Bukhari 2049']
+ const refs=[cave,road,mosque,bond]
+ const facts=[
+  ['كَانَ أَبُو بَكْرٍ مَعَ النَّبِيِّ صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ فِي غَارِ ثَوْرٍ. وَزِيَارَةُ الْغَارِ لَيْسَتْ مِنَ الْعُمْرَةِ.','Abu Bakr was with the Prophet, peace be upon him, in the cave of Thawr. Visiting the cave is not part of Umrah.'],
+  ['رَبَطَتْ أَسْمَاءُ كِيسَ الطَّعَامِ بِجُزْءٍ مِنْ نِطَاقِهَا. وَسَلَكَ الْمُهَاجِرَانِ طَرِيقَ السَّاحِلِ نَحْوَ الْمَدِينَةِ.','Asma tied the food bag with part of her belt. The two travellers took the coastal route towards Madinah.'],
+  ['بُنِيَ الْمَسْجِدُ النَّبَوِيُّ مِنَ اللَّبِنِ، وَكَانَتْ أَعْمِدَتُهُ مِنْ جُذُوعِ النَّخْلِ وَسَقْفُهُ مِنْ جَرِيدِهِ.','The Prophet’s Mosque was built with mud bricks. Its pillars were palm trunks and its roof was made of palm branches.'],
+  ['عَرَضَ سَعْدٌ أَنْ يُشَارِكَ عَبْدَ الرَّحْمَنِ مَالَهُ، فَدَعَا لَهُ عَبْدُ الرَّحْمَنِ بِالْبَرَكَةِ وَسَأَلَ عَنِ السُّوقِ.','Saad offered to share his wealth with Abdur-Rahman. Abdur-Rahman prayed for blessings for Saad and asked where the market was.'],
+  ['مَاذَا سَتَأْخُذُ مَعَكَ مِنْ رِحْلَتِنَا؟ تَوَكَّلْ عَلَى اللَّهِ، وَخَطِّطْ، وَتَعَاوَنْ، وَشَارِكْ غَيْرَكَ.','What will you take home from our journey? Trust Allah, make a plan, work together and share with others.']
+ ]
+ const tell=(page,text,ref)=>({type:'tell',page,text,ref})
+ const question=(page,q,yes,no,hint)=>({type:'choice',page,q,options:[yes,no],hint})
+ const qa=[
+  question(2,['مَنْ كَانَ مَعَ النَّبِيِّ فِي الْغَارِ؟','Who was with the Prophet in the cave?'],['أبو بكر','Abu Bakr'],['سُراقة','Suraqah'],facts[0]),
+  question(2,['عِنْدَمَا تَخَافُ، مَاذَا تَفْعَلُ؟','What can you do when you feel afraid?'],['أتوكل على الله وأطلب المساعدة','Trust Allah and ask for help'],['أخفي خوفي دائمًا','Always hide my fear'],['أَسْتَعِينُ بِاللَّهِ وَأُخْبِرُ كَبِيرًا أَثِقُ بِهِ.','I ask Allah for help and tell an adult I trust.']),
+  question(3,['كَيْفَ سَاعَدَتْ أَسْمَاءُ فِي الرِّحْلَةِ؟','How did Asma help on the journey?'],['ربطت كيس الطعام','She tied the food bag'],['بنت سفينة','She built a ship'],facts[1]),
+  question(3,['أَيْنَ كَانَتْ وِجْهَةُ الرِّحْلَةِ؟','Where were the travellers headed?'],['المدينة','Madinah'],['الطائف','Taif'],facts[1]),
+  question(2,['مِنْ أَيِّ شَيْءٍ صُنِعَتِ الْأَعْمِدَةُ؟','What were the pillars made of?'],['جذوع النخل','Palm trunks'],['الزجاج','Glass'],facts[2]),
+  question(2,['نُرَتِّبُ فَصْلَنَا مَعًا. مَا دَوْرُكَ؟','We are tidying our classroom. How can you help?'],['أرتّب الكتب','Put away the books'],['أترك العمل لأصحابي','Leave it all to my friends'],['نَتَعَاوَنُ عِنْدَمَا يَعْمَلُ كُلُّ وَاحِدٍ مِنَّا مَا يَسْتَطِيعُ.','We work together when each of us does what we can.']),
+  question(2,['عَنْ أَيِّ مَكَانٍ سَأَلَ عَبْدُ الرَّحْمَنِ؟','Which place did Abdur-Rahman ask about?'],['السوق','The market'],['الغار','The cave'],facts[3]),
+  question(2,['زَمِيلٌ جَدِيدٌ لَا يَعْرِفُ مَكَانَ الْفَصْلِ. مَاذَا تَفْعَلُ؟','A new classmate cannot find our classroom. What can you do?'],['أدلّه على الفصل','Show him the way'],['أتركه يبحث وحده','Leave him to look alone'],['أُرَحِّبُ بِزَمِيلِي وَأَدُلُّهُ عَلَى الطَّرِيقِ.','I can welcome my classmate and show him the way.'])
+ ]
+ const stories={
+  thawr:[
+   tell(0,['تَخَيَّلْ لَيْلَ مَكَّةَ. هُنَا جَبَلُ ثَوْرٍ. فِي طَرِيقِ الْهِجْرَةِ لَجَأَ النَّبِيُّ صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ وَأَبُو بَكْرٍ إِلَى غَارٍ فِيهِ.','Imagine a night in Makkah. This is Mount Thawr. On their journey, the Prophet, peace be upon him, and Abu Bakr took shelter in a cave here.'],cave),
+   {...tell(1,['اِقْتَرَبَ الَّذِينَ يَبْحَثُونَ عَنْهُمَا. خَشِيَ أَبُو بَكْرٍ أَنْ يَرَوْهُمَا، فَطَمْأَنَهُ النَّبِيُّ صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ.','The people looking for them came close. Abu Bakr worried that they might be seen. The Prophet, peace be upon him, reassured him.'],cave),footsteps:true},
+   // REVIEW At-Tawbah 9:40. Preserve the Uthmani word boundaries and pause mark.
+   {type:'order',page:1,words:['لَا','تَحۡزَنۡ','إِنَّ','ٱللَّهَ','مَعَنَاۖ'],ref:verse,intro:['اِسْتَمِعْ إِلَى هَذِهِ الْكَلِمَاتِ مِنْ سُورَةِ التَّوْبَةِ، ثُمَّ رَتِّبْهَا.','Listen to these words from Surah At-Tawbah, then put them in order.'],meaning:['Do not grieve. Allah is with us.']},
+   tell(2,['نَتَعَلَّمُ مِنْ قِصَّةِ الْغَارِ أَنْ نَأْخُذَ بِالْأَسْبَابِ وَنَثِقَ بِاللَّهِ. وَزِيَارَةُ غَارِ ثَوْرٍ لَيْسَتْ مِنْ مَنَاسِكِ الْعُمْرَةِ.','The story of the cave teaches us to plan carefully and trust Allah. Visiting Thawr is not part of Umrah.'],cave),qa[0],qa[1]
+  ],
+  coast:[
+   tell(0,['كَيْفَ حَمَلُوا طَعَامَ الرِّحْلَةِ؟ شَقَّتْ أَسْمَاءُ بِنْتُ أَبِي بَكْرٍ نِطَاقَهَا، وَرَبَطَتِ الْكِيسَ بِجُزْءٍ مِنْهُ. فَلُقِّبَتْ بِذَاتِ النِّطَاقَيْنِ.','How did they pack their food? Asma, the daughter of Abu Bakr, split her belt and used part of it to tie the bag. She became known as the woman of the two belts.'],road),
+   {type:'walk',page:1,count:3,text:['أَخَذَ الدَّلِيلُ بِهِمْ طَرِيقَ السَّاحِلِ. حَرِّكِ الْعَصَا إِلَى الْأَمَامِ حَتَّى تَصِلَ إِلَى الْعَلَامَاتِ الْمُضِيئَةِ.','Their guide led them along the coast. Push the stick forward to reach the glowing markers.'],help:['تقدّم','Walk forward'],ref:road},
+   {type:'tap',page:2,count:1,target:'sand',text:['لَحِقَ بِهِمْ سُرَاقَةُ. اِلْمَسِ الرَّمْلَ لِتَرَى مَا حَدَثَ لِقَائِمَتَيِ الْفَرَسِ الْأَمَامِيَّتَيْنِ.','Suraqah caught up with them. Touch the sand to see what happened to the horse’s front legs.'],help:['المس الرمل','Touch the sand'],ref:road},
+   tell(3,['غَاصَتْ قَائِمَتَا الْفَرَسِ فِي الْأَرْضِ ثُمَّ خَرَجَتَا. وَحَفِظَ اللَّهُ نَبِيَّهُ وَصَاحِبَهُ حَتَّى وَصَلَا إِلَى قُبَاءٍ قُرْبَ الْمَدِينَةِ.','The horse’s front legs sank into the ground, then came free. Allah protected the Prophet and his companion. They reached Quba near Madinah.'],road),qa[2],qa[3]
+  ],
+  masjid:[
+   tell(0,['فِي الْمَدِينَةِ، بَدَأَ الْمُسْلِمُونَ بِنَاءَ الْمَسْجِدِ النَّبَوِيِّ. وَشَارَكَ النَّبِيُّ صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ فِي حَمْلِ اللَّبِنِ، أَيْ طُوبِ الطِّينِ.','In Madinah, the Muslims began building the Prophet’s Mosque. The Prophet, peace be upon him, helped carry the mud bricks.'],mosque),
+   {type:'tap',page:1,count:3,target:'build',text:['هَيَّا نَبْنِي نَمُوذَجًا مَعًا! اِلْمَسِ النُّورَ لِتَضَعَ الْأَعْمِدَةَ، ثُمَّ الْجُدْرَانَ، ثُمَّ السَّقْفَ.','Let’s build a model together! Tap the light to add the pillars, then the walls, then the roof.'],help:['ابنِ','Build'],actions:[['ضع الأعمدة','Add pillars'],['ضع الجدران','Add walls'],['ضع السقف','Add roof']],ref:mosque},
+   tell(2,facts[2],mosque),qa[4],qa[5]
+  ],
+  brothers:[
+   tell(0,['تَرَكَ الْمُهَاجِرُونَ دِيَارَهُمْ فِي مَكَّةَ. وَفِي الْمَدِينَةِ آخَى النَّبِيُّ صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ بَيْنَ الْمُهَاجِرِينَ وَالْأَنْصَارِ.','The emigrants left their homes in Makkah. In Madinah, the Prophet, peace be upon him, joined the emigrants and their helpers in brotherhood.'],bond),
+   tell(1,['كَانَ سَعْدُ بْنُ الرَّبِيعِ مِنَ الْأَنْصَارِ، وَعَبْدُ الرَّحْمَنِ بْنُ عَوْفٍ مِنَ الْمُهَاجِرِينَ. عَرَضَ سَعْدٌ عَلَيْهِ نِصْفَ مَالِهِ!','Saad ibn ar-Rabi was one of the helpers. Abdur-Rahman ibn Awf was an emigrant. Saad offered him half of what he owned!'],bond),
+   tell(2,['دَعَا عَبْدُ الرَّحْمَنِ لِسَعْدٍ بِالْبَرَكَةِ، وَسَأَلَ عَنِ الطَّرِيقِ إِلَى السُّوقِ لِيَعْمَلَ. مَا أَجْمَلَ الْكَرَمَ وَالْعَمَلَ!','Abdur-Rahman prayed for blessings for Saad and asked the way to the market so he could work. One friend was generous and the other was eager to work.'],bond),qa[6],qa[7]
+  ],
+  migration:[0,2,4,6].map((q,page)=>({...qa[q],page,ref:refs[page]}))
+ }
+ const quiz=[
+  ['كَانَ أَبُو بَكْرٍ مَعَ النَّبِيِّ فِي الْغَارِ.','Abu Bakr was with the Prophet in the cave.'],
+  ['زِيَارَةُ غَارِ ثَوْرٍ مِنَ الْعُمْرَةِ.','Visiting Thawr is part of Umrah.'],
+  ['طَمْأَنَ النَّبِيُّ صَاحِبَهُ.','The Prophet reassured his companion.'],
+  ['كَانَ النَّبِيُّ وَحْدَهُ فِي الْغَارِ.','The Prophet was alone in the cave.'],
+  ['أَتَوَكَّلُ عَلَى اللَّهِ وَآخُذُ بِالْأَسْبَابِ.','I trust Allah and plan carefully.'],
+  ['سَاعَدَتْ أَسْمَاءُ فِي تَجْهِيزِ الطَّعَامِ.','Asma helped pack the food.'],
+  ['رَبَطَتْ أَسْمَاءُ الْكِيسَ بِسِلْسِلَةٍ مِنْ ذَهَبٍ.','Asma tied the bag with a gold chain.'],
+  ['مَرَّ الطَّرِيقُ بِالسَّاحِلِ.','The route went along the coast.'],
+  ['كَانَتِ الرِّحْلَةُ إِلَى الطَّائِفِ.','The travellers were going to Taif.'],
+  ['خَرَجَتْ قَائِمَتَا الْفَرَسِ مِنَ الْأَرْضِ.','The horse’s front legs came free.'],
+  ['شَارَكَ النَّبِيُّ فِي بِنَاءِ الْمَسْجِدِ.','The Prophet helped build the mosque.'],
+  ['صُنِعَتِ الْأَعْمِدَةُ مِنَ الزُّجَاجِ.','The pillars were made of glass.'],
+  ['اِسْتُخْدِمَ طُوبُ الطِّينِ فِي الْبِنَاءِ.','They used mud bricks to build the mosque.'],
+  ['كَانَ السَّقْفُ مِنَ الذَّهَبِ.','The roof was made of gold.'],
+  ['يَسْهُلُ الْعَمَلُ عِنْدَمَا نَتَعَاوَنُ.','Working together makes a task easier.'],
+  ['عَرَضَ سَعْدٌ أَنْ يُشَارِكَ مَالَهُ.','Saad offered to share his wealth.'],
+  ['رَفَضَ سَعْدٌ أَنْ يُسَاعِدَ عَبْدَ الرَّحْمَنِ.','Saad refused to help Abdur-Rahman.'],
+  ['سَأَلَ عَبْدُ الرَّحْمَنِ عَنِ السُّوقِ.','Abdur-Rahman asked about the market.'],
+  ['طَلَبَ عَبْدُ الرَّحْمَنِ كُلَّ مَالِ سَعْدٍ.','Abdur-Rahman asked for all of Saad’s wealth.'],
+  ['أُرَحِّبُ بِزَمِيلِي الْجَدِيدِ وَأُسَاعِدُهُ.','I welcome my new classmate and help them.']
+ ]
+ return {id:'hijra',narrator:'fitra/characters/series/grandpa-reda-portrait.webp',levels,glyphs,stories,refs,
+ text:{world:['الهجرة','The Hijrah'],nextWorld:['المدينة المنوّرة','Madinah'],levels:names,facts,quiz},
+ quizzes:[0,1,2,3].map(i=>[0,1,2,3,4].map(j=>i*5+j)).concat([[1,7,10,18,19]]),
+ corrections:{1:'facts0',3:'facts0',6:'facts1',8:'facts1',11:'facts2',13:'facts2',16:'facts3',18:'facts3'}}
+})()

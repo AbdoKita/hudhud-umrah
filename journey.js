@@ -55,9 +55,10 @@ function createJourney(config){
   if(!src)return jt(key,i)
   return (i===undefined?src:src[i])[english?1:0]
  }
- const storyChallenge=id==='prophets'
+ const storyChallenge=id==='prophets'||id==='seerah'||id==='hijra'
  const clip=key=>{
   const lang=english?'en':'ar',group=key.replace(/\d+$/,'')
+  if(config.audio?.[lang]?.[key])return config.audio[lang][key]
   if(storyChallenge&&globalThis.storyChallengeAudio?.[lang]?.[key])return storyChallengeAudio[lang][key]
   if(config.audio)return config.audio[lang]?.[key]||''
   return config.text?.[group]?'':journeyAudio[lang][key]
@@ -179,7 +180,7 @@ function createJourney(config){
    guide.animate([{transform:'translate('+((xs[from]-xs[here])*sc.clientWidth/100)+'px,'+(y(from)-y(here))+'px) rotate(-14deg)'},{transform:'translateY(-12px) rotate(7deg)'},{transform:'none'}],{duration:850,easing:'ease-out'})
   }
   $('j-help').setAttribute('aria-label',T('help'))
-  on('resume',()=>active&&run.pending?results():pop.close());on('help',about)
+  on('resume',()=>active&&run.pending&&stage!=='done'?results():pop.close());on('help',about)
   on('bird',()=>{say('fly');guide.animate([{transform:'translateY(-12px)'},{transform:'none'}],400)})
   on('passport',passport)
   for(const node of pop.querySelectorAll('[data-level]'))node.onclick=()=>launch(Number(node.dataset.level))
@@ -300,7 +301,8 @@ function createJourney(config){
   save();results()
  }
  function fact(i){
-  return '<div class="j-fact"><div class="j-seal">'+glyph(levels[i].icon)+'</div><h3>'+T('levels',i)+'</h3><p>'+T('facts',i)+'</p>'+btn('read',icon('sound')+T('readCard'))+'</div>'
+  const source=config.refs?.[i]
+  return '<div class="j-fact"><div class="j-seal">'+glyph(levels[i].icon)+'</div><h3>'+T('levels',i)+'</h3><p>'+T('facts',i)+'</p>'+(source?'<small class="s-ref">'+source[english?1:0]+'</small>':'')+btn('read',icon('sound')+T('readCard'))+'</div>'
  }
  // Only story challenges return straight to the map. Umrah keeps the review screen.
  function storyMap(i){
@@ -421,7 +423,8 @@ function createJourney(config){
    card.setAttribute('aria-label',T('quiz',n)+' · '+T('listen'))
    $('j-skip').textContent=T('storyMap')
   }
-  if(!q.at){
+  // Only wait for an ended event if the intro uses the audio element.
+  if(!q.at&&clip('noorIntro')){
    say('noorIntro')
    const token=voiceId
    narrationAudio.addEventListener('ended',()=>{if(voiceId===token&&card.isConnected)say('quiz'+n)},{once:true})

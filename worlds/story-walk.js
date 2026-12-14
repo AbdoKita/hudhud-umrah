@@ -76,6 +76,7 @@ window.storyWalk=(()=>{
   const key=(a,b)=>Number(held.has(a)||held.has(b))
   const dx=joyX+key('KeyD','ArrowRight')-key('KeyA','ArrowLeft')
   const dz=joyY+key('KeyW','ArrowUp')-key('KeyS','ArrowDown')
+  if(storyPlayer.walkStep(Math.max(0,dz)*dt*.94))return
   const length=Math.hypot(dx,dz)
   if(length>.07){
    returning=false

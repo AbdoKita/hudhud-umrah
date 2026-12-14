@@ -817,7 +817,7 @@ function createWorld() {
     sleeves.push(ball(a,cloth,s*.3,1,0,.092,.311,.102,low))
     let f=ball(a,'#976449',s*.12,.116,0,.085,.14,.157,low);feet.push(f)
    }
-   walkers.push({a,feet,sleeves,size:a.scale.x,phase:tau*((i*.618034)%1),r:19.35+(i%5)*2.85+rand()*.52,v:1.04+(i%5)*.102})
+   walkers.push({a,feet,sleeves,phase:tau*((i*.618034)%1),r:19.35+(i%5)*1.78+rand()*.52,v:1.04+(i%5)*.102})
    for(let mesh of a.children){
     if(!partGroups.has(mesh.geometry))partGroups.set(mesh.geometry,[])
     partGroups.get(mesh.geometry).push(mesh)
@@ -1076,27 +1076,43 @@ function createWorld() {
     halo.position.set(hx,.038,hz);halo.scale.setScalar(1.4+.18*sin(t*3))
    }
    if(people.visible){
-    walkers.forEach(({a,feet,sleeves,size,phase:r0,r,v},i)=>{
-     let theta=r0+t*v/r
+    // Leave clear sight lines at the stone, the prayer area and Zamzam.
+    // Walkers slow at a reserved crossing. Opening the path resumes the same arc.
+    const crossing=free||mode==='tawaf'?null:mode==='pray'?1.495:mode==='water'?1.14:.747
+    walkers.forEach((walker,i)=>{
+     const {a,feet,sleeves,phase:r0,r,v}=walker
+     let speed=v
      if(area==='haram'){
-       a.position.set(sin(theta)*r,.019*Math.abs(sin(t*6+i)),cos(theta)*r);a.rotation.y=theta+PI/2; if(a.position.x>24&&Math.abs(a.position.z-13)<4)a.position.x+=9
+       const margin=.235
+       if(walker.theta==null)walker.theta=r0
+       if(crossing!=null){
+        const delta=atan2(sin(walker.theta-crossing),cos(walker.theta-crossing))
+        if(walker.crossing!==crossing&&Math.abs(delta)<margin){
+         walker.theta=crossing+(delta<0?-1:1)*(margin+Math.abs(delta)*.75)
+        }
+        if(delta<0)speed*=T.MathUtils.smoothstep(-delta,margin,margin+.42)
+       }
+       walker.crossing=crossing
+       const theta=walker.theta=(walker.theta+dt*speed/r)%tau
+       a.position.set(sin(theta)*r,.019*Math.abs(sin(t*6+i)),cos(theta)*r)
+       a.rotation.y=theta+PI/2
      }else{
-       let d=i%2?1:-1
-       a.position.set(d*(3.4+(i%6)*.4),0,d*((r0*10+t*v)%58-29));a.rotation.y=i%2?0:PI
+       // Two side tracks. Each person turns around at the end without teleporting.
+       const side=i%2?1:-1,radius=.82,straight=56,bend=PI*radius,half=straight+bend
+       const distance=(r0/PI*half+t*1.18)%(2*half)
+       const direction=distance<half?1:-1,u=distance%half
+       const turn=Math.max(0,(u-straight)/radius)
+       const x=3.99-direction*radius*cos(turn)
+       const z=direction*(Math.min(straight,u)-straight/2+radius*sin(turn))
+       a.position.set(side*x,0,z)
+       a.rotation.y=(direction<0?PI:0)+side*turn
+       speed=1.18
      }
-     const dx=a.position.x-pos.x,dz=a.position.z-pos.z
-     const ex=eye.x-pos.x,ez=eye.z-pos.z
-     const q=T.MathUtils.clamp((dx*ex+dz*ez)/(ex*ex+ez*ez||1),0,1)
-     const gap=Math.hypot(dx-q*ex,dz-q*ez)
-     const reserve=area==='haram'&&(mode==='align'||mode==='arrival'||mode==='stone'||mode==='direction'||mode==='enter')
-     const laneGap=reserve?Math.abs(a.position.x*.732-a.position.z*.681):99
-     const hidden=!free&&(gap<2.55||(laneGap<3.8&&a.position.x>0&&a.position.z>0))
-     a.scale.setScalar(hidden?0:size)
-     const stride=sin(t*4.5*v+i)*.19
+     const stride=sin(t*4.5*v+i)*.19*Math.min(1,speed)
      feet[0].position.z=stride;feet[1].position.z=-stride
      sleeves[0].rotation.x=stride*1.6;sleeves[1].rotation.x=-stride*1.6
     })
-    walkers.forEach(({a},i)=>{pad.position.set(a.position.x-.17,a.scale.x?.025:-3,a.position.z-.16);pad.updateMatrix();pads.setMatrixAt(i,pad.matrix)});pads.instanceMatrix.needsUpdate=true;crowd.updateMatrixWorld(true)
+    walkers.forEach(({a},i)=>{pad.position.set(a.position.x-.17,.025,a.position.z-.16);pad.updateMatrix();pads.setMatrixAt(i,pad.matrix)});pads.instanceMatrix.needsUpdate=true;crowd.updateMatrixWorld(true)
     for(const list of partGroups.values()){
       list.forEach((a,i)=>list.mesh.setMatrixAt(i,a.matrixWorld));list.mesh.instanceMatrix.needsUpdate=true
     }

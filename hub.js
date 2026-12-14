@@ -2,17 +2,18 @@
 window.homeHub=(()=>{
  const homePage=$('home'),hub=document.createElement('div'),C=hubCopy
  const ids=['umrah','prayer','prophets','madinah','aqsa','seerah','hijra','akhlaq']
+ const available=ids.filter(id=>['umrah','prayer','prophets','seerah','hijra'].includes(id))
  const text=k=>L(C[k]),worldName=k=>L(C.worldsList[ids.indexOf(k)]),number=n=>english?String(n):digits(n)
  const memory='fitra.home.1',get=k=>{try{return JSON.parse(localStorage.getItem(k))||{}}catch{return {}}}
  const data=get(memory)
  let session=0
  const write=()=>{try{localStorage.setItem(memory,JSON.stringify(data))}catch{}}
- const list=id=>id==='prophets'?prophetsWorld.text.levels:id==='prayer'?C.prayer:journeyText.levels
- const gameFor=id=>id==='prophets'?prophets.journey:id==='prayer'?prayerWorld.journey:journey
+ const list=id=>id==='hijra'?hijraWorld.text.levels:id==='seerah'?seerahWorld.text.levels:id==='prophets'?prophetsWorld.text.levels:id==='prayer'?C.prayer:journeyText.levels
+ const gameFor=id=>id==='hijra'?hijra.journey:id==='seerah'?seerah.journey:id==='prophets'?prophets.journey:id==='prayer'?prayerWorld.journey:journey
  const prayer=()=>get('fitra.prayer.1')
  function last(){
   let id=data.last
-  if(!ids.slice(0,3).includes(id)){
+  if(!available.includes(id)){
    const old=saved()
    id=old&&old.stage!=='choose'?'umrah':prayer().wudu?'prayer':prophets.journey.total()?'prophets':'umrah'
   }
@@ -38,8 +39,8 @@ window.homeHub=(()=>{
  })
  addEventListener('pagehide',pause)
  const stats=id=>{const g=gameFor(id);return list(id).filter((l,i)=>g?g.flags(i)&1:prayer().completed?.[prayerWorld.levels[i].id]).length}
- const total=()=>ids.slice(0,3).reduce((s,id)=>s+(gameFor(id)?.total()||0),0)
- const streak=()=>Math.max(...ids.slice(0,3).map(id=>gameFor(id)?.streak()||0))
+ const total=()=>available.reduce((s,id)=>s+(gameFor(id)?.total()||0),0)
+ const streak=()=>Math.max(...available.map(id=>gameFor(id)?.streak()||0))
  const emblems={
  worlds:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M2 12h20M12 2q-9 10 0 20 9-10 0-20Z',
  discover:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M16.8 7.2l-2.9 6.7-6.7 2.9 2.9-6.7Z',
@@ -89,6 +90,8 @@ window.homeHub=(()=>{
   settings(false);chime()
   if(id==='prayer')return prayerWorld.resume(i)
   if(id==='prophets')return prophets.begin(i)
+  if(id==='hijra')return hijra.begin(i)
+  if(id==='seerah')return seerah.begin(i)
   if(saved()?.run?.pending&&i>0&&journey.unlocked(i))return start(false,i)
   start()
  }
@@ -97,7 +100,7 @@ window.homeHub=(()=>{
   $('hubTour').onclick=destinations;$('hubPano').onclick=()=>tours();$('hubPhotos').onclick=()=>photoBook(0)
  }
  function dashboard(adult){
-  const rows=ids.slice(0,3).map(id=>{
+  const rows=available.map(id=>{
    const g=gameFor(id),size=list(id).length
    const missing=list(id).filter((v,i)=>g&&(g.flags(i)&1)&&!(g.flags(i)&2)).map(L)
    return '<button class="ui-btn ui-secondary hubTrack" data-shelf="'+id+'" data-world="'+id+'"><b>'+worldName(id)+'</b><span dir="ltr">'+number(stats(id))+'&lrm; / &lrm;'+number(size)+'</span></button>'+
@@ -125,12 +128,7 @@ window.homeHub=(()=>{
   else{pause();refresh()}
  }).observe(homePage,{attributes:true,attributeFilter:['hidden']})
  new MutationObserver(()=>{if(!homePage.hidden)refresh()}).observe(document.documentElement,{attributes:true,attributeFilter:['lang']})
- // Keep track of the current story without changing its internal checkpoint format.
- new MutationObserver(()=>{
-  if(!storyPlayer.playing())return
-  const i=prophetsWorld.text.levels.findIndex(pair=>pair.includes($('title').textContent))
-  if(i>=0)remember('prophets',i)
- }).observe($('title'),{childList:true,subtree:true,characterData:true})
+ // Story players remember their world and stage directly, even after a language change.
  new MutationObserver(()=>{
   if(!pop.open)return
   pause()
@@ -153,7 +151,7 @@ window.homeHub=(()=>{
 // Miniature islets drawn here keep the map available offline without loading Three.js.
 function openIslands(){
  const names=hubCopy.worldsList,ids=['umrah','prayer','prophets','madinah','aqsa','seerah','hijra','akhlaq']
- const runs=[journey,prayerWorld.journey,prophets.journey],sizes=[9,3,7]
+ const runs=[journey,prayerWorld.journey,prophets.journey,null,null,seerah.journey,hijra.journey],sizes=[umrahWorld.levels.length,prayerWorld.levels.length,prophetsWorld.levels.length,0,0,seerahWorld.levels.length,hijraWorld.levels.length]
  const label=k=>L(hubCopy[k]),num=n=>english?String(n):digits(n)
  const activeId=homeHub.last().id
  const places=[

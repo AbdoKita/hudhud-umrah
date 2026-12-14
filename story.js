@@ -40,6 +40,9 @@ function createStoryPlayer(config){
    return
   }
   storyScenes[level.id]??=quietScene
+  if(globalThis.storyPlayer!==player)globalThis.storyPlayer?.stop()
+  globalThis.storyPlayer=player
+  window.homeHub?.remember(config.id,i)
   cur={i,level,steps,at:0,missed:false}
   active=false;cancelPraise();clearInputs()
   $('home').hidden=true;$('game').hidden=false;homeButton.hidden=false
@@ -53,6 +56,8 @@ function createStoryPlayer(config){
  function stop(){
   if(!cur)return
   cur=null
+  $('choices').removeAttribute('data-passage')
+  $('map').removeAttribute('aria-label')
   $('game').classList.remove('story')
   $('speak').firstElementChild.src=originalBird
   $('speak').title=tr(defaultReplay);$('speak').setAttribute('aria-label',tr(defaultReplay))
@@ -70,13 +75,18 @@ function createStoryPlayer(config){
  function forward(){cur.at++;step()}
  function step(){
   if(!cur)return
-  cur.tap=null
+  cur.tap=null;cur.walk=null
+  $('choices').removeAttribute('data-passage')
   $('speak').title=jt('grandpaReplay');$('speak').setAttribute('aria-label',jt('grandpaReplay'))
   const s=cur.steps[cur.at]
   $('choices').replaceChildren();$('choices').hidden=false;$('choices').className=''
   if(!s){finish();return}
+  $('map').hidden=false
+  $('map').innerHTML=icon('map')
+  $('map').setAttribute('aria-label',jt('short'))
   scene()?.page?.(s.page??0)
-  ;({tell,choice,tap,order})[s.type](s)
+  ;({tell,choice,tap,order,walk})[s.type](s)
+  if(s.ref&&['tap','walk','choice'].includes(s.type))reference(s.ref)
  }
  function tell(s){
   ask(title(),L(s.text))
@@ -110,15 +120,38 @@ function createStoryPlayer(config){
   }
   $('choices').append(friendBadge())
  }
+ function walk(s){
+  ask(title(),L(s.text))
+  let distance=0
+  const current=cur,go=button('', 'sunrise',()=>advance(1))
+  const update=()=>{go.textContent=L(s.help)+'  \u2066'+Math.floor(distance)+' / '+s.count+'\u2069'}
+  update();scene().progress(0)
+  function advance(amount){
+   if(!cur||cur!==current||cur.steps[cur.at]!==s||pop.open||go.disabled)return
+   const old=Math.floor(distance)
+   distance=Math.min(distance+amount,s.count)
+   scene().progress(distance)
+   if(old<Math.floor(distance)){update();chime([523+old*82,659+old*82])}
+   if(distance>=s.count){
+    go.disabled=true
+    setTimeout(()=>{if(cur===current&&cur.steps[cur.at]===s&&go.isConnected)forward()},680)
+   }
+  }
+  cur.walk=advance
+ }
  function tap(s){
   ask(title(),L(s.text))
   let got=0
   scene()?.progress?.(0)
   const help=button(L(s.help),'',()=>collect())
+  const current=cur
+  const counter=()=>{if(config.id==='seerah'||config.id==='hijra')help.textContent=L(s.actions?.[got]||s.help)+'  \u2066'+got+' / '+s.count+'\u2069'}
+  counter()
   function collect(x,y){
-   got++;scene()?.progress?.(got);chime([523+got*60,659+got*60])
+   if(cur!==current||got>=s.count)return
+   got++;counter();scene()?.progress?.(got);chime([523+got*60,659+got*60])
    if(x!==undefined)burst(x,y,12);else burstFrom(help,12)
-   if(got>=s.count){help.disabled=true;setTimeout(()=>{if(cur?.steps[cur.at]===s)forward()},900)}
+   if(got>=s.count){help.disabled=true;setTimeout(()=>{if(cur===current&&cur.steps[cur.at]===s&&help.isConnected)forward()},900)}
   }
   cur.tap=(x,y,ndcX,ndcY)=>{
    const id=scene()?.pick?.(ndcX,ndcY,raycaster)
@@ -127,7 +160,7 @@ function createStoryPlayer(config){
  }
  // REVIEW: Spoken teaching samples only. Have a qualified reader check pronunciation.
  // REVIEW: Hold Hud 11:41 for an expert check of imalah in مَجْر۪ىٰهَا.
- const passages={ibrahim:'voice/ar341.mp3',yusuf:'voice/ar342.mp3',
+ const passages=config.passages||{ibrahim:'voice/ar341.mp3',yusuf:'voice/ar342.mp3',
   yunus:'voice/ar343.mp3',musa:'voice/ar344.mp3',sulayman:'voice/ar345.mp3'}
  function verseClip(line){
   const s=cur?.steps[cur.at]
@@ -135,13 +168,14 @@ function createStoryPlayer(config){
   return passages[cur.level.id]||''
  }
  function order(s){
+  if(cur.level.id==='elephant')$('choices').dataset.passage='surah'
   const recorded=!!passages[cur.level.id]
   if(recorded){
    $('speak').title=jt('verseReplay');$('speak').setAttribute('aria-label',jt('verseReplay'))
   }
   const verse=document.createElement('div')
   verse.className='s-verse whole versePreview'
-  verse.dir='rtl';verse.lang='ar';verse.textContent=s.words.join(' ')
+  verse.dir='rtl';verse.lang='ar';verse.textContent=s.words.join(cur.level.id==='elephant'?' ۝ ':' ')
   $('choices').append(verse)
   reference(s.ref)
   if(recorded){
@@ -165,6 +199,7 @@ function createStoryPlayer(config){
   $('choices').append(line,pool)
   let next=0
   const chips=s.words.map((w,k)=>[w,k]).sort(()=>Math.random()-.5)
+  if(chips.every(([,i],j)=>i===j))chips.push(chips.shift())
   for(const [w,k] of chips){
    const b=document.createElement('button');b.textContent=w;b.lang='ar'
    b.onclick=()=>{
@@ -174,7 +209,7 @@ function createStoryPlayer(config){
      return
     }
     next++;chime([523,784]);burstFrom(b,8)
-    const word=document.createElement('span');word.textContent=w;line.append(word,' ')
+    const word=document.createElement('span');word.textContent=w;line.append(word,cur.level.id==='elephant'&&next<s.words.length?' ۝ ':' ')
     b.remove()
     if(next===s.words.length){
      pool.remove();line.classList.add('whole')
@@ -199,10 +234,14 @@ function createStoryPlayer(config){
   return true
  }
  function refresh(){if(cur)step()}
- return {journey,begin,stop,tapAt,refresh,verseClip,playing:()=>!!cur,showMap:()=>journey.showMap(cur?.i)}
+ const player={footsteps:()=>!!cur?.steps[cur.at]?.footsteps,journey,begin,stop,tapAt,refresh,verseClip,playing:()=>!!cur,showMap:()=>journey.showMap(cur?.i),
+  clip:(lang,line)=>config.lines?.[lang]?.[line],walkStep:amount=>{if(!cur?.walk)return false;cur.walk(amount);return true}}
+ return player
 }
 
 const prophets=createStoryPlayer(prophetsWorld)
+const seerah=createStoryPlayer(seerahWorld)
+const hijra=createStoryPlayer(hijraWorld)
 globalThis.storyPlayer=prophets
 // Home menu entry for the new world.
 {

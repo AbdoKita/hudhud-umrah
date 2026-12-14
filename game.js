@@ -48,7 +48,7 @@ function speak(text,backup=false,override=''){
  const introducing=active&&!story&&stage==='choose'&&text===intro.title+'. '+intro.text
  const line=story&&text===normalCue?guideText:text
  const verse=story&&globalThis.storyPlayer?.verseClip?.(line)
- const storyClip=story&&(verse||window.storyRecordings?.[lang]?.[line])
+ const storyClip=story&&(verse||storyPlayer.clip(lang,line)||window.storyRecordings?.[lang]?.[line])
  const clip=override||(introducing?guideClips.choose:storyClip||hajar.clip(text)||journeyClip(text)||guideClips[text])
  if(!backup&&clip){
    narrationAudio.src=clip
@@ -421,8 +421,8 @@ function echoTalbiya(){
  },'sunrise echoWord')
 }
 let footClock=0,roomClock=0,noiseBuffer
-function walkingSound(dt,moving){
- if(!sound||!ctx||ctx.state!=='running'||!walking()||pop.open||document.hidden)return
+function walkingSound(dt,moving,storySteps=false){
+ if(!sound||!ctx||ctx.state!=='running'||(!storySteps&&!walking())||pop.open||document.hidden)return
  if(!noiseBuffer){
   noiseBuffer=ctx.createBuffer(1,Math.floor(ctx.sampleRate*2),ctx.sampleRate)
   const a=noiseBuffer.getChannelData(0)
@@ -436,6 +436,7 @@ function walkingSound(dt,moving){
   src.connect(filter).connect(gain).connect(ctx.destination);src.start(t);src.stop(t+span)
   playEffects.add(src);src.onended=()=>{playEffects.delete(src);src.disconnect();filter.disconnect();gain.disconnect()}
  }
+ if(storySteps){if(moving&&(footClock-=dt)<=0){footClock=.48;hush(.19,.054,600+Math.random()*200,.018)}return}
  roomClock-=dt
  if(roomClock<=0){roomClock=1.46;hush(1.94,.019,640,.81)}
  if(moving&&(footClock-=dt)<=0){footClock=.345;hush(.17,.077,540+Math.random()*190,.013)}
@@ -570,7 +571,7 @@ function go(next,round=0,progress=0,valleySave,repetitions=0){
    break
  case 'done':
    ask(girl?'أحسنتِ! أتممتِ رحلة التعلّم':'أحسنتَ! أتممتَ رحلة التعلّم', (girl?'تقصّر المرأة من أطراف شعرها قدر أُنملة. ':'بعد الحلق أو التقصير نتحلّل. ')+'تعلّمنا الإحرام والطواف والسعي والتحلّل. تقبّل الله منّا ومنكم.')
-   chime([523,659,784,1047]);answer('بطاقة إنجازي',certificate,'sunrise');answer(journeyText.finish[0],journey.results);answer('الرئيسية',home)
+   chime([523,659,784,1047]);answer('بطاقة إنجازي',certificate,'sunrise');answer(journeyText.finish[0],map);answer('الرئيسية',home)
    break
  }
  if(questions.has(stage)&&(stage!=='hajar'||lap===4))$('choices').append(friendBadge())
@@ -578,7 +579,9 @@ function go(next,round=0,progress=0,valleySave,repetitions=0){
  updateBar();save();world.draw(0,f,lane,lap,false)
 }
 
-function certificate(){
+// Certificate with the child's own name (Claude). The name stays on this device only.
+const childNameKey='fitra.childName'
+function drawCertificate(name){
  const a=document.createElement('canvas');a.width=1200;a.height=820;const c=a.getContext('2d')
  c.fillStyle='#056A4A';c.fillRect(0,0,1200,820);c.fillStyle='#F1EEE7';c.fillRect(24,24,1152,772)
  c.strokeStyle='#efb237';c.lineWidth=4;c.strokeRect(44,44,1112,732)
@@ -590,13 +593,34 @@ function certificate(){
  }
  c.drawImage($('speak').firstElementChild,985,626,125,125)
  c.textAlign='center';c.direction=english?'ltr':'rtl'
- function line(text,y,font,color='#113c59'){c.font=english?(font.includes('show')?'900 80px "Segoe UI",Arial':font.replace('body','"Segoe UI",Arial')):font;c.fillStyle=color;c.fillText(tr(text),600,y,1050)}
- line('شهادة من أكاديمية فِطْرَة',296,'800 42px body','#056A4A')
- line('بطاقة إنجاز',406,'90px show','#056A4A');line('أتممتُ رحلة تعلّم العمرة مع هُدهُد',505,'800 51px body')
- line('الإحرام   ✦   الطواف   ✦   السعي   ✦   التحلّل',594,'800 44px body','#946100')
- line('تعلّمتُ أن أرافق أهلي وأرفق بالناس',688,'700 34px body')
- const url=a.toDataURL()
- modal('بطاقة إنجازي','<img style="width:100%" alt="أتممت رحلة تعلم العمرة مع هدهد" src="'+url+'"><a class="btn" download="'+tr('رحلتي للعمرة.png')+'" href="'+url+'">احفظ البطاقة</a>')
+ function line(text,y,font,color='#113c59',raw){c.font=english?(font.includes('show')?font.replace(/show/,'"Segoe UI",Arial').replace(/^(\d)/,'900 $1'):font.replace('body','"Segoe UI",Arial')):font;c.fillStyle=color;c.fillText(raw?text:tr(text),600,y,1050)}
+ const named=!!name,shift=named?-14:0
+ line('شهادة من أكاديمية فِطْرَة',282,'800 40px body','#056A4A')
+ line('بطاقة إنجاز',380+shift,'84px show','#056A4A')
+ if(named){
+  line(name,468,'72px show','#b77400',true)
+  c.strokeStyle='#efb237';c.lineWidth=3;c.beginPath();c.moveTo(380,490);c.lineTo(820,490);c.stroke()
+ }
+ line('أتممتُ رحلة تعلّم العمرة مع هُدهُد',named?556:505,'800 '+(named?46:51)+'px body')
+ line('الإحرام   ✦   الطواف   ✦   السعي   ✦   التحلّل',named?628:594,'800 '+(named?40:44)+'px body','#946100')
+ line('تعلّمتُ أن أرافق أهلي وأرفق بالناس',named?700:688,'700 '+(named?31:34)+'px body')
+ return a.toDataURL()
+}
+function certificate(){
+ let name='';try{name=(localStorage.getItem(childNameKey)||'').slice(0,24)}catch{}
+ const ask=certificateFields.name[english?1:0],hint=certificateFields.hint[english?1:0]
+ modal('بطاقة إنجازي','<label class="certName"><span>'+ask+'</span><input id="certName" maxlength="24" autocomplete="off" enterkeyhint="done" dir="auto" placeholder="'+hint+'"></label>'+
+  '<img id="certImage" style="width:100%" alt="'+tr('أتممت رحلة تعلم العمرة مع هدهد')+'"><a class="btn" id="certSave">'+tr('احفظ البطاقة')+'</a>')
+ const input=$('certName'),img=$('certImage'),save=$('certSave')
+ input.value=name
+ const paint=()=>{
+  const n=input.value.replace(/[<>]/g,'').trim().slice(0,24),url=drawCertificate(n)
+  img.src=url;save.href=url;save.download=(n?n+' - ':'')+tr('رحلتي للعمرة.png')
+  try{n?localStorage.setItem(childNameKey,n):localStorage.removeItem(childNameKey)}catch{}
+ }
+ let wait;input.oninput=()=>{clearTimeout(wait);wait=setTimeout(paint,180)}
+ input.onkeydown=e=>{if(e.key==='Enter')input.blur()}
+ paint()
  const gift=friendBadge('hakim')
  gift.firstChild.src=friendImages.present
  gift.lastChild.textContent=friendsCopy.award

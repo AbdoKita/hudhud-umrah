@@ -15,3 +15,21 @@
  #game.story.canExplore #choices{width:calc(100vw - 192px);left:calc(50% + 10px);gap:5px}
  #game.story.canExplore #choices button{max-width:100%;min-width:44px;min-height:44px}
 }
+/* Five full ayat in Al-Fil. Keep the ordered and unordered lines in reach on narrow screens. */
+#game.story #choices[data-passage=surah]{
+ width:min(720px,93vw);padding:8px;overflow-y:auto;max-height:58dvh;touch-action:pan-y;overscroll-behavior:contain
+}
+#choices[data-passage=surah] .s-words{gap:5px}
+#choices[data-passage=surah] .s-words button,#choices[data-passage=surah] .s-verse{
+ font:700 clamp(17px,4.7vw,22px)/1.65 'Traditional Arabic',serif;white-space:normal;max-width:100%;padding:5px 9px
+}
+#choices[data-passage=surah] .s-words button{min-height:44px;touch-action:pan-y}
+#choices[data-passage=surah] .s-verse:empty{display:none}
+#choices[data-passage=surah] .s-verse span{display:inline}
+#popup[data-world=seerah] .j-fact .s-ref{display:block;font-size:14px;margin:.4em 0}
+@media(max-height:480px){
+ #game.story #choices[data-passage=surah]{max-height:54dvh;padding:4px;gap:4px}
+ #choices[data-passage=surah] .s-words button,#choices[data-passage=surah] .s-verse{font-size:17px;line-height:1.4}
+}
+#game.story #map,html[lang=en] #game.story #map{padding:8px;min-width:44px;width:44px;max-width:44px;height:44px}
+#game.story #map svg,html[lang=en] #game.story #map svg{display:block;width:25px;height:25px;margin:0}
