@@ -244,11 +244,12 @@ storyScenes.nuh=T=>{
   if(n<3){sea=-1;amp=.14;dark=light=0;peak=-7}
   if(n===1){built=0;ready.fill(0);claimed.clear()}
  }
- function progress(k){
+ function progress(k,ids=[]){
   k=min(5,max(0,Math.floor(Number(k)||0)))
   if(k<built){claimed.clear();ready.fill(0);built=0}
   while(claimed.size<k){
-   const pick=lastPick&&!claimed.has(lastPick)?lastPick:planks.find(p=>!claimed.has(p.name)).name
+   const saved=ids[claimed.size]
+   const pick=saved&&!claimed.has(saved)&&planks.some(p=>p.name===saved)?saved:lastPick&&!claimed.has(lastPick)?lastPick:planks.find(p=>!claimed.has(p.name)).name
    claimed.add(pick);lastPick=null
   }
   built=k

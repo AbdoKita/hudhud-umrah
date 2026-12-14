@@ -1,15 +1,17 @@
 // Only a pointer to the last activity is new. The original saves remain authoritative.
+const playableWorlds=Object.freeze({umrah:journey,prayer:prayerWorld.journey,prophets:prophets.journey,seerah:seerah.journey,hijra:hijra.journey})
+const worldEnabled=id=>Object.hasOwn(playableWorlds,id)
 window.homeHub=(()=>{
  const homePage=$('home'),hub=document.createElement('div'),C=hubCopy
  const ids=['umrah','prayer','prophets','madinah','aqsa','seerah','hijra','akhlaq']
- const available=ids.filter(id=>['umrah','prayer','prophets','seerah','hijra'].includes(id))
+ const available=ids.filter(worldEnabled)
  const text=k=>L(C[k]),worldName=k=>L(C.worldsList[ids.indexOf(k)]),number=n=>english?String(n):digits(n)
  const memory='fitra.home.1',get=k=>{try{return JSON.parse(localStorage.getItem(k))||{}}catch{return {}}}
  const data=get(memory)
  let session=0
  const write=()=>{try{localStorage.setItem(memory,JSON.stringify(data))}catch{}}
  const list=id=>id==='hijra'?hijraWorld.text.levels:id==='seerah'?seerahWorld.text.levels:id==='prophets'?prophetsWorld.text.levels:id==='prayer'?C.prayer:journeyText.levels
- const gameFor=id=>id==='hijra'?hijra.journey:id==='seerah'?seerah.journey:id==='prophets'?prophets.journey:id==='prayer'?prayerWorld.journey:journey
+ const gameFor=id=>worldEnabled(id)?playableWorlds[id]:null
  const prayer=()=>get('fitra.prayer.1')
  function last(){
   let id=data.last
@@ -26,7 +28,7 @@ window.homeHub=(()=>{
   return {id,i:Math.max(0,Math.min(list(id).length-1,i))}
  }
  function remember(id,i=0,finished=false){
-  if(!ids.includes(id))return
+  if(!worldEnabled(id))return
   if(!session&&!document.hidden)session=Date.now()
   data.at=i;data.last=id;data.completed=finished;write()
  }
@@ -55,7 +57,7 @@ window.homeHub=(()=>{
  const heading=['worlds','discover','passport','adult']
  const installBox=$('installBox')
  hub.id='hub';homePage.append(hub);homePage.classList.add('hubMode')
- const currentName=()=>prayer().wudu?.id&&data.last==='prayer'?prayer().wudu.id:saved()?.playerId
+ const currentName=()=>playerChoice.current()
  function refresh(){
   const {id,i}=last(),names=Object.keys(players)
   const at=names.indexOf(currentName()),name=L(C.greeting[at<0?4:at])
@@ -111,7 +113,8 @@ window.homeHub=(()=>{
    (journey.flags(7)&1?button('hubAward','award','book'):'')+
    (adult?button('hubHelp','guide','book')+'<button class="ui-btn ui-secondary" id="hubNews">'+$('releaseButton').textContent+'</button>'+button('hubReset','again','play')+ '<small>'+$('offlineStatus').textContent+'</small>':'<small>'+text('unlock')+'</small>'),'hubPanel')
   for(const b of pop.querySelectorAll('[data-shelf]'))b.onclick=()=>{
-   const g=gameFor(b.dataset.shelf);if(!g)return prayerWorld.open()
+   if(!b.isConnected||!pop.open)return
+   const g=gameFor(b.dataset.shelf);if(!g)return
    g.showMap();$('j-passport').click()
   }
   if($('hubAward'))$('hubAward').onclick=certificate
@@ -151,7 +154,7 @@ window.homeHub=(()=>{
 // Miniature islets drawn here keep the map available offline without loading Three.js.
 function openIslands(){
  const names=hubCopy.worldsList,ids=['umrah','prayer','prophets','madinah','aqsa','seerah','hijra','akhlaq']
- const runs=[journey,prayerWorld.journey,prophets.journey,null,null,seerah.journey,hijra.journey],sizes=[umrahWorld.levels.length,prayerWorld.levels.length,prophetsWorld.levels.length,0,0,seerahWorld.levels.length,hijraWorld.levels.length]
+ const runs=ids.map(id=>worldEnabled(id)?playableWorlds[id]:null),sizes=[umrahWorld.levels.length,prayerWorld.levels.length,prophetsWorld.levels.length,0,0,seerahWorld.levels.length,hijraWorld.levels.length]
  const label=k=>L(hubCopy[k]),num=n=>english?String(n):digits(n)
  const activeId=homeHub.last().id
  const places=[
@@ -182,7 +185,9 @@ function openIslands(){
  const intro=$('islandIntro')
  let resetMessage
  for(const b of sc.querySelectorAll('button[data-island]'))b.onclick=()=>{
-  const r=runs[Number(b.dataset.island)]
+  if(!b.isConnected||!pop.open||!pop.classList.contains('islandPanel'))return
+  const k=Number(b.dataset.island)
+  const r=worldEnabled(ids[k])&&ids[k]===b.dataset.world?runs[k]:null
   clearTimeout(resetMessage)
   if(!r){
    intro.textContent=label('building')

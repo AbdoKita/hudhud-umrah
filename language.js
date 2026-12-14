@@ -478,7 +478,9 @@ const playHelp={
  manual:['من قائمة المتصفّح ⋮ اختَر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية» إذا كان الخيار متاحًا.','Open the browser menu ⋮ and choose Install app or Add to Home screen if available.'],
  swipe:['↔ اسحب لتلفّ الكاميرا','↔ Drag to look around'],
  controls:['خيارات اللعب','Play options'],
- hold:['اضغط باستمرار للمشي','Hold to walk'],
+ hold:['اضغط مطوّلًا للمشي','Press and hold to walk'],
+ holdGirl:['اضغطي مطوّلًا للمشي','Press and hold to walk'],
+ brisk:['تسريع الحركة بعد الشوط الثاني','Faster movement after round two'],
  joystick:['عصا التحكّم','Joystick'],
  companion:['امشِ معي','Walk with me'],
  repeat:['ردّد معي ثم المس الكلمات','Repeat after me, then tap the words'],
@@ -650,6 +652,22 @@ for(const value of Object.values(journeyText)){
 // Wudu practice references: Qur'an 5:6, Bukhari 157, 159, 185 and Nasai 102.
 // One complete wash per side in this exercise. The controls are not acts of worship.
 const prayerCopy={
+ girlAudio:{"0":"voice/arwudu-girl-0.mp3","2":"voice/arwudu-girl-2.mp3","3":"voice/arwudu-girl-3.mp3","4":"voice/arwudu-girl-4.mp3","14":"voice/arwudu-girl-14.mp3","15":"voice/arwudu-girl-15.mp3","16":"voice/arwudu-girl-16.mp3","17":"voice/arwudu-girl-17.mp3"},
+ girlReady:['جاهزة','Ready'],girlSlide:['اتبعي القطرة بإصبعك','Follow the drop with your finger'],girlTap:['المسي الصنبور','Tap the handle'],girlWalk:['امشي نحو الحوض','Walk to the basin'],girlListen:['اسمعي هُدهُد','Listen to Hudhud'],girlWin:['أتممتِ تدريب الوضوء!','Wudu practice complete!'],
+ girlLines:{
+  0:['أهلًا بكِ في بيت جدّو رضا! حرّكي العصا وامشي على السجّادة نحو الحوض.','Welcome to Grandpa Reda’s home! Use the stick to walk along the rug to the basin.'],
+  2:['نبدأ بقول بِسْمِ اللهِ. ردّدي معي، بِسْمِ اللهِ.','We begin by saying Bismillah. Say it with me. Bismillah.'],
+  3:['المسي مقبض الصنبور لنفتح قليلًا من الماء.','Tap the handle to turn on a little water.'],
+  4:['نغسل الكفّين ثلاث مرّات، وبين الأصابع. حرّكي القطرة من كفّ إلى كفّ.','Wash both hands three times, including between the fingers. Slide the drop from hand to hand.'],
+  14:['انتهينا! المسي المقبض لنُغلق الصنبور ونحافظ على الماء.','All done! Tap the handle to turn off the water and save it.'],
+  15:['أحسنتِ! أتممتِ تدريب الوضوء. جرّبي الآن مع أهلكِ عند الحوض الحقيقي.','Well done! You finished wudu practice. Now try it with your family at a real basin.'],
+  16:['وصلنا للحوض! اضغطي لنبدأ تدريب الوضوء.','We’re here! Tap to start practising wudu.'],
+  17:['حاولي تاني. ابدئي من القطرة المضيئة واتبعي الخطّ.','Try again. Start at the glowing drop and follow the line.']
+ },
+ // REVIEW Bukhari 157, 159, 191. Muslim 226a. Abu Dawud 115. Nasai 102.
+ washNote:['في الوضوء، المرة الواحدة التي تعمّ العضو بالماء تُجزئ، والثلاث سُنّة في الغسل. نتدرّب على مسح الرأس والأذنين مرة واحدة.','One complete wash of each part is sufficient. Washing three times is Sunnah. We practise wiping the head and ears once.'],
+ washRef:['البخاري ١٥٧، ١٥٩، ١٩١ · مسلم ٢٢٦ · أبو داود ١١٥ · النسائي ١٠٢','Bukhari 157, 159, 191 · Muslim 226a · Abu Dawud 115 · Nasai 102'],
+ washCount:['الغسلة','Wash'],wipeCount:['المسحة','Wipe'],
  open:['الوضوء','Wudu'],
  house:['بيت جدّو رضا','Grandpa Reda’s home'],
  choose:['مين هيتوضّى النهارده؟','Who’s practising wudu today?'],
@@ -670,16 +688,17 @@ const prayerCopy={
  ['النيّة في القلب. ننوي الوضوء لله، من غير ما ننطق بالنيّة.','We intend in our hearts to make wudu for Allah. We don’t say the intention out loud.'],
  ['نبدأ بقول بِسْمِ اللهِ. ردّد معي، بِسْمِ اللهِ.','We begin by saying Bismillah. Say it with me. Bismillah.'],
  ['المس مقبض الصنبور لنفتح قليلًا من الماء.','Tap the handle to turn on a little water.'],
- ['نغسل الكفّين وبين الأصابع. حرّك القطرة من كفّ إلى كفّ.','Wash both hands and between the fingers. Slide the drop from hand to hand.'],
- ['نأخذ ماءً باليد اليمنى، ونحرّكه في الفم، ثم نخرجه.','Use the right hand to bring water to the mouth. Swish it around, then spit it out.'],
- ['نسحب قليلًا من الماء إلى الأنف برفق، ثم نُخرجه باليد اليسرى.','Gently draw a little water into the nose. Then blow it out using the left hand.'],
- ['نغسل الوجه كلّه، من منبت الشعر إلى الذقن، ومن الأذن إلى الأذن.','Wash the whole face, from the hairline to the chin and from ear to ear.'],
- ['نغسل اليد اليمنى من أطراف الأصابع حتى المِرْفَق، ونغسل المِرْفَق أيضًا.','Wash the right arm from the fingertips up to and including the elbow.'],
- ['والآن نغسل اليد اليسرى من أطراف الأصابع مع المِرْفَق.','Now wash the left arm from the fingertips up to and including the elbow.'],
- ['بيدين مبلولتين نمسح الرأس من الأمام إلى الخلف، ثم نعود إلى الأمام.','With wet hands, wipe from the front of the head to the back, then return to the front.'],
- ['نمسح باطن الأذنين بالسّبّابتين، وخلفهما بالإبهامين.','Wipe inside both ears with the index fingers and behind them with the thumbs.'],
- ['نغسل القَدَم اليمنى مع الكعبين، وبين الأصابع، ولا ننسى العَقِب.','Wash the right foot, including both ankle bones, between the toes and around the heel.'],
- ['والآن نغسل القَدَم اليسرى مع الكعبين، وبين الأصابع والعَقِب.','Now wash the left foot, including the ankles, between the toes and around the heel.'],
+ // REVIEW Bukhari 159, 191, Muslim 226a, Abu Dawud 115, Nasai 102.
+ ["نغسل الكفّين ثلاث مرّات، وبين الأصابع. حرّك القطرة من كفّ إلى كفّ.","Wash both hands three times, including between the fingers. Slide the drop from hand to hand."],
+ ["نأخذ ماءً باليد اليمنى، ونحرّكه في الفم ثم نخرجه، ثلاث مرّات.","Use your right hand to bring water to your mouth. Swish it around and spit it out. Do this three times."],
+ ["نسحب قليلًا من الماء إلى الأنف برفق، ثم نُخرجه باليد اليسرى، ثلاث مرّات.","Gently draw a little water into your nose, then blow it out using your left hand. Do this three times."],
+ ["نغسل الوجه كلّه ثلاث مرّات، من منبت الشعر إلى الذقن، ومن الأذن إلى الأذن.","Wash your whole face three times, from your hairline to your chin and from ear to ear."],
+ ["نغسل اليد اليمنى ثلاث مرّات، من أطراف الأصابع حتى المِرْفَق، ونغسل المِرْفَق أيضًا.","Wash your right arm three times, from your fingertips up to and including the elbow."],
+ ["والآن نغسل اليد اليسرى ثلاث مرّات، من أطراف الأصابع مع المِرْفَق.","Now wash your left arm three times, from your fingertips up to and including the elbow."],
+ ["بيدين مبلولتين نمسح الرأس مرّة واحدة، من الأمام إلى الخلف ثم نعود إلى الأمام.","With wet hands, wipe your head once. Go from front to back and return to the front."],
+ ["نمسح باطن الأذنين بالسّبّابتين، وخلفهما بالإبهامين، مرّة واحدة.","Wipe your ears once. Use your index fingers inside and your thumbs behind your ears."],
+ ["نغسل القَدَم اليمنى ثلاث مرّات مع الكعبين، وبين الأصابع، ولا ننسى العَقِب.","Wash your right foot three times. Include both ankle bones, between the toes and around the heel."],
+ ["والآن نغسل القَدَم اليسرى ثلاث مرّات مع الكعبين، وبين الأصابع والعَقِب.","Now wash your left foot three times. Include both ankle bones, between the toes and around the heel."],
  ['انتهينا! المس المقبض لنُغلق الصنبور ونحافظ على الماء.','All done! Tap the handle to turn off the water and save it.'],
  ['أحسنت! أتممت تدريب الوضوء. جرّب الآن مع أهلك عند الحوض الحقيقي.','Well done! You finished wudu practice. Now try it with your family at a real basin.'],
  ['وصلنا للحوض! اضغط لنبدأ تدريب الوضوء.','We’re here! Tap to start practising wudu.'],
@@ -773,6 +792,11 @@ prayerText.adhan={
 // Qibla stage: the child turns around on a rooftop until facing the Kaaba. Owner: Claude.
 // Verse: Al-Baqarah 2:144. Bearings are great-circle directions to Makkah (approx.): Cairo 136°, London 119°, Jakarta 295°.
 // REVIEW: scholar to confirm the verse text (Uthmani spelling) before public release.
+const qiblaHelp={
+ left:['نلفّ ناحية اليسار ↺','Turn left ↺'],right:['نلفّ ناحية اليمين ↻','Turn right ↻'],
+ near:['اقتربنا!','Getting closer!'],almost:['باقي لمسة!','One more tap!'],steady:['نثبّت السهم هنا','Hold it there'],
+ found:['وَجَدْنَا الْقِبْلَةَ!','We found the qibla!']
+}
 prayerText.qibla={
  ar:{
   title:'الْقِبْلَةُ',
@@ -1012,7 +1036,7 @@ const seerahWorld=(()=>{
 })()
 
 // Hijrah. REVIEW sources are attached to the corresponding pages and album cards.
-const certificateFields={name:['اكتب اسمك على البطاقة','Write your name on the certificate'],hint:['اسمك','Your name']}
+const certificateFields={congratulate:['أحسنت يا ','Well done, '],name:['اكتب اسمك على البطاقة','Write your name on the certificate'],hint:['اسمك','Your name']}
 const hijraWorld=(()=>{
  const names=[['غار ثور','The cave of Thawr'],['الطريق إلى المدينة','The road to Madinah'],['بناء المسجد النبوي','Building the mosque'],['المؤاخاة','Brotherhood'],['الهجرة كاملة','Hijrah review']]
  const glyphs={

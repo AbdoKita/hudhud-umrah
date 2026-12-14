@@ -5,7 +5,8 @@
  linear-gradient(#0d83cb 0%,#63d2f3 49%,#ffefc0 89%);
  --bar:clamp(72px,11dvh,96px)
 }
-#home.hubMode>.menu,#home.hubMode>.adventureArt,#home.hubMode>#about{display:none}
+/* !important: adventures.css shows .menu on short landscape screens with a more specific :has() rule (Claude). */
+#home.hubMode>.menu,#home.hubMode>.adventureArt,#home.hubMode>#about{display:none!important}
 #home.hubMode:not([hidden])~#tools{display:none}
 .hubSettings #home.hubMode:not([hidden])~#tools{
  display:flex;top:calc(var(--top) + 64px);left:auto;right:var(--right);background:#fff9ecf5;box-shadow:var(--ui-shadow);

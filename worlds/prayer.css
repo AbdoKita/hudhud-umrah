@@ -107,3 +107,11 @@
  #prayerUI .pa.split .pa-card{max-width:calc(100vw - 260px)}
 }
 
+#wTip:has(#wCount){display:flex;align-items:center;gap:10px;padding-block:5px;max-width:100%}
+#wCount{display:inline-block;unicode-bidi:isolate;min-width:62px;white-space:nowrap;background:#fff2a1;color:#143f38;padding:4px 9px;border-radius:20px;font-size:18px;line-height:1.25}
+#prayerUI.success #wCount{background:#b1ffd8}
+#prayerUI #wTip[hidden]{display:none}
+#prayerUI .bearingProgress{height:7px;border-radius:8px;overflow:hidden;margin-top:6px;background:#d9e6df;direction:ltr}
+#prayerUI .bearingProgress::after{content:'';display:block;height:100%;background:#008866;transform-origin:left;transform:scaleX(var(--closeness,0))}
+#prayerUI[dir=rtl] .bearingProgress::after{transform-origin:right}
+#prayerUI .pa.split .pa-small[aria-live]{font-weight:800;color:#066348}

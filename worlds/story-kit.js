@@ -152,11 +152,12 @@ function makeStoryScene(T,build){
   const entry={object,id,r,fn,ordered,value:0}
   targets.push(entry);return entry
  }
- function progress(v){
+ function progress(v,ids=[]){
   v=max(0,min(targets.length,Math.floor(v)||0))
   if(v<k||!v){used.clear();last=null;for(const a of targets)a.value=0}
   while(used.size<v){
-   const a=last&&!used.has(last)?last:targets.find(x=>!used.has(x))
+   const saved=targets.find(x=>x.id===ids[used.size]&&!used.has(x))
+   const a=saved||(last&&!used.has(last)?last:targets.find(x=>!used.has(x)))
    used.add(a);last=null
   }
   k=v

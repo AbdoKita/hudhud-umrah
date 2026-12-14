@@ -36,6 +36,13 @@ storyScenes.qibla=(T)=>{
  mesh(T,arrow,box,0x6b3fd1,0,0,-1.1,.32,.12,2.4)
  const head=mesh(T,arrow,new T.ConeGeometry(.55,1,3),0x6b3fd1,0,0,-2.6);head.rotation.x=-PI/2
  mesh(T,arrow,cyl,0xffffff,0,.02,0,.35,.14,.35)
+ // Keep north and all four labels upright, independently of the rooftop camera.
+ const compass=new T.Group();scene.add(compass);compass.add(disc,mark,arrow)
+ disc.material.transparent=false;disc.material.depthWrite=true
+ mark.material.depthTest=false;mark.renderOrder=50
+ const jewel=mesh(T,compass,ball,0xffd63f,0,.55,0,.22,.22,.22)
+ jewel.material=new T.MeshBasicMaterial({color:0xffbd13,depthTest:false,transparent:true})
+ jewel.renderOrder=51
  // Far-away Kaaba with a beam of light at the target bearing
  const kaaba=new T.Group();kaaba.scale.setScalar(1.5);scene.add(kaaba)
  mesh(T,kaaba,box,0x1b1b22,0,2.2,0,4,4.4,4)
@@ -47,16 +54,17 @@ storyScenes.qibla=(T)=>{
  let api,ui,round=0,heading=0,target=0,won=false,show=0,t=0,drag=null,hold=0,timer=0,finished=false
  const tx=()=>prayerText.qibla[api.en()?'en':'ar']
  const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a))
- let rep=0
+ let rep=0,tip,progress,elapsed=0,lastHint='',cardEl
  function place(){
-  hold=0;drag=null;api.save(round)
+  hold=0;drag=null;elapsed=0;api.save(round)
   target=targets[round];heading=starts[round];won=false;show=round===0?1:0
   kaaba.position.set(Math.sin(target)*46,0,-Math.cos(target)*46)
   mark.rotation.z=PI/2-target;mark.visible=true
+  jewel.position.set(Math.sin(target)*3.12,.56,-Math.cos(target)*3.12)
  }
  function card(){
   clearInterval(rep);api.say(won?(round===2?'end':'found'):'city'+round)
-  const s=tx(),en=api.en();ui.clear();ui.dir(en)
+  const s=tx(),en=api.en();ui.clear();ui.dir(en);compass.visible=!won;lastHint='';tip=progress=null
   if(won){
    const last=round>=2
    const c=K.el('div','pa-card',`<div class="pa-big">${s.found}</div>${last?`<div>${s.end}</div><div class="pa-small" style="margin-top:6px">${s.verse}</div><span class="pa-ref">${s.verseRef}</span>`:''}`)
@@ -69,13 +77,17 @@ storyScenes.qibla=(T)=>{
   }
   const city=s.cities[round]
   const c=K.el('div','pa-card',`${round===0?`<div class="pa-small">${s.intro}</div>`:''}<div class="pa-big">${city.name}</div><div>${city.hint}</div><div class="pa-small">${s.turn}</div>`)
+  cardEl=c;tip=c.lastElementChild
+  tip.setAttribute('aria-live','polite')
+  progress=K.el('div','bearingProgress')
+  progress.setAttribute('aria-hidden','true');c.append(progress)
   const row=K.el('div','pa-row turn')
   // Left/right are screen directions, so keep their visual order in RTL too.
   row.dir='ltr'
   for(const [label,aria,d] of [['↺',s.left,-1],['↻',s.right,1]]){
    const b=K.el('button','pa-btn round',label);b.setAttribute('aria-label',aria)
    b.onlostpointercapture=()=>clearInterval(rep)
-   const go=()=>{heading+=d*rad(8)}
+   const go=()=>{if(!won){elapsed=Math.max(3,elapsed);heading+=d*rad(8)}}
    b.onpointerdown=e=>{e.preventDefault();go();clearInterval(rep);rep=setInterval(go,110)}
    b.onpointerup=b.onpointerleave=b.onpointercancel=()=>clearInterval(rep)
    b.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}}
@@ -88,7 +100,7 @@ storyScenes.qibla=(T)=>{
   won=true;heading=target;ui.cheer(tx().found);card()
  }
  const down=e=>{if(won)return;drag={x:e.clientX,h:heading,id:e.pointerId}}
- const move=e=>{if(!drag||e.pointerId!==drag.id)return;heading=drag.h-(e.clientX-drag.x)*.008}
+ const move=e=>{if(!drag||e.pointerId!==drag.id)return;heading=drag.h+(e.clientX-drag.x)*.008}
  const up=e=>{if(drag&&e.pointerId===drag.id)drag=null}
  return {
   start(a){
@@ -110,12 +122,34 @@ storyScenes.qibla=(T)=>{
    }
    show+=((won||round===0?1:0)-show)*Math.min(1,dt*3)
    kaaba.visible=show>.02;beam.material.opacity=.35*show*(won?1+.3*Math.sin(t*5):1);glow.material.opacity=.4*show
-   mark.material.opacity=won?0:.55+.35*Math.sin(t*4)
+   mark.material.opacity=won?0:still?.9:.8+.18*Math.sin(t*4)
+   if(!won){
+    elapsed+=dt
+    const near=off<rad(9)?'steady':off<rad(17)?'almost':off<rad(46)?'near':''
+    const direction=wrap(target-heading)<0?'left':'right'
+    const label=near==='steady'?L(qiblaHelp.steady):elapsed<2&&!near?tx().turn:
+     (near?L(qiblaHelp[near])+' ':'')+L(qiblaHelp[direction])
+    if(lastHint!==label){lastHint=tip.textContent=label}
+    progress.style.setProperty('--closeness',String(1-off/PI))
+   }
    arrow.rotation.y=-heading
    const dx=Math.sin(heading),dz=-Math.cos(heading),portrait=aspect<.85,back=10.6
    cam.fov=Math.max(54,2*Math.atan(.399/aspect)/rad(1))
    cam.position.set(-dx*back,portrait?6.7:4.6,-dz*back);cam.lookAt(0,.38,0)
    cam.setViewOffset(1000*aspect,1000,0,portrait?-129:-182,1000*aspect,1000)
+   if(!won){
+    // Camera-relative screen plane. The marker cannot disappear behind the floor.
+    const height=api.canvas.clientHeight||720,width=api.canvas.clientWidth||height*aspect
+    const top=cardEl.offsetTop+cardEl.offsetHeight+8
+    const bottom=height-(width<420?88:18)
+    const size=Math.max(90,Math.min(304,bottom-top,width*.71,height*.46))
+    const center=Math.min(bottom-size/2,Math.max(top+size/2,height*.685))
+    const depth=5,unit=2*depth*Math.tan(rad(cam.fov)/2)/height
+    compass.position.set(0,((portrait?.629:.682)*height-center)*unit,-depth)
+     .applyQuaternion(cam.quaternion).add(cam.position)
+    compass.quaternion.copy(cam.quaternion);compass.rotateX(PI/2)
+    compass.scale.setScalar(size*unit/6.8)
+   }
    renderer.render(scene,cam)
   }
  }

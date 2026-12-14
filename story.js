@@ -30,7 +30,26 @@ function createStoryPlayer(config){
  const raycaster=new THREE.Raycaster()
  let cur=null
  function scene(){return world?.story()}
+ // A checkpoint belongs to one story, independently of the stars earned on past plays.
+ const checkpointKey=id=>'fitra.story.1.'+config.id+'.'+id
+ function signature(s){return [s.type,s.page,s.target,s.count,s.words?.join(' ')].join('|')}
+ function restorePoint(level,steps){
+  try{
+   const p=JSON.parse(localStorage.getItem(checkpointKey(level.id)))
+   if(!Number.isInteger(p?.at)||!steps[p.at]||p.signature!==signature(steps[p.at]))return null
+   return p
+  }catch{return null}
+ }
+ function checkpoint(extra={},advance=false){
+  if(!cur)return
+  const at=cur.at+(advance?1:0),s=cur.steps[at]
+  if(!s)return
+  const p={...(advance?{}:cur.point),...extra,at,signature:signature(s),missed:cur.missed}
+  if(!advance)cur.point=p
+  try{localStorage.setItem(checkpointKey(cur.level.id),JSON.stringify(p))}catch{}
+ }
  function begin(i){
+  if(!worldEnabled(config.id)||!journey.unlocked(i))return
   const level=config.levels[i],steps=config.stories[level.id]
   if(!steps)return
   // Story scenes build their own geometry and never read the Umrah landmarks.
@@ -43,7 +62,8 @@ function createStoryPlayer(config){
   if(globalThis.storyPlayer!==player)globalThis.storyPlayer?.stop()
   globalThis.storyPlayer=player
   window.homeHub?.remember(config.id,i)
-  cur={i,level,steps,at:0,missed:false}
+  const point=restorePoint(level,steps)||{}
+  cur={i,level,steps,point,at:point.at??0,missed:!!point.missed}
   active=false;cancelPraise();clearInputs()
   $('home').hidden=true;$('game').hidden=false;homeButton.hidden=false
   $('controls').hidden=$('progress').hidden=$('view').hidden=$('tour').hidden=true
@@ -72,7 +92,7 @@ function createStoryPlayer(config){
   const r=document.createElement('small');r.className='s-ref';r.textContent=L(ref)
   $('choices').append(r)
  }
- function forward(){cur.at++;step()}
+ function forward(){cur.at++;cur.point={};step()}
  function step(){
   if(!cur)return
   cur.tap=null;cur.walk=null
@@ -81,6 +101,7 @@ function createStoryPlayer(config){
   const s=cur.steps[cur.at]
   $('choices').replaceChildren();$('choices').hidden=false;$('choices').className=''
   if(!s){finish();return}
+  checkpoint()
   $('map').hidden=false
   $('map').innerHTML=icon('map')
   $('map').setAttribute('aria-label',jt('short'))
@@ -103,6 +124,7 @@ function createStoryPlayer(config){
      b.classList.add('aqua','j-right');burstFrom(b,20)
      speak('');congratulate($('choices').querySelector('.noor'),false)
      // Muting or replaying changes voiceId. The answer still belongs to this question.
+     checkpoint({},true)
      const question=cur
      const go=()=>{
       if(cur!==question||!b.isConnected||cur.steps[cur.at]!==s)return
@@ -112,7 +134,7 @@ function createStoryPlayer(config){
      }
      setTimeout(go,1000)
     }else{
-     cur.missed=true;b.disabled=true
+     cur.missed=true;checkpoint();b.disabled=true
      b.animate([{transform:'translateX(-8px)'},{transform:'translateX(8px)'},{transform:'none'}],{duration:300})
      guide(L(s.hint),true)
     }
@@ -122,15 +144,17 @@ function createStoryPlayer(config){
  }
  function walk(s){
   ask(title(),L(s.text))
-  let distance=0
+  let distance=Number.isFinite(cur.point.distance)?Math.min(s.count-.01,Math.max(0,cur.point.distance)):0
   const current=cur,go=button('', 'sunrise',()=>advance(1))
   const update=()=>{go.textContent=L(s.help)+'  \u2066'+Math.floor(distance)+' / '+s.count+'\u2069'}
-  update();scene().progress(0)
+  update();scene().progress(0);scene().progress(distance)
   function advance(amount){
    if(!cur||cur!==current||cur.steps[cur.at]!==s||pop.open||go.disabled)return
-   const old=Math.floor(distance)
+   if(amount<=0)return
+   const old=Math.floor(distance),tick=Math.floor(distance*5)
    distance=Math.min(distance+amount,s.count)
    scene().progress(distance)
+   if(tick!==Math.floor(distance*5))checkpoint({distance},distance>=s.count)
    if(old<Math.floor(distance)){update();chime([523+old*82,659+old*82])}
    if(distance>=s.count){
     go.disabled=true
@@ -141,21 +165,23 @@ function createStoryPlayer(config){
  }
  function tap(s){
   ask(title(),L(s.text))
-  let got=0
+  let got=Number.isInteger(cur.point.got)?Math.min(s.count-1,Math.max(0,cur.point.got)):0
+  const picks=Array.isArray(cur.point.picks)?cur.point.picks.slice(0,got):[]
   scene()?.progress?.(0)
+  if(got)scene()?.progress?.(got,picks)
   const help=button(L(s.help),'',()=>collect())
   const current=cur
   const counter=()=>{if(config.id==='seerah'||config.id==='hijra')help.textContent=L(s.actions?.[got]||s.help)+'  \u2066'+got+' / '+s.count+'\u2069'}
   counter()
-  function collect(x,y){
+  function collect(x,y,id=null){
    if(cur!==current||got>=s.count)return
-   got++;counter();scene()?.progress?.(got);chime([523+got*60,659+got*60])
+   got++;picks.push(id);checkpoint({got,picks},got>=s.count);counter();scene()?.progress?.(got);chime([523+got*60,659+got*60])
    if(x!==undefined)burst(x,y,12);else burstFrom(help,12)
    if(got>=s.count){help.disabled=true;setTimeout(()=>{if(cur===current&&cur.steps[cur.at]===s&&help.isConnected)forward()},900)}
   }
   cur.tap=(x,y,ndcX,ndcY)=>{
    const id=scene()?.pick?.(ndcX,ndcY,raycaster)
-   if(id&&id.startsWith(s.target)&&got<s.count)collect(x,y)
+   if(id&&id.startsWith(s.target)&&got<s.count)collect(x,y,id)
   }
  }
  // REVIEW: Spoken teaching samples only. Have a qualified reader check pronunciation.
@@ -170,6 +196,7 @@ function createStoryPlayer(config){
  function order(s){
   if(cur.level.id==='elephant')$('choices').dataset.passage='surah'
   const recorded=!!passages[cur.level.id]
+  if(cur.point.assembling){assemble(s);return}
   if(recorded){
    $('speak').title=jt('verseReplay');$('speak').setAttribute('aria-label',jt('verseReplay'))
   }
@@ -190,6 +217,7 @@ function createStoryPlayer(config){
   ask(title(),recorded?jt('verseListen'):L(s.intro))
  }
  function assemble(s){
+  checkpoint({assembling:true})
   if(passages[cur.level.id])ask(title(),L(s.intro))
   else speak('')
   // While the child is working, a tap on Grandpa repeats the same Arabic excerpt.
@@ -197,34 +225,42 @@ function createStoryPlayer(config){
   const line=document.createElement('div');line.className='s-verse';line.dir='rtl';line.lang='ar'
   const pool=document.createElement('div');pool.className='s-words';pool.dir='rtl';pool.lang='ar'
   $('choices').append(line,pool)
-  let next=0
-  const chips=s.words.map((w,k)=>[w,k]).sort(()=>Math.random()-.5)
+  let next=Number.isInteger(cur.point.words)?Math.min(s.words.length,Math.max(0,cur.point.words)):0
+  function addWord(w,k){
+   const word=document.createElement('span');word.textContent=w
+   line.append(word,cur.level.id==='elephant'&&k<s.words.length?' ۝ ':' ')
+  }
+  for(let k=0;k<next;k++)addWord(s.words[k],k+1)
+  if(next===s.words.length){whole();return}
+  const chips=s.words.map((w,k)=>[w,k]).slice(next).sort(()=>Math.random()-.5)
   if(chips.every(([,i],j)=>i===j))chips.push(chips.shift())
   for(const [w,k] of chips){
    const b=document.createElement('button');b.textContent=w;b.lang='ar'
    b.onclick=()=>{
     if(k!==next){
-     cur.missed=true;chime([220])
+     cur.missed=true;checkpoint();chime([220])
      b.animate([{transform:'translateX(-8px)'},{transform:'translateX(8px)'},{transform:'none'}],{duration:300})
      return
     }
     next++;chime([523,784]);burstFrom(b,8)
-    const word=document.createElement('span');word.textContent=w;line.append(word,cur.level.id==='elephant'&&next<s.words.length?' ۝ ':' ')
+    addWord(w,next);checkpoint({words:next})
     b.remove()
-    if(next===s.words.length){
+    if(next===s.words.length)whole()
+   }
+   pool.append(b)
+  }
+  function whole(){
      pool.remove();line.classList.add('whole')
      reference(s.ref)
      if(english&&s.meaning){const m=document.createElement('p');m.className='s-meaning';m.textContent=s.meaning[0];$('choices').append(m)}
      if(passages[cur.level.id])speak(s.words.join(' '))
      else speak('')
      button(L(storyCopy.next),'sunrise',forward)
-    }
-   }
-   pool.append(b)
   }
  }
  function finish(){
   const {i,missed}=cur
+  try{localStorage.removeItem(checkpointKey(cur.level.id))}catch{}
   journey.complete(i,!missed)
  }
  function tapAt(e){

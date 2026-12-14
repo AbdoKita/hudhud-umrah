@@ -5,7 +5,15 @@ window.prayerWorld=(()=>{
  const en=()=>english,L=pair=>pair[+english],t=k=>L(prayerCopy[k])
  const voices={ar:['voice/ar350.mp3','voice/ar351.mp3','voice/ar352.mp3','voice/ar353.mp3','voice/ar354.mp3','voice/ar355.mp3','voice/ar356.mp3','voice/ar357.mp3','voice/ar358.mp3','voice/ar359.mp3','voice/ar360.mp3','voice/ar361.mp3','voice/ar362.mp3','voice/ar363.mp3','voice/ar364.mp3','voice/ar365.mp3','voice/ar366.mp3','voice/ar367.mp3','voice/ar368.mp3'],
   en:['voice/en350.mp3','voice/en351.mp3','voice/en352.mp3','voice/en353.mp3','voice/en354.mp3','voice/en355.mp3','voice/en356.mp3','voice/en357.mp3','voice/en358.mp3','voice/en359.mp3','voice/en360.mp3','voice/en361.mp3','voice/en362.mp3','voice/en363.mp3','voice/en364.mp3','voice/en365.mp3','voice/en366.mp3','voice/en367.mp3','voice/en368.mp3']}
- const read=i=>speak(L(prayerCopy.lines[i]),false,voices[english?'en':'ar'][i])
+ const female=()=>players[playerChoice.current()]?.gender==='girl'
+ const line=i=>L(female()&&prayerCopy.girlLines[i]||prayerCopy.lines[i])
+ const labelFor=k=>t(female()&&k&&prayerCopy['girl'+k[0].toUpperCase()+k.slice(1)]?'girl'+k[0].toUpperCase()+k.slice(1):k)
+ const read=i=>{
+  const special=!english&&female()&&prayerCopy.girlLines[i]
+  const clip=special?prayerCopy.girlAudio?.[i]:voices[english?'en':'ar'][i]
+  const audio=clip?.startsWith('voice/')&&i>=4&&i<=13?clip+'?v=24':clip
+  speak(line(i),!audio,audio)
+ }
  root.id='prayerUI';root.hidden=true;$('game').append(root)
  let current=null,scene=null,snapshot={},picking=false
  function load(){
@@ -29,7 +37,7 @@ window.prayerWorld=(()=>{
  function resume(i,quick=true){
   if(!journey.unlocked(i)){journey.showMap();return true}
   const id=levels[i].id,d=load(),p=d[id]
-  const child=Object.hasOwn(players,d.wudu?.id)?d.wudu.id:'adam'
+  const child=playerChoice.current()||(Object.hasOwn(players,d.wudu?.id)?d.wudu.id:'adam')
   const step=Number.isInteger(p?.step)&&p.step>=0&&p.step<[15,8,3][i]?p.step:0
   if(!i&&(!quick||!p))enter.click()
   else begin(id,child,step)
@@ -52,8 +60,8 @@ window.prayerWorld=(()=>{
   if(saved&&Object.hasOwn(players,saved.id)&&Number.isInteger(saved.step)&&saved.step>0&&saved.step<15){
    const resume=document.createElement('button')
    resume.className='sunrise';resume.id='continueWudu'
-   resume.textContent=t('resume')+' • '+tr(players[saved.id].label)+' • '+L(prayerCopy.titles[saved.step])
-   resume.onclick=()=>begin('wudu',saved.id,saved.step)
+   resume.textContent=t('resume')+' • '+tr(players[playerChoice.current()||saved.id].label)+' • '+L(prayerCopy.titles[saved.step])
+   resume.onclick=()=>begin('wudu',playerChoice.current()||saved.id,saved.step)
    $('content').append(resume)
   }
   read(18)
@@ -69,14 +77,14 @@ window.prayerWorld=(()=>{
   }
  })
  function begin(id,child,step){
-  if(!levels.some(l=>l.id===id)||!storyScenes[id])return
+  if(!worldEnabled('prayer')||!journey.unlocked(levels.findIndex(l=>l.id===id))||!storyScenes[id])return
   stop();snapshot=load();picking=false;pop.close();active=false;clearInputs();cancelPraise()
   const index=levels.findIndex(l=>l.id===id)
   let missed=!!(step&&snapshot[id]?.missed)
   try{world??=createWorld();world.set('scene:'+id)}catch(e){
    console.error(e);modal(t('house'),'<p>'+tr('تحتاج اللعبة إلى WebGL. جرّب متصفحًا حديثًا مع تشغيل تسريع الرسومات. يمكنك استكشاف الصور من القائمة الرئيسية.')+'</p>');return
   }
-  current=id;scene=world.story();globalThis.homeHub?.remember('prayer',levels.findIndex(l=>l.id===id))
+  playerChoice.select(child);current=id;scene=world.story();globalThis.homeHub?.remember('prayer',levels.findIndex(l=>l.id===id))
   $('home').hidden=true;homeButton.hidden=$('game').hidden=root.hidden=false
   $('game').classList.add('prayerActive')
   $('tour').hidden=$('view').hidden=$('controls').hidden=true
@@ -91,7 +99,7 @@ window.prayerWorld=(()=>{
    spoken=k
    speak(L(prayerSpeech[k]),false,prayerAudio[english?'en':'ar'][k])
   }
-  const saveStep=n=>patch({[id]:{id:child,step:n,missed}})
+  const saveStep=(n,washes=0)=>patch({[id]:{id:child,step:n,missed,...(id==='wudu'?{washes}:{})}})
   function mark(){
    patch({completed:{...load().completed,[id]:true}})
    journey.award(index,!missed);homeHub.remember('prayer',index,true)
@@ -99,7 +107,7 @@ window.prayerWorld=(()=>{
   scene.start({root,canvas,input,en,say,mark,miss:()=>{missed=true;saveStep(snapshot[id]?.step||0)},finish(){
    if(finished||current!==id)return
    finished=true;mark();saveStep(0);stop();journey.complete(index,!missed)
-  },t,L,child,step,read,drop,save:saveStep})
+  },t:labelFor,L,line,child,step,read,drop,save:saveStep,washes:step&&snapshot[id]?.step===step?snapshot[id].washes:0})
  }
  function stop(){
   if(!current)return

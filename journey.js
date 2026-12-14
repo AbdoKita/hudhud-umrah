@@ -150,6 +150,7 @@ function createJourney(config){
  <use href="#j-rock" x="56" y="390"/><use href="#j-rock" x="550" y="279"/><use href="#j-rock" x="58" y="564"/><use href="#j-rock" x="570" y="755"/><use href="#j-rock" x="60" y="780"/><use href="#j-rock" x="55" y="1043"/>
  </svg>`
  function showMap(from){
+  if(!worldEnabled(id))return
   if(praiseNext){finishPraise();if(run.pending)return}
   const here=current(),xs=levels.map((_,i)=>[50,65,50,35][i%4])
   const height=308+final*99,y=i=>i===final?191:height-100-i*99
@@ -267,7 +268,7 @@ function createJourney(config){
  }
  const hasNext=i=>i<final&&unlocked(i+1)
  function launch(i){
-  if(!unlocked(i))return
+  if(!worldEnabled(id)||!unlocked(i))return
   const mapPanel=$('content').firstElementChild
   if(!pop.open||!mapPanel||mapPanel.dataset.launching)return
   mapPanel.dataset.launching='1'
@@ -436,6 +437,7 @@ function createJourney(config){
  function snapshot(){return {...(albumRun||run)}}
  function finishAlbumQuiz(){if(!albumRun)return false;run=albumRun;albumRun=null;passport();return true}
  function passport(){
+  if(!worldEnabled(id))return
   const tiles=levels.map((l,i)=>'<button data-card="'+i+'" '+(done(i)?'':'disabled')+'>'+glyph(done(i)?l.icon:'lock')+T('levels',i)+stars(i)+'</button>').join('')
   view('j-detail j-album',T('passport'),'<h3>'+T('album')+'</h3><div class="j-tiles">'+tiles+'</div><p>'+T('rules')+'</p>'+btn('back',T('back'),'aqua'))
   for(const tile of pop.querySelectorAll('[data-card]'))tile.onclick=()=>{

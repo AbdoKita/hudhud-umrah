@@ -325,6 +325,19 @@ storyScenes.wudu=(T,{child,batch,paint,shade})=>{
   model.head.rotation.x=(k===5||k===6)?.16*t:k===10?.11:0
  }
 
+ let washes=0
+ const passes=()=>stage===10||stage===11?1:3
+ function counter(){
+  if(!wash())return
+  footnote.replaceChildren()
+  const total=passes(),i=Math.min(washes+1,total),count=document.createElement('b')
+  // "1 of 3" in words: a slash fraction reads backwards in Arabic (Claude).
+  const value=english?i+' of '+total:digits(i)+' من '+digits(total)
+  count.id='wCount';count.dir=english?'ltr':'rtl';count.textContent=value
+  count.dataset.current=i;count.dataset.total=total
+  count.setAttribute('aria-label',api.t(total===3?'washCount':'wipeCount')+' '+count.textContent)
+  footnote.append(count,api.t('slide'))
+ }
  const wash=()=>stage>=4&&stage<=13
  const tapStage=()=>stage===3||stage===14
  function ui(){
@@ -333,9 +346,9 @@ storyScenes.wudu=(T,{child,batch,paint,shade})=>{
   $('controls').hidden=stage!==0
   caption.textContent=L(prayerCopy.titles[stage])
   voiceLine=stage===0&&near?16:stage
-  guide.textContent=L(prayerCopy.lines[voiceLine])
+  guide.textContent=api.line(voiceLine)
   $('wListen').title=t('listen');$('wListen').setAttribute('aria-label',t('listen'))
-  gauge.textContent=stage>0?(english?stage+' / 15':digits(stage+' / 15')):'';gauge.style.direction='ltr'
+  gauge.textContent=stage>0?(english?stage+' of 15':digits(stage)+' من '+digits(15)):'';gauge.style.direction=english?'ltr':'rtl'
   gauge.hidden=!stage
   bar.hidden=!stage
   Array.from(bar.children).forEach((el,i)=>{el.className=i<stage-1||stage===15?'past':i===stage-1?'current':''})
@@ -347,18 +360,19 @@ storyScenes.wudu=(T,{child,batch,paint,shade})=>{
   lever.hidden=!tapStage()||!!fountain;lever.setAttribute('aria-label',t('tap'))
   action.hidden=!wash()
   footnote.hidden=!!label
-  footnote.textContent=t(tapStage()?'tap':'slide')
+  footnote.textContent=t(tapStage()?'tap':'slide');counter()
   $('wMedal').hidden=stage!==15
   $('wMedal').lastChild.textContent=t('win')
   api.read(voiceLine)
   lastShape=''
  }
- function change(n){
+ function change(n,previous=0){
+  washes=Number.isInteger(previous)&&n>=4&&n<=13&&n!==10&&n!==11&&previous>=0&&previous<3?previous:0
   stage=n;model.ankles(n===12||n===13);committed=false;elapsed=fraction=flash=0;holding=null;returning=false;goal=null
   otherEar=false;promptDelay=0;freeLook=0;fountain=false;api.root.classList.remove("hint","success")
   if(n===0){hero.root.position.set(0,0,8.52);hero.root.rotation.y=PI;near=false}
   if(n===15){api.mark();chime([523,659,784,1047])}
-  api.save(stage);ui();waterAudio()
+  api.save(stage,washes);ui();waterAudio()
  }
  function next(){
   if(stage===15){api.finish();return}
@@ -368,8 +382,8 @@ storyScenes.wudu=(T,{child,batch,paint,shade})=>{
  function wrong(){
   if(committed||elapsed<.3||cool>0)return
   cool=2.3;promptDelay=3.7
-  guide.textContent=api.L(prayerCopy.lines[17])
-  if(!wash())guide.textContent=api.L(prayerCopy.lines[voiceLine])
+  guide.textContent=api.line(17)
+  if(!wash())guide.textContent=api.line(voiceLine)
   api.read(wash()?17:voiceLine)
   api.root.classList.add('hint')
  }
@@ -418,7 +432,10 @@ storyScenes.wudu=(T,{child,batch,paint,shade})=>{
    if(fraction>=.92){
     if(stage===11&&!otherEar){otherEar=true;lastShape='';fraction=0;holding=null;chime([739]);return true}
     if(stage===10&&!returning){returning=true;fraction=0;chime([739]);return true}
-    fraction=1;committed=true;flash=.68;chime([784,988])
+    fraction=1;committed=true;holding=null;flash=washes+1<passes() ? .42 : .68
+    if(washes+1<passes())api.save(stage,washes+1)
+    else api.save(stage+1,0)
+    chime([659+washes*62,831+washes*62])
     api.root.classList.add('success')
    }
   }
@@ -483,8 +500,15 @@ storyScenes.wudu=(T,{child,batch,paint,shade})=>{
  function draw(renderer,aspect,dt){
   if(!enabled)return
   time+=dt;elapsed+=dt;cool-=dt;flash=Math.max(0,flash-dt)
-  if(promptDelay>0&&(promptDelay-=dt)<=0){guide.textContent=api.L(prayerCopy.lines[voiceLine]);api.root.classList.remove('hint')}
-  if(committed&&!flash){api.root.classList.remove('success');change(stage+1)}
+  if(promptDelay>0&&(promptDelay-=dt)<=0){guide.textContent=api.line(voiceLine);api.root.classList.remove('hint')}
+  if(committed&&!flash){
+   api.root.classList.remove('success')
+   if(wash()&&washes+1<passes()){
+    washes++;committed=false;fraction=elapsed=0;holding=null
+    promptDelay=0;guide.textContent=api.line(stage);api.root.classList.remove('hint')
+    counter()
+   }else change(stage+1)
+  }
   const canvas=api.canvas
   width=canvas.clientWidth;height=canvas.clientHeight
   const tall=aspect<1.15,f=returning?1-fraction:fraction
@@ -567,6 +591,8 @@ storyScenes.wudu=(T,{child,batch,paint,shade})=>{
 
  function start(a){
   api=a;enabled=true;viewKey='';lean=stride=cool=0
+  for(const previous of Object.values(heroes))previous.root.visible=false
+  a.root.dataset.child=a.child
   hero=heroes[a.child]??=makeKid(a.child,false)
   model=heroes[a.child+'-wash']??=makeKid(a.child,true)
   a.root.innerHTML='<div id="wCoach"><button id="wListen"><img src="'+originalBird+'" alt="">'+icon('sound')+'</button><div><div id="wLine"><strong id="wTitle"></strong><b id="wGauge" dir="ltr"></b></div><p id="wGuide" aria-live="polite"></p><div id="wBar">'+('<i></i>'.repeat(15))+'</div></div></div>'+
@@ -585,7 +611,7 @@ storyScenes.wudu=(T,{child,batch,paint,shade})=>{
   a.canvas.addEventListener('pointermove',move)
   for(const event of ['pointerup','pointercancel','lostpointercapture'])a.canvas.addEventListener(event,release)
   document.addEventListener('visibilitychange',waterAudio)
-  change(a.step)
+  change(a.step,a.washes)
  }
  function stop(){
   enabled=false;waterAudio();hero.root.visible=model.root.visible=false

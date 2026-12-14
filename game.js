@@ -125,6 +125,7 @@ function parentGuide(){
  modal('دليل الأهل',`<p class="fitraLead">رحلتي للعمرة لعبة تعليمية من أكاديمية فِطْرَة</p><p>تجربة تعليمية للطفل مع أسرته. نتخيّل أننا قادمون من خارج المواقيت، ونبدأ قبل دخول مكة. المسافات والأزمنة والمباني تقريبية، ولا تُعدّ المحاكاة أداءً للعبادة.</p>
  <h3>كيف نلعب؟</h3><p>اختر شخصية واتبع هُدهُد. اضغط مطوّلًا للمشي، أو حرّك العصا، أو استخدم الأسهم أو W A S D. يضبط «امشِ معي» الاتجاه تلقائيًا. اسحب المشهد لتلتفت واضغط العين لتغيير الكاميرا. اضغط الخريطة لإيقاف الرحلة.</p>
  <p>اضغط هُدهُد لإعادة الشرح. التعليق الصوتي مولّد آليًا بالعربية والإنجليزية، وقد يختلف نطق بعض الكلمات. استمعوا للتلبية والأذكار من معلّم أيضًا. يُحفظ التقدّم في هذا المتصفح إن سمح بذلك. لا حاجة لاسم الطفل أو حساب.</p>
+ <p>${prayerCopy.washNote[+english]}<small>${prayerCopy.washRef[+english]}</small></p>
  <h3>لنتعلّم معًا</h3><p>الإحرام نية الدخول في النسك. من محظوراته استعمال الطيب بعد الإحرام وقصّ الشعر والأظافر قبل التحلّل. نلازم الأهل ونتجنّب التدافع. في الطواف يُسنّ للرجل الاضطباع وكشف الكتف الأيمن، والرَّمَل في الثلاثة الأولى إن تيسّر بلا أذى. وفي السعي يسرع الرجال بين العلامتين الخضراوين إن تيسّر.</p>
  <p>اقتصرنا على محطات أساسية وسنن مختارة. راجعوا التفاصيل مع معلّم موثوق، خاصة عند وجود عذر أو اختلافٍ في مكان بدء الرحلة.</p>
  <a href="https://haj.gov.sa/-/media/Project/HAJJ/Awareness-Guides/UMRAH-VISIT-GUIDE/Arabic/AR-Umrah-Visit-Guide.pdf#page=8" target="_blank" rel="noopener">دليل العمرة والزيارة · وزارة الحج والعمرة ↗</a>
@@ -164,6 +165,23 @@ function saved(){
   }
  }catch{}
 }
+// Keep one explicit child choice across worlds without modifying their checkpoints.
+const playerChoice=(()=>{
+ const storage='fitra.avatar.1'
+ const read=k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}}
+ const valid=id=>typeof id==='string'&&Object.hasOwn(players,id)
+ const prayerId=read('fitra.prayer.1')?.wudu?.id
+ const umrahId=saved()?.stage!=='choose'?saved()?.playerId:null
+ const ids=read('fitra.home.1')?.last==='prayer'?[prayerId,umrahId]:[umrahId,prayerId]
+ let current=[read(storage),...ids].find(valid)
+ function select(id){
+  if(!valid(id))return
+  current=playerId=id;gender=players[id].gender
+  try{localStorage.setItem(storage,JSON.stringify(id))}catch{}
+ }
+ if(current){playerId=current;gender=players[current].gender}
+ return {select,current:()=>current}
+})()
 function save(){
  if(!active||free)return
  try{localStorage.setItem(key,JSON.stringify({stage,gender,playerId,companions,lap,f,echoStep:stage==='talbiya'?echoStep:undefined,hajar:stage==='hajar'?hajar.snapshot():undefined,run:journey.snapshot()}))}catch{}
@@ -207,7 +225,7 @@ function start(fresh=false,selection=null){
   return
  }
  active=true;document.body.classList.add('umrahPlaying');$('home').hidden=true;$('game').hidden=$('tour').hidden=homeButton.hidden=false;chime()
- if(d){playerId=d.playerId;companions=d.companions;gender=d.gender;go(d.stage,d.lap,d.f,d.hajar,d.echoStep);journey.restorePanel()}
+ if(d){playerChoice.select(playerChoice.current()||d.playerId);companions=d.companions;go(d.stage,d.lap,d.f,d.hajar,d.echoStep);journey.restorePanel()}
  else {companions=[];go('choose')}
 }
 $('start').onclick=()=>start()
@@ -320,7 +338,7 @@ function portraitCard(id,profile,action){
  return b
 }
 function chooseChild(id){
- playerId=id;gender=players[id].gender
+ playerChoice.select(id)
  go('family')
 }
 function familyChoices(){
@@ -367,6 +385,7 @@ function toggleLanguage(){
  if(globalThis.storyPlayer?.playing()){storyPlayer.refresh();return}
  if(!active||free)return
  stepBack()
+ if(walking())setInputMode(inputMode)
  if(stage==='choose')showIntro()
  else if(praiseNext){
   speak(friendsCopy.praise)
@@ -383,9 +402,17 @@ options.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24" width="25" height
 options.setAttribute('aria-label',playHelp.gear[0]);options.title=playHelp.gear[0]
 $('tools').append(options)
 hint.id='turnHint';hint.textContent=playHelp.swipe[0];$('controls').append(hint)
+let shortRounds=true
+try{shortRounds=localStorage.getItem('fitra.shortRounds')!=='off'}catch{}
+function roundDuration(which,n,audioOn,short){
+ // Keep the first two guided circuits at teaching pace, then shorten travel time only.
+ if(short&&n>=2)return which==='tawaf'?7:5
+ return which==='tawaf'?(audioOn&&n===0?14:12):(audioOn&&n===0?12:9)
+}
 function setInputMode(mode){
  inputMode=mode
  $('game').dataset.control=mode
+ $('walk').innerHTML=icon('feet')+L(gender==='girl'?playHelp.holdGirl:playHelp.hold)
  $('game').classList.toggle('walkingNow',walking())
  clearTimeout(cameraHint);hint.hidden=!walking()
  if(!hint.hidden)cameraHint=setTimeout(()=>hint.hidden=true,4600)
@@ -394,11 +421,17 @@ options.onclick=()=>{
  if(!active||free||praiseNext||entryTime)return
  const kinds=['hold','joystick','companion']
  const controls=walking()?kinds.map(m=>'<button data-method="'+m+'" aria-pressed="'+(inputMode===m)+'">'+playHelp[m][0]+'</button>').join(''):''
- modal(playHelp.gear[0],controls+'<button id="changeFull">'+$('full').getAttribute('aria-label')+'</button>'+(walking()?'<button id="changeView">'+$('view').getAttribute('aria-label')+'</button>':'')+'<button id="panoParent">'+$('tour').getAttribute('aria-label')+'</button>','playSettings')
+ const pace=stage==='tawaf'||stage==='sai'?'<button id="shortRounds" aria-pressed="'+shortRounds+'">'+L(playHelp.brisk)+'</button>':''
+ modal(playHelp.gear[0],controls+pace+'<button id="changeFull">'+$('full').getAttribute('aria-label')+'</button>'+(walking()?'<button id="changeView">'+$('view').getAttribute('aria-label')+'</button>':'')+'<button id="panoParent">'+$('tour').getAttribute('aria-label')+'</button>','playSettings')
  for(const b of pop.querySelectorAll('[data-method]'))b.onclick=()=>{
   clearInputs();setInputMode(b.dataset.method)
   try{localStorage.setItem('fitra.walkMode',inputMode)}catch{}
   pop.close()
+ }
+ if($('shortRounds'))$('shortRounds').onclick=()=>{
+  shortRounds=!shortRounds
+  try{localStorage.setItem('fitra.shortRounds',shortRounds?'on':'off')}catch{}
+  $('shortRounds').setAttribute('aria-pressed',String(shortRounds))
  }
  $('changeFull').onclick=()=>{pop.close();$('full').click()}
  if($('changeView'))$('changeView').onclick=()=>{pop.close();$('view').click()}
@@ -632,7 +665,7 @@ function go(next,round=0,progress=0,valleySave,repetitions=0){
 
 // Certificate with the child's own name (Claude). The name stays on this device only.
 const childNameKey='fitra.childName'
-function drawCertificate(name){
+function drawCertificate(name,hero){
  const a=document.createElement('canvas');a.width=1200;a.height=820;const c=a.getContext('2d')
  c.fillStyle='#056A4A';c.fillRect(0,0,1200,820);c.fillStyle='#F1EEE7';c.fillRect(24,24,1152,772)
  c.strokeStyle='#efb237';c.lineWidth=4;c.strokeRect(44,44,1112,732)
@@ -643,6 +676,14 @@ function drawCertificate(name){
   c.drawImage($('fitraWhiteMark'),x-21,69,42,41)
  }
  c.drawImage($('speak').firstElementChild,985,626,125,125)
+ // The child's own character, framed in gold opposite Hudhud.
+ if(hero&&hero.complete&&hero.naturalWidth){
+  c.save();c.beginPath();c.arc(150,688,74,0,Math.PI*2);c.fillStyle='#fff6df';c.fill();c.clip()
+  // Card art is 390x564 with the child standing in the middle; crop to the child.
+  const k=hero.naturalWidth/390
+  c.drawImage(hero,82*k,168*k,226*k,226*k,76,614,148,148);c.restore()
+  c.strokeStyle='#efb237';c.lineWidth=5;c.beginPath();c.arc(150,688,74,0,Math.PI*2);c.stroke()
+ }
  c.textAlign='center';c.direction=english?'ltr':'rtl'
  function line(text,y,font,color='#113c59',raw){c.font=english?(font.includes('show')?font.replace(/show/,'"Segoe UI",Arial').replace(/^(\d)/,'900 $1'):font.replace('body','"Segoe UI",Arial')):font;c.fillStyle=color;c.fillText(raw?text:tr(text),600,y,1050)}
  const named=!!name,shift=named?-14:0
@@ -655,6 +696,8 @@ function drawCertificate(name){
  line('أتممتُ رحلة تعلّم العمرة مع هُدهُد',named?556:505,'800 '+(named?46:51)+'px body')
  line('الإحرام   ✦   الطواف   ✦   السعي   ✦   التحلّل',named?628:594,'800 '+(named?40:44)+'px body','#946100')
  line('تعلّمتُ أن أرافق أهلي وأرفق بالناس',named?700:688,'700 '+(named?31:34)+'px body')
+ const day=new Date().toLocaleDateString(english?'en-GB':'ar-EG',{day:'numeric',month:'long',year:'numeric'})
+ line(day,756,'700 24px body','#6b7a86',true)
  return a.toDataURL()
 }
 function certificate(){
@@ -663,9 +706,23 @@ function certificate(){
  modal('بطاقة إنجازي','<label class="certName"><span>'+ask+'</span><input id="certName" maxlength="24" autocomplete="off" enterkeyhint="done" dir="auto" placeholder="'+hint+'"></label>'+
   '<img id="certImage" style="width:100%" alt="'+tr('أتممت رحلة تعلم العمرة مع هدهد')+'"><a class="btn" id="certSave">'+tr('احفظ البطاقة')+'</a>')
  const input=$('certName'),img=$('certImage'),save=$('certSave')
+ const hero=new Image();hero.onload=()=>paint();hero.src=(players[playerId]||players.adam).picture
+ // Hudhud congratulates the child by name once the name is finished (blur or Enter).
+ let cheered=''
+ const cheer=()=>{const n=input.value.replace(/[<>]/g,'').trim().slice(0,24);if(!n||n===cheered)return;cheered=n
+  // Never pass a child's name to a network speech service.
+  if(!sound)return
+  refresh()
+  const localVoice=voices.find(v=>v.localService)
+  if(!localVoice||!window.SpeechSynthesisUtterance){speak(friendsCopy.praise,false,guideClips[friendsCopy.praise]);return}
+  speak('')
+  const line=new SpeechSynthesisUtterance(certificateFields.congratulate[+english]+n+'!')
+  line.voice=localVoice;line.lang=localVoice.lang;synth.speak(line)
+ }
+ input.onchange=cheer
  input.value=name
  const paint=()=>{
-  const n=input.value.replace(/[<>]/g,'').trim().slice(0,24),url=drawCertificate(n)
+  const n=input.value.replace(/[<>]/g,'').trim().slice(0,24),url=drawCertificate(n,hero)
   img.src=url;save.href=url;save.download=(n?n+' - ':'')+tr('رحلتي للعمرة.png')
   try{n?localStorage.setItem(childNameKey,n):localStorage.removeItem(childNameKey)}catch{}
  }
@@ -775,7 +832,7 @@ window.addEventListener('pagehide',save)
 // Track the extra distance beyond Grandpa's place in the group, in scene units.
 function elderPace(dt,speed){
  const length=stage==='tawaf'?97.39:48
- const base=1/(stage==='tawaf'?12:9)
+ const base=1/roundDuration(stage,lap,false,shortRounds)
  const pace=base*.78
  if(waiting){
   elderGap=Math.max(0,elderGap-dt*1.12)
@@ -810,7 +867,7 @@ function update(dt){
  const z=(24-48*f)*(lap%2?-1:1),green=stage==='sai'&&z>10&&z<20
  if(green&&!inGreen)note(gender==='girl'?'نواصل المشي بين العلامتين':'هنا يُسرع الرجال إن تيسّر')
  inGreen=green
- const duration=stage==='approach'?(sound?10:5):stage==='align'?(sound?10:4):stage==='sai'?(sound&&lap===0?12:9):(sound&&lap===0?14:12)
+ const duration=stage==='approach'?(sound?10:5):stage==='align'?(sound?10:4):roundDuration(stage,lap,sound,shortRounds)
  const faster=gender==='boy'&&(green||stage==='tawaf'&&lap<3)
  const rate=speed*(faster?1.18:1)/duration
  const pace=withGrandpa?elderPace(dt,rate):rate

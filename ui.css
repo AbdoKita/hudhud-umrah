@@ -89,3 +89,12 @@ body:not(.umrahPlaying) #game #stepBack,body.roaming #game #stepBack,#game.story
 #game #stepBack:disabled{opacity:.5;pointer-events:none}
 body.umrahPlaying #game #map.tightMap{font-size:0!important;gap:0;width:44px;padding:0;justify-content:center}
 #game #map.tightMap svg{display:inline-block!important;width:23px;height:23px}
+
+/* Quranic marks (Claude). Tajawal lacks the dagger alif, small high marks and pause signs,
+   so phones without a system fallback drew boxes. The same "body" family takes only those
+   code points from Amiri Quran (OFL, vendor/amiri-quran-LICENSE.txt); other text is untouched. */
+@font-face{font-family:body;src:url(vendor/amiri-quran-arabic-400-normal.woff2) format('woff2');font-weight:400 750;font-display:swap;unicode-range:U+0656-065F,U+0670-0671,U+06D6-06ED,U+08D3-08FF}
+@font-face{font-family:body;src:url(vendor/amiri-quran-arabic-400-normal.woff2) format('woff2');font-weight:800 1000;font-display:swap;unicode-range:U+0656-065F,U+0670-0671,U+06D6-06ED,U+08D3-08FF}
+@font-face{font-family:quran;src:url(vendor/amiri-quran-arabic-400-normal.woff2) format('woff2');font-display:swap}
+/* Verse words in the stories read in the mushaf face. */
+#choices .s-verse,#choices .s-words button,#choices .versePreview{font-family:quran,body,serif;font-weight:400;line-height:1.9}
