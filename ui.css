@@ -170,3 +170,29 @@ body.buddyMap .j-node.ready,body.buddyMap .j-node.current{animation:buddyGlow 1.
 @keyframes buddyHop{0%,100%{translate:0 0;rotate:0deg}30%{translate:0 -8px;rotate:-8deg}60%{translate:0 0;rotate:6deg}}
 @keyframes buddyGlow{50%{box-shadow:0 0 0 6px #ffd54a88,0 8px 18px #e8a40055}}
 html.a11yCalm body.buddyHome *,html.a11yCalm body.buddyMap *{animation:none!important}
+
+/* «صورة مع هدهد» (Claude, photo.js) */
+.photoCard .ui-card{max-width:min(92vw,420px);text-align:center}
+.photoFrame{position:relative;margin:10px 0;border-radius:18px;overflow:hidden;background:#fff3d6;aspect-ratio:1080/1350}
+.photoFrame img{display:block;width:100%;height:100%;object-fit:contain}
+.photoFlash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;animation:photoFlash .6s ease-out}
+@keyframes photoFlash{0%{opacity:.95}100%{opacity:0}}
+html.a11yCalm .photoFlash{animation:none}
+.photoCard .ui-btn{width:100%;margin-top:8px}
+#hubPhoto{width:100%;margin:6px 0}
+
+/* More than one child (Claude, profiles.js) */
+.profCard .ui-card{max-width:min(92vw,440px);text-align:start}
+.profNote{display:block;color:#4c6a78;margin:4px 0 10px}
+.profList{display:grid;gap:8px;margin-bottom:12px}
+.profRow{display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:16px;border:2px solid #d9e7df;background:#fff;color:#113c59;flex-wrap:wrap}
+.profRow b{flex:1;font-size:18px}
+.profRow.on{border-color:#2fa36b;background:#f1fff6}
+.profRow.on small{color:#056A4A;font-weight:800}
+.profCard .profRow .ui-btn{width:auto;flex:none;min-height:44px;padding:0 16px;margin:0}
+.profRow span{flex:1 1 100%;font-weight:700}
+.profDel{width:44px;height:44px;border-radius:50%;border:2px solid #e8c9c9;background:#fff6f6;color:#a33;font-weight:900;cursor:pointer}
+.profAdd{display:grid;gap:8px}
+.profAdd input{min-height:48px;border-radius:14px;border:2px solid #d9e7df;padding:0 14px;font:inherit;font-size:17px}
+.profCard .ui-btn{width:100%}
+#hubKids{width:100%;margin:6px 0}

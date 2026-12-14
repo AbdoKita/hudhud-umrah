@@ -237,6 +237,7 @@ storyScenes.wudu=(T,{child,batch,paint,shade})=>{
    const upper=ball(arm,info.skin,0,0,0,.083,.15,.082)
    const shirt=info.dress||(id==='adam'?'#079270':'#177fc2')
    const sleeve=ball(arm,shirt,0,0,0,.101,.13,.105)
+   a.cloth.push(sleeve)
    ball(palm,info.skin,0,0,0,.084,.089,.041)
    for(let i=0;i<4;i++)ball(palm,info.skin,(i-1.5)*.039,.087+.01*sin(i),0,.021,.061+.014*sin(i),.024)
    ball(palm,info.skin,-d*.077,.027,0,.028,.064,.029).rotation.z=d*.61
@@ -596,6 +597,7 @@ storyScenes.wudu=(T,{child,batch,paint,shade})=>{
   a.root.dataset.child=a.child
   hero=heroes[a.child]??=makeKid(a.child,false)
   model=heroes[a.child+'-wash']??=makeKid(a.child,true)
+  hero.dressUp();model.dressUp()
   a.root.innerHTML='<div id="wCoach"><button id="wListen"><img src="'+originalBird+'" alt="">'+icon('sound')+'</button><div><div id="wLine"><strong id="wTitle"></strong><b id="wGauge" dir="ltr"></b></div><p id="wGuide" aria-live="polite"></p><div id="wBar">'+('<i></i>'.repeat(15))+'</div></div></div>'+
    '<div id="wAction"><svg id="wPath" aria-hidden="true"><path/><path/><path pathLength="1" id="wWet"/></svg><span id="wArrow"><svg viewBox="0 0 24 24"><path d="M8 4L16 12L8 20" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg></span><span id="wDot">'+a.drop+'</span><span id="wGhost"><svg viewBox="0 0 40 48"><path d="M13 25V6Q17 1 21 6V18Q24 15 28 19Q33 17 35 22Q40 20 39 28L34 42H17L4 29Q3 22 9 25L13 29Z" stroke="#7d461a" stroke-width="2" fill="#fff0c6"/></svg></span></div>'+
    '<button id="wLever"></button><div id="wFooter"><div id="wMedal"><b>★</b><span></span></div><span id="wTip"></span><div><button id="wAgain"></button><button id="wGo" class="sunrise"></button></div></div>'

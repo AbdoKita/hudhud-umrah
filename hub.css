@@ -316,3 +316,53 @@ body.umrahPlaying:not(.roaming) #game.walkingNow:not(.story)[data-control=arrows
  #hub #hubWelcome img{width:42px}
 }
 
+
+/* Wardrobe */
+#popup.closet{width:min(96vw,740px);max-height:95dvh;background:#fff9e9;border:3px solid #fffcf4;border-radius:27px;color:#075544}
+#popup.closet .head{background:#075f48;color:#fff;padding:7px 15px}
+#popup.closet #content{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:10px;padding:10px 14px;overflow:auto}
+#popup.closet #content>*{flex-shrink:0}
+#popup.closet button{min-height:44px;min-width:44px;line-height:1.22;padding:5px;border-radius:16px;font-size:16px}
+#popup.closet button:not(.sunrise){background:white;color:#075544;box-shadow:0 2px #b6cec2;border:2px solid transparent}
+#popup.closet button[aria-pressed=true]{background:#e3f9ea;color:#014f3b;border-color:#058455;box-shadow:0 2px #065d43}
+.closetPeople,.closetPieces{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+.closetBody{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.32fr);gap:15px;align-items:stretch}
+.closetStage{position:relative;border-radius:22px;overflow:hidden;background:radial-gradient(ellipse at 50% 93%,#3f8c7144 0 12%,transparent 14%),radial-gradient(ellipse at 50% 110%,#fffef1 0 24%,#efdca7 24.5% 26%,transparent 26.5%),linear-gradient(#87d9f3,#fff5c1 82%,#b5db9c 82%);min-height:240px}
+.closetStage b{position:absolute;left:8px;top:8px;border-radius:16px;background:#085342;color:#ffe376;font-size:15px;padding:4px 9px;pointer-events:none;z-index:1}
+#tryOn{position:absolute;inset:0;margin:auto;height:100%;max-width:100%;object-fit:contain;touch-action:none;cursor:grab}
+#popup.closet .closetStage button{position:absolute;bottom:9px;left:8px;border-radius:50%;font:bold 32px/1 Arial;direction:ltr}
+#popup.closet #rotateR{left:auto;right:8px}
+.closetOptions{display:grid;align-content:center;gap:9px;text-align:start}
+#popup.closet .closetOptions strong{color:#075544;text-shadow:none;font-size:17px}
+.closetShades{display:flex;justify-content:space-between}
+#popup.closet .closetShades button{width:44px;height:44px;padding:3px;border-radius:50%}
+.closetShades i{display:block;border-radius:50%;width:100%;height:100%;background:var(--fabric)}
+#popup.closet .closetPieces button{display:flex;flex-direction:column;justify-content:center;font-size:14px;gap:3px;min-height:82px}
+#popup.closet .closetPieces svg{width:27px;height:27px;flex:none;margin:0}
+#popup.closet .closetPieces small{font-size:12px;color:#684910}
+#popup.closet button[aria-disabled=true]{background:#f1efe6;color:#655c4c;filter:saturate(.55)}
+#popup.closet #closetNote{margin:1px 0;font-size:15px;line-height:1.4;min-height:2.8em;text-align:center;color:#145747}
+.closetFooter{display:grid;grid-template-columns:1fr 2fr;gap:10px;padding-bottom:5px}
+#popup.closet #wearOutfit{font-size:18px;min-height:50px}
+@media(max-width:640px) and (orientation:portrait){
+ #popup.closet #content{padding:8px 10px;gap:8px}
+ .closetBody{grid-template-columns:100%;gap:4px}
+ .closetStage{min-height:0;height:clamp(144px,calc(93dvh - 426px),315px)}
+ .closetOptions{gap:5px}
+ #popup.closet .closetPieces button{font-size:13px;min-height:74px;padding:2px}
+ #popup.closet .closetPeople button{font-size:14px}
+}
+@media(max-height:480px) and (orientation:landscape){
+ #popup.closet{max-height:98dvh}
+ #popup.closet .head{min-height:44px;padding:0 9px}
+ #popup.closet #content{padding:4px 10px;gap:5px}
+ .closetStage{min-height:0}
+ .closetOptions{gap:4px;grid-template-columns:auto 1fr;align-items:center}
+ .closetShades{gap:2px}
+ #popup.closet .closetOptions strong{font-size:13px}
+ #popup.closet .closetOptions strong span{display:block}
+ #popup.closet .closetPieces button{min-height:70px;font-size:13px;padding:2px}
+ #popup.closet #closetNote{font-size:13px;grid-column:1/-1;min-height:1.4em}
+ #popup.closet #wearOutfit{min-height:44px}
+}
+

@@ -1169,3 +1169,16 @@ const hijraWorld=(()=>{
  quizzes:[0,1,2,3].map(i=>[0,1,2,3,4].map(j=>i*5+j)).concat([[1,7,10,18,19]]),
  corrections:{1:'facts0',3:'facts0',6:'facts1',8:'facts1',11:'facts2',13:'facts2',16:'facts3',18:'facts3'}}
 })()
+
+const closetCopy={
+ saveFailed:['لم يُحفظ الزيّ. راجع مساحة الجهاز مع أهلك.','Could not save. Ask a grown-up to check device storage.'],
+ title:['دولاب شخصيّتي','My wardrobe'], colors:['لون الزيّ','Outfit colour'],items:['قطعة مميّزة','Accessories'],
+ shades:[['الأصلي','Original'],['نعناع','Mint'],['توت','Berry'],['سماء','Sky'],['بنفسج','Violet'],['مانجو','Mango']],
+ pieces:[['من غير إضافات','No extras'],['حزام','Belt'],['نجمة','Star'],['حقيبة','Backpack']],
+ note:['الزيّ اليومي فقط. ملابس الإحرام تظلّ كما هي.','Everyday outfits only. Ihram stays the same.'],
+ unlock:['تُفتح عند','Unlocks at'], keep:['نجومك تبقى معك!','You keep your stars!'],
+ save:['احفظ الزيّ','Save outfit'], saved:['حفظنا الزيّ لـ','Outfit saved for'],
+ back:['جوازي','Passport'], left:['لفّ لليسار','Turn left'],right:['لفّ لليمين','Turn right'],
+ preview:['معاينة الزيّ','Outfit preview'],unavailable:['تعذّر عرض المجسّم هنا. يمكنك حفظ اختيارك.','3D preview unavailable. You can still save your outfit.']
+}
+

@@ -350,7 +350,7 @@ function portraitCard(id,profile,action){
  b.type='button';b.className='portraitCard';b.dataset.person=id
  picture.className='portrait';label.textContent=profile.label
  const image=new Image()
- image.alt='';image.src=profile.picture;image.draggable=false
+ image.alt='';image.src=window.wardrobe?.card(id)||profile.picture;image.draggable=false
  picture.append(image);b.append(picture,label)
  b.onclick=()=>{chime();action(id)}
  return b
@@ -756,7 +756,7 @@ function certificate(){
  modal('بطاقة إنجازي','<label class="certName"><span>'+ask+'</span><input id="certName" maxlength="24" autocomplete="off" enterkeyhint="done" dir="auto" placeholder="'+hint+'"></label>'+
   '<img id="certImage" style="display:block;width:100%;height:auto;object-fit:contain;flex:none" alt="'+tr('أتممت رحلة تعلم العمرة مع هدهد')+'"><a class="btn" id="certSave">'+tr('احفظ البطاقة')+'</a>')
  const input=$('certName'),img=$('certImage'),save=$('certSave')
- const hero=new Image();hero.onload=()=>paint();hero.src=(players[playerId]||players.adam).picture
+ const hero=new Image();hero.onload=()=>paint();hero.src=window.wardrobe?.card(playerId)||(players[playerId]||players.adam).picture
  // Hudhud congratulates the child by name once the name is finished (blur or Enter).
  let cheered=''
  const cheer=()=>{const n=input.value.replace(/[<>]/g,'').trim().slice(0,24);if(!n||n===cheered)return;cheered=n

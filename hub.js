@@ -147,7 +147,7 @@ window.homeHub=(()=>{
     (adult&&missing.length?'<small>'+text('help')+' · '+missing.join(' · ')+'</small>':'')
   }).join('')
   modal(text(adult?'adult':'passport'),'<div class="hubScore">'+svg('star')+number(total())+' '+text('stars')+(adult?' · '+number(Math.floor((data.ms||0)/60000))+' '+text('minutes'):'')+'</div>'+
-   agePicker+(!adult?button('hubCards','albumTitle','book','ui-secondary'):'')+
+   agePicker+(!adult&&window.wardrobe?'<button class="ui-btn ui-secondary" id="hubCloset">'+wardrobe.icon+L(closetCopy.title)+'</button>':'')+(!adult?button('hubCards','albumTitle','book','ui-secondary'):'')+
    (reviews?button('hubReview','practice','book','ui-primary'):'')+
    (medals?'<div class="firstKeepsake">'+svg('day')+text('teacherMedals')+' · '+number(medals)+'</div>':'')+
    (!adult&&data.firstStar?'<div class="firstKeepsake">'+svg('star')+text('souvenir')+'</div>':'')+
@@ -167,6 +167,7 @@ window.homeHub=(()=>{
    pop.querySelector('.agePicker small').textContent=L(ageCopy.descriptions[index])
    chime([523,659])
   }
+  if($('hubCloset'))$('hubCloset').onclick=()=>wardrobe.open(()=>dashboard(false))
   if($('hubCards'))$('hubCards').onclick=()=>collection()
   if($('hubReview'))$('hubReview').onclick=()=>practiceCards.open(()=>dashboard(adult))
   if($('hubAward'))$('hubAward').onclick=certificate
@@ -223,7 +224,7 @@ window.homeHub=(()=>{
   }
   return true
  }
- return {remember,refresh,leave,worlds,last,firstStar,completedLevels}
+ return {remember,refresh,leave,worlds,last,firstStar,completedLevels,total}
 })()
 
 // Miniature islets drawn here keep the map available offline without loading Three.js.

@@ -636,6 +636,7 @@ function createWorld() {
    outline.closePath()
    const pin=shape(head,new T.ExtrudeGeometry(outline,{depth:.017,bevelSize:.008,bevelThickness:.006,bevelSegments:2}),basic('#ffcf38'),x,y,z)
    pin.rotation.set(-.34,-.69,.17)
+   return pin
  }
  function child(id,profile=players[id],casual=false,indoor=false){
    const {skin,hair,veil,dress,shoes}=profile,girl=profile.gender==='girl'
@@ -730,11 +731,49 @@ function createWorld() {
     }else for(let i=0;i<4;i++)ball(body,i%2?white:'#e8e5de',0,.887+i*.081,0,.365,.148,.273).rotation.z=.32
     if(!casual&&!indoor)cyl(body,'#efe9df',0,.404,0,.329,.046,.335).scale.z*=.79
    }
+   // Everyday clothes only. The pilgrimage meshes and all companions stay untouched.
+   const wearable=(casual||indoor)&&Object.hasOwn(players,id)
+   const cloth=[],extras=[]
+   if(wearable){
+    body.traverse(a=>{if(a.isMesh&&a.material===mats.get(shirt))cloth.push(a)})
+    if(!girl||looseHair)cyl(body,skin,0,1.154,0,.099,.152)
+    if(!girl&&!indoor)for(const leg of legs){
+     ball(leg,'#245474',0,-.491,.048,.106,.094,.161)
+     ball(leg,white,0,-.545,.055,.106,.042,.165)
+     box(leg,pearl,0,-.44,.159,.111,.025,.066)
+    }
+    const belt=group(body),medal=group(body),pack=group(body)
+    extras.push(belt,medal,pack)
+    const waist=girl?.61:.716,r=girl?.351:indoor?.326:.319
+    cyl(belt,'#204465',0,waist,0,r,.088,r+.009).scale.z=.825
+    box(belt,gold,0,waist,r*.85,.124,.082,.035)
+    box(belt,pearl,0,waist,r*.85+.02,.074,.042,.009)
+    ball(medal,'#114b51',0,.84,.262,.121,.121,.03)
+    starPin(medal,0,.838,.29).rotation.set(0,0,0)
+    const leather='#9b4d2b'
+    ball(pack,leather,0,.841,-.34,.302,.348,.191)
+    ball(pack,'#e7933a',0,.89,-.392,.293,.287,.169)
+    box(pack,leather,0,.81,-.547,.36,.18,.045)
+    box(pack,gold,0,.86,-.577,.064,.067,.018)
+    for(const d of [-1,1]){
+     const curve=new T.CatmullRomCurve3([new V(d*.18,.98,-.34),new V(d*.219,1.19,-.045),new V(d*.178,1.074,.223),new V(d*.226,.82,.211),new V(d*.321,.69,0),new V(d*.18,.713,-.32)])
+     shape(pack,new T.TubeGeometry(curve,22,.035,7),leather,0,0,0)
+     box(pack,gold,d*.218,.877,.235,.089,.057,.035)
+    }
+   }
+   function dressUp(look=window.wardrobe?.look(id)){
+    if(!wearable||!look)return
+    const color=look.color||shirt
+    if(!mats.has(color))mats.set(color,new T.MeshStandardMaterial({color,roughness:.82}))
+    for(const part of cloth)part.material=mats.get(color)
+    extras.forEach((part,i)=>part.visible=look.piece===i+1)
+   }
+   dressUp()
    batch(head)
    const wrap=girl||indoor||casual?null:ball(body,white,0,1.072,0,.396,.192,.282)
    root.visible=false
    root.scale.setScalar(profile.height||1)
-   return {id,root,body,head,arms,legs,wrap,ankles(visible){
+   return {id,root,body,head,arms,legs,wrap,dressUp,cloth,ankles(visible){
     if(!girl||!indoor)return
     const lift=visible?.18:0
     outfit.position.y=.663+lift*.5;outfit.scale.y=.98-lift
@@ -745,7 +784,9 @@ function createWorld() {
  function hero(id,casual){
    const key=casual?id+'-home':id
    if(!kids.has(key))kids.set(key,child(id,players[id],casual))
-   return kids.get(key)
+   const model=kids.get(key)
+   if(casual)model.dressUp()
+   return model
  }
  const relatives=new Map()
  let groupWalk=[]
@@ -1170,7 +1211,45 @@ function createWorld() {
    }
    renderer.render(scene,camera)
  }
- return {set,draw,story,previewFamily,
+ // Render into a separate transparent target. Do not touch the active camera or scene.
+ let studio
+ function outfitPortrait(id,look,angle=0){
+   if(!studio){
+    const stage=new T.Scene(),cam=new T.OrthographicCamera(-.892,.892,1.19,-1.19,.1,10)
+    cam.position.set(0,1.08,4);cam.lookAt(0,1.08,0)
+    stage.add(new T.HemisphereLight(0xfffaff,0xffe6d3,1.91))
+    for(const [x,y,z,p] of [[-3,5,4,2.1],[2,2,-3,1.9]]){
+     const lamp=new T.DirectionalLight(0xfff3dc,p);lamp.position.set(x,y,z);stage.add(lamp)
+    }
+    const target=new T.WebGLRenderTarget(384,512,{depthBuffer:true})
+    target.texture.colorSpace=T.SRGBColorSpace
+    target.samples=Math.min(4,renderer.capabilities.maxSamples||0)
+    studio={stage,cam,target,models:new Map(),pixels:new Uint8Array(384*512*4)}
+   }
+   const {stage,cam,target,models,pixels}=studio
+   if(!models.has(id)){
+    const fig=child(id,players[id],true)
+    stage.add(fig.root);fig.root.scale.setScalar(1)
+    fig.root.children.forEach(a=>{if(a.isMesh&&a.material.transparent)a.visible=false})
+    models.set(id,fig)
+   }
+   const fig=models.get(id)
+   for(const entry of models.values())entry.root.visible=entry===fig
+   fig.dressUp(look);fig.root.rotation.y=angle
+   const previous=renderer.getRenderTarget(),bg=renderer.getClearColor(new T.Color()),alpha=renderer.getClearAlpha(),shadows=renderer.shadowMap.needsUpdate
+   try{
+    renderer.setRenderTarget(target);renderer.setClearColor(0,0);renderer.render(stage,cam)
+    renderer.readRenderTargetPixels(target,0,0,384,512,pixels)
+   }finally{
+    renderer.setRenderTarget(previous);renderer.setClearColor(bg,alpha);renderer.shadowMap.needsUpdate=shadows
+   }
+   const card=document.createElement('canvas');card.width=384;card.height=512
+   const ctx=card.getContext('2d'),img=ctx.createImageData(384,512)
+   for(let y=0;y<512;y++)img.data.set(pixels.subarray((511-y)*1536,(512-y)*1536),y*1536)
+   ctx.putImageData(img,0,0)
+   return card
+ }
+ return {set,draw,story,previewFamily,outfitPortrait,
    onStone(x,y){return mode==='stone'&&screenStone.z<1&&Math.hypot((screenStone.x+1)*canvas.clientWidth/2-x,(1-screenStone.y)*canvas.clientHeight/2-y)<Math.max(38,canvas.clientHeight*.05)},relabel(){redrawSigns.forEach(draw=>draw())},pickColumn(x,y){
     const ray=new T.Raycaster()
     ray.setFromCamera(new T.Vector2(2*x/canvas.clientWidth-1,1-2*y/canvas.clientHeight),camera)
