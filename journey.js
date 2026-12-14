@@ -71,8 +71,12 @@ function createJourney(config){
  if(progress.stars?.constructor!==Object)progress.stars={}
  const flags=i=>(Number(progress.stars[levels[i].id])||0)&7
  const count=i=>[1,2,4].filter(bit=>flags(i)&bit).length
- const total=()=>levels.reduce((a,_,i)=>a+count(i),0)
  const done=i=>!!(flags(i)&1)
+ function summary(){
+  const stages=levels.map((_,i)=>({done:done(i),stars:count(i),flags:flags(i)}))
+  return {stages,completed:stages.filter(s=>s.done).length,stars:stages.reduce((a,s)=>a+s.stars,0),max:3*levels.length}
+ }
+ const total=()=>summary().stars
  const unlocked=i=>Number.isInteger(i)&&i>=0&&i<=final&&!levels[i].soon&&(i<=(progress.legacyReached||0)||levels.slice(0,i).every((_,j)=>done(j)||j<(progress.legacyReached||0)))
  const current=()=>{const i=levels.findIndex((_,j)=>j>=(progress.legacyReached||0)&&!done(j));return i<0?final:i}
  function persist(){
@@ -165,7 +169,8 @@ function createJourney(config){
   }).join('')
   const nav=travelling?'<strong role="status">'+T('nextStage')+' · '+T('levels',here)+'</strong>'+btn('browse',icon('map')+T('map')):
    btn('help',icon('book'))+btn('resume',active?T('resume'):T('back'),'aqua')
-  view('j-map',T('world'),`<div class="j-stats"><span title="${T('stars')}">⭐ <b dir="auto">${progressText(total(),3*levels.length)}</b></span><span title="${T('days')}">${glyph('calendar')} ${num(streak())}</span>${btn('passport',icon('book')+T('passport'))}</div>
+  const tally=summary()
+  view('j-map',T('world'),`<div class="j-stats"><span class="worldTally"><small>${L(progressLabels[id])}</small><b dir="ltr">${num(tally.stars)}/${num(tally.max)} ★</b></span><span title="${T('days')}">${glyph('calendar')} ${num(streak())}</span>${btn('passport',icon('book')+T('passport'))}</div>
    <div class="j-scroll"><div class="j-atlas" style="height:${height}px">${landscape}
    <svg class="j-road" viewBox="0 0 100 ${height}" preserveAspectRatio="none"><path d="${path}"/><path d="${path}"/></svg>
    <div class="j-gate">${glyph('gate')}<strong>${T('nextWorld')}</strong><span>${done(final)?'✓':'🔒'} ${T('soon')}</span></div>
@@ -233,6 +238,14 @@ function createJourney(config){
  const indexOf=s=>Math.max(0,levels.findIndex(l=>l.steps.includes(s)))
  // The old checkpoint remains usable by earlier builds. Map progress is additive.
  function migrate(d){
+  // The pre-world checkpoint records the furthest step, not answers. Apply the same
+  // completion-only credit to Hajar as the other prior stops, including old imports.
+  const hajarIndex=levels.findIndex(l=>l.id==='hajar')
+  if(progress.migrated&&hajarIndex>=0&&Number.isInteger(progress.legacyReached)&&
+     progress.legacyReached>hajarIndex&&progress.legacyReached<=final&&!done(hajarIndex)){
+   progress.stars.hajar=flags(hajarIndex)|1
+   persist()
+  }
   if(!d||d.run||progress.migrated)return
   const reached=d.stage==='done'?final:indexOf(d.stage)
   try{
@@ -240,7 +253,7 @@ function createJourney(config){
    if(old&&!localStorage.getItem(key+'.before-worlds'))localStorage.setItem(key+'.before-worlds',old)
   }catch{}
   for(let i=0;i<reached;i++){
-   if(levels[i].id!=='hajar')progress.stars[levels[i].id]=flags(i)|1
+   progress.stars[levels[i].id]=flags(i)|1
   }
   progress.legacyReached=reached
   progress.migrated=true;persist()
@@ -562,7 +575,7 @@ function createJourney(config){
   run={i,pending:true,missed:!perfect}
   results()
  }
- return {showMap,reviewQuiz,illustrated,complete,award,flags,current,unlocked,total,streak,advance,begin,snapshot,results,miss,restorePanel,migrate}
+ return {showMap,summary,reviewQuiz,illustrated,complete,award,flags,current,unlocked,total,streak,advance,begin,snapshot,results,miss,restorePanel,migrate}
 }
 
 // Local practice is independent of stage checkpoints and best scores.

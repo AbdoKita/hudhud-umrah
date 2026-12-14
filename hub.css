@@ -366,3 +366,72 @@ body.umrahPlaying:not(.roaming) #game.walkingNow:not(.story)[data-control=arrows
  #popup.closet #wearOutfit{min-height:44px}
 }
 
+
+/* First visit and edit profile share one local form. */
+.hubHello{display:flex;align-items:center;justify-content:center;gap:6px;max-width:100%;width:100%}
+#hub .hubHello #hubWelcome{min-width:0;overflow-wrap:anywhere;max-width:calc(100% - 92px)}
+#hub .hubHello #hubMyName{min-height:44px;padding:5px 11px;font-size:14px;white-space:nowrap;background:#fff9ec;color:#075544;border:2px solid #fff;box-shadow:0 3px #80b4a7}
+#hubMyName:before{content:"✎";font-size:1.3em}
+#popup.identity{border:3px solid white;border-radius:26px;background:#fff9eb;color:#075544;width:min(95vw,600px);max-height:96dvh}
+#popup.identity .head{background:#07634d;color:white;min-height:54px;padding:5px 12px}
+#popup.identity #content{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:10px;overflow:auto;padding:10px 16px 16px;text-align:center}
+#popup.identity #content>*{flex-shrink:0}
+#popup.identity button{min-width:44px;min-height:44px;padding:6px 12px;font-size:16px;line-height:1.25}
+#popup.identity button:not(.sunrise){background:white;color:#075544;border:2px solid transparent;box-shadow:0 3px #b7d5ca}
+.identityHead,.nameActions{display:flex;justify-content:space-between;gap:10px;align-items:center}
+#popup.identity #meetBird{padding:0 12px;color:#075544}
+#popup.identity #meetBird img{height:44px}
+#popup.identity #pickLabel{font-size:19px;line-height:1.4;color:#075544;text-shadow:none}
+#avatarPick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+#popup.identity #avatarPick button{width:100%;max-width:100%;min-height:0;height:auto;display:grid;grid-template-rows:auto auto;gap:3px;font-size:16px;padding:3px 3px 5px;border-radius:18px;position:relative;overflow:visible}
+#popup.identity #avatarPick .portrait{display:block;overflow:hidden;aspect-ratio:1/1.12;width:100%;height:auto;border-radius:13px;background:#d9eef7}
+#popup.identity #avatarPick img{width:100%;height:100%;object-fit:cover;object-position:50% 44%;mix-blend-mode:normal;transform:scale(1.95);transform-origin:center 44%}
+#popup.identity #avatarPick button[aria-pressed=true]{background:#087552;border-color:#087552;color:white;box-shadow:0 3px #064732}
+#avatarPick [aria-pressed=true]:after{content:'✓';position:absolute;right:-4px;top:-6px;border-radius:50%;background:#ffe05e;color:#075544;border:2px solid #fff;width:26px;height:26px;display:grid;place-items:center;font-size:18px}
+#popup.identity .nameCard{gap:5px;font-size:16px}
+#popup.identity #myName{box-sizing:border-box;width:100%;min-width:0;height:52px;padding:4px 10px;font-size:20px;background:white;border:2px solid #8abca8;outline-color:#086444}
+#popup.identity #nameHelp{margin:0;font-size:14px;color:#36594d;line-height:1.35}
+#popup.identity #nameSave{flex:1;min-height:52px;font-size:20px}
+#popup.identity #nameSave[aria-disabled=true]{filter:saturate(.5)}
+#popup.identity #nameClear{max-width:48%;font-size:14px}
+#updateProgress{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;gap:16px;background:#053d43eb;color:white;font:bold clamp(18px,4vw,28px) body,sans-serif;pointer-events:auto}
+#updateProgress:before{content:"";width:28px;height:28px;border-radius:50%;border:4px solid #e4f9ec70;border-top-color:#ffdc77}
+@media(prefers-reduced-motion:no-preference){html:not(.a11yCalm) #updateProgress:before{animation:loadingRound .9s linear infinite}}
+@keyframes loadingRound{to{transform:rotate(360deg)}}
+@media(max-width:420px){
+ #popup.identity #content{padding-inline:9px}
+ #avatarPick{gap:4px}
+ #popup.identity #avatarPick button{font-size:13px}
+ #hub .hubHello #hubWelcome{font-size:14px;line-height:1.2}
+ #hub .hubHello #hubMyName{padding:5px 7px;font-size:13px}
+}
+@media(orientation:landscape) and (max-height:500px){
+ #popup.identity{width:min(96vw,800px)}
+ #popup.identity #content{display:grid;grid-template-columns:1.25fr 1fr;gap:8px 18px;align-items:center;padding:8px 12px 13px}
+ #popup.identity .identityHead{grid-area:1/1}
+ #popup.identity #pickLabel{grid-area:2/1;font-size:16px}
+ #popup.identity #avatarPick{grid-area:3/1/5/2}
+ #popup.identity .nameCard{grid-area:1/2/3/3}
+ #popup.identity #nameHelp{grid-area:3/2}
+ #popup.identity .nameActions{grid-area:4/2}
+ #popup.identity #avatarPick button{font-size:14px}
+ #hub .hubHello #hubWelcome{font-size:13px}
+ #hub .hubHello #hubMyName{padding:4px 6px;font-size:13px}
+}
+
+
+.hubMeter .allStars{font-size:clamp(14px,2dvh,18px);white-space:nowrap}
+#popup.j-map .j-stats .worldTally{flex-direction:column;gap:1px;line-height:1.18;padding:4px 7px;font-size:16px}
+#popup.j-map .worldTally small{font-family:body,Arial;font-size:13px;font-weight:800}
+#popup.j-map .worldTally b{color:#885000}
+#popup .hubTrack span{font-size:14px}
+@media(max-width:470px){
+ #hubTop{gap:4px}
+ #hub .hubMeter{gap:3px}
+ #hub .hubMeter span{padding:6px;gap:4px;font-size:14px}
+ #hub .hubMeter svg{height:18px;width:18px}
+ #popup.j-map .j-stats{padding-inline:4px;gap:2px}
+ #popup.j-map .j-stats #j-passport{padding-inline:8px}
+ #popup.hubPanel .hubTrack{gap:5px;padding-inline:9px;font-size:16px}
+}
+

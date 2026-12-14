@@ -40,8 +40,8 @@ window.homeHub=(()=>{
   else if(homePage.hidden&&!pop.open)session=Date.now()
  })
  addEventListener('pagehide',pause)
- const stats=id=>{const g=gameFor(id);return list(id).filter((l,i)=>g?g.flags(i)&1:prayer().completed?.[prayerWorld.levels[i].id]).length}
- const total=()=>available.reduce((s,id)=>s+(gameFor(id)?.total()||0),0)
+ const stats=id=>gameFor(id)?.summary().completed||0
+ const total=()=>available.reduce((s,id)=>s+gameFor(id).summary().stars,0)
  const streak=()=>Math.max(...available.map(id=>gameFor(id)?.streak()||0))
  const emblems={
  worlds:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M2 12h20M12 2q-9 10 0 20 9-10 0-20Z',
@@ -61,28 +61,33 @@ window.homeHub=(()=>{
  function refresh(){
   const {id,i}=last(),names=Object.keys(players)
   const at=names.indexOf(currentName()),returning=at>=0&&!!data.last&&!!list(id)[i]
-  const name=returning?text('welcomeBack')+' '+tr(players[names[at]].label)+(english?'! ':'، ')+text('continueHere')+' '+L(list(id)[i])+(english?'?':'؟'):L(C.greeting[at<0?4:at])
+  // The child's own first name (typed by the child, kept on this device only) wins over the character's name.
+  const own=window.childName?.get()||''
+  const name=returning?text('welcomeBack')+' '+(own||tr(players[names[at]].label))+(english?'! ':'، ')+text('continueHere')+' '+L(list(id)[i])+(english?'?':'؟'):own?L(identityCopy.hi)+own+'!':L(C.greeting[at<0?4:at])
   const newPlayer=!data.last&&!saved()&&!total()&&!prayer().wudu
   hub.dir=english?'ltr':'rtl'
   hub.innerHTML='<header id="hubTop"><img id="hubLogo" alt="'+text('brand')+'" src="'+$('fitraLogo').src+'">'+
-   '<div class="hubMeter"><span title="'+text('stars')+'">'+svg('star')+number(total())+'</span><span title="'+text('days')+'">'+svg('day')+number(streak())+'</span></div>'+
+   '<div class="hubMeter"><span class="allStars">'+svg('star')+L(progressLabels.all)+' '+number(total())+'</span><span title="'+text('days')+'">'+svg('day')+number(streak())+'</span></div>'+
    '<button class="ui-btn ui-icon" id="hubOptions" aria-expanded="false" aria-label="'+text('options')+'">'+svg('options')+'</button></header>'+
    '<div class="hubCore"><div class="hubPicture"><div id="hubArt"></div></div><div class="hubAction">'+
    '<h1>'+L([C.header[0],C.bird[1]])+' <strong>'+L([C.bird[0],C.header[1]])+'</strong></h1><span class="hubBrand">'+text('brand')+'</span>'+
-   '<button id="hubWelcome" class="ui-btn"><img src="'+originalBird+'" alt=""><span aria-live="polite">'+name+'</span></button>'+ 
+   '<div class="hubHello"><button id="hubWelcome" class="ui-btn"><img src="'+originalBird+'" alt=""><span aria-live="polite"></span></button><button id="hubMyName" class="ui-btn ui-secondary">'+L(identityCopy.name)+'</button></div>'+ 
    button('hubPlay','play','play','ui-primary ui-big')+
    '<span id="hubLast">'+(newPlayer?worldName('umrah'):worldName(id)+' · '+L(list(id)[i]))+'</span></div></div>'+
    '<nav id="hubNav">'+heading.map(k=>button('hub-'+k,k,k)).join('')+'</nav>'
   $('hubNav').before(installBox)
   $('hubPlay').onclick=play
   const greet=$('hubWelcome'),bubble=greet.querySelector('span')
+  bubble.textContent=name
+  $('hubMyName').onclick=()=>childName.open()
   let restoreName
   greet.onclick=()=>{
    clearTimeout(restoreName)
    bubble.textContent=L(playHelp.helloTip)
    greet.classList.add('hello')
    if(!calmJourney())greet.querySelector('img').animate([{transform:'rotate(-12deg)'},{transform:'translateY(-7px) rotate(9deg)'},{transform:'none'}],460)
-   speak(name,returning,welcome[english?'en':'ar'][at<0?4:at])
+   // Never send the child's real name to a network voice: say it only with an on-device voice.
+   if(own)childName.say(name);else speak(name,returning,welcome[english?'en':'ar'][at<0?4:at])
    restoreName=setTimeout(()=>{greet.classList.remove('hello');bubble.textContent=name},2600)
   }
   $('hubOptions').onclick=()=>settings(!document.body.classList.contains('hubSettings'))
@@ -116,10 +121,11 @@ window.homeHub=(()=>{
  function completedLevels(){
   return available.flatMap(world=>{
    const levels=({umrah:umrahWorld,prayer:prayerWorld,prophets:prophetsWorld,seerah:seerahWorld,hijra:hijraWorld})[world].levels
+   const {stages}=gameFor(world).summary()
    return levels.flatMap((entry,index)=>{
-    const flags=gameFor(world).flags(index)
+    const {flags,stars}=stages[index]
     if(!(flags&1))return []
-    return [{world,level:entry.id,index,title:L(list(world)[index]),stars:[1,2,4].filter(bit=>flags&bit).length,flags}]
+    return [{world,level:entry.id,index,title:L(list(world)[index]),stars,flags}]
    })
   })
  }
@@ -143,10 +149,10 @@ window.homeHub=(()=>{
   const rows=available.map(id=>{
    const g=gameFor(id),size=list(id).length
    const missing=list(id).filter((v,i)=>g&&(g.flags(i)&1)&&!(g.flags(i)&2)).map(L)
-   return '<button class="ui-btn ui-secondary hubTrack" data-shelf="'+id+'" data-world="'+id+'"><b>'+worldName(id)+'</b><span dir="auto">'+progressText(stats(id),size)+'</span></button>'+
+   return '<button class="ui-btn ui-secondary hubTrack" data-shelf="'+id+'" data-world="'+id+'"><b>'+worldName(id)+'</b><span dir="auto">'+L(progressLabels.stages)+' '+progressText(stats(id),size)+'</span></button>'+
     (adult&&missing.length?'<small>'+text('help')+' · '+missing.join(' · ')+'</small>':'')
   }).join('')
-  modal(text(adult?'adult':'passport'),'<div class="hubScore">'+svg('star')+number(total())+' '+text('stars')+(adult?' · '+number(Math.floor((data.ms||0)/60000))+' '+text('minutes'):'')+'</div>'+
+  modal(text(adult?'adult':'passport'),'<div class="hubScore">'+svg('star')+L(progressLabels.all)+' '+number(total())+(adult?' · '+number(Math.floor((data.ms||0)/60000))+' '+text('minutes'):'')+'</div>'+
    agePicker+(!adult&&window.wardrobe?'<button class="ui-btn ui-secondary" id="hubCloset">'+wardrobe.icon+L(closetCopy.title)+'</button>':'')+(!adult?button('hubCards','albumTitle','book','ui-secondary'):'')+
    (reviews?button('hubReview','practice','book','ui-primary'):'')+
    (medals?'<div class="firstKeepsake">'+svg('day')+text('teacherMedals')+' · '+number(medals)+'</div>':'')+

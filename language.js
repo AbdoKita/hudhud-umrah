@@ -1182,3 +1182,21 @@ const closetCopy={
  preview:['معاينة الزيّ','Outfit preview'],unavailable:['تعذّر عرض المجسّم هنا. يمكنك حفظ اختيارك.','3D preview unavailable. You can still save your outfit.']
 }
 
+
+const identityCopy={
+ title:['أنا بطل الرحلة','My adventure'], edit:['اسمي وشكلي','My name and avatar'],
+ name:['اسمي','My name'], prompt:['اختَر شكلك في اللعبة','Choose your look'],
+ first:['الاسم الأول (اختياري)','First name (optional)'],hint:['اكتب اسمك هنا','Type your name here'],
+ local:['اسمك محفوظ على الجهاز فقط.','Your name stays on this device.'],
+ save:['احفظ','Save'], begin:['هيا نبدأ','Let’s start'],clear:['استخدم اسم الشخصية','Use character name'],
+ hi:['أهلًا يا ','Hi, '],intro:['اسمع هُدهُد','Hear Hudhud'],choose:['اختَر شخصية أولًا','Choose a character first'],
+ error:['تعذّر الحفظ على هذا الجهاز.','Could not save on this device.']
+}
+
+
+const progressLabels={
+ all:['كل نجومي','All my stars'],stages:['مراحل','Stages'],
+ umrah:['نجوم العمرة','Umrah stars'],prayer:['نجوم الصلاة','Prayer stars'],
+ prophets:['نجوم القصص','Story stars'],seerah:['نجوم السيرة','Seerah stars'],hijra:['نجوم الهجرة','Hijra stars']
+}
+

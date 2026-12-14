@@ -192,8 +192,13 @@ function createWorld() {
  }
 
  // Indexed models authored in Blender. One draw call per landmark.
- const sculptCache={}
+ const sculptCache={},pendingLandmarks=[]
  function landmark(p,key,x,y,z,scale=1,rot=0){
+    // The courtyard and Kaaba are local geometry. Only defer the optional detailed models.
+    if(typeof landmarkData==='undefined'){
+     pendingLandmarks.push([p,key,x,y,z,scale,rot])
+     return
+    }
     if(!sculptCache[key]){
       const [min,range,xyz,indices]=landmarkData[key]
       const bytes=s=>new DataView(Uint8Array.from(atob(s),v=>v.charCodeAt(0)).buffer)
@@ -570,7 +575,14 @@ function createWorld() {
    landmark(k,'door',5.415,2.21,3.75,1,PI/2)
    tower(p,-28,-62)
    flat(p,shadow,0,.011,0,25,25);flat(p,soft,-3,.012,-3,25,27)
-   flat(p,shadow,11.2,.015,.65,4,4)
+   // A contact shadow follows the rectangular marble base, even before the detailed models arrive.
+   const foot=new T.MeshBasicMaterial({transparent:true,depthWrite:false,map:paint(256,256,c=>{
+    c.fillStyle='#33273a';c.shadowColor='#33273a';c.shadowBlur=12;c.fillRect(21,21,214,214)
+   }),opacity:.42})
+   flat(p,foot,0,.017,0,13.5,14.36)
+   const maqamShadow=flat(p,shadow,11.2,.015,.65,4,4)
+   maqamShadow.visible=typeof landmarkData!=='undefined'
+   p.userData.maqamShadow=maqamShadow
    // An opaque marble courtyard keeps the reflected walls from crossing the player.
    const station=group(p,30,0,13);station.rotation.y=-PI/2
    for(let i=-2;i<=2;i++){
@@ -927,7 +939,6 @@ function createWorld() {
  // Render it only while the success card is visible. Leave the active world untouched.
  const qiblaCam=new T.PerspectiveCamera(48,1,.1,245)
  function drawQiblaView(aspect,center){
-  if(typeof landmarkData==='undefined')return false
   if(!groups.haram){groups.haram=haram();groups.haram.visible=false}
   const hidden=[]
   for(const obj of scene.children){
@@ -1011,6 +1022,11 @@ function createWorld() {
    return [-lane*dir,area==='gallery'?(24-48*f)*dir:mode==='enter'?-5.8-9*f:12-18*f,dir===1?PI:0]
  }
  function draw(dt,f,lane,lap,moving,turn=0,free=null,lag=0){
+   if(pendingLandmarks.length&&typeof landmarkData!=='undefined'){
+    for(const args of pendingLandmarks.splice(0))landmark(...args)
+    if(groups.haram?.userData.maqamShadow)groups.haram.userData.maqamShadow.visible=true
+    renderer.shadowMap.needsUpdate=true
+   }
    if(mode==='hajar'){valley(renderer,camera.aspect,lap,dt);return}
    if(story()){story().draw(renderer,camera.aspect,dt);return}
    elapsed+=dt

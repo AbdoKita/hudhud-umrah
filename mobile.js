@@ -81,17 +81,18 @@ const mobile=(()=>{
  const newsKey='fitra.news.'+location.pathname.replace(/index\.html$/,'')
  const sw=hosted&&window.isSecureContext&&navigator.serviceWorker
  let registration,checking=false,lastCheck=0,state='',pending=null,newer=false,applying=false
+ let applyTimer=0,retry=false,reloading=false
  const watched=new WeakSet()
  function atHome(){return !byId('home').hidden&&!pop.open&&!document.hidden}
  function renderRelease(){
   const button=byId('releaseButton'),el=byId('offlineStatus')
-  const available=!!pending||newer
+  const available=!!pending||newer||retry||applying
   button.hidden=false
   button.classList.toggle('hasRelease',available)
   button.disabled=applying
   button.setAttribute('aria-busy',String(applying))
   button.setAttribute('aria-live','polite')
-  button.querySelector('span').textContent=jt(applying?'newsLoading':available?'newsReady':'newsTitle')
+  button.querySelector('span').textContent=jt(applying?'newsLoading':retry?'newsRetry':available?'newsReady':'newsTitle')
   const status=applying?'newsLoading':available?'newsLater':state
   el.hidden=!status
   el.dataset.state=status
@@ -110,24 +111,42 @@ const mobile=(()=>{
    activeVoice=voiceId
   }
  }
+ function confirmReload(){
+  if(!applying||!newer||reloading||!atHome())return
+  reloading=true
+  clearTimeout(applyTimer)
+  // Let the applying state paint first, even when another tab already activated the update.
+  setTimeout(()=>{if(atHome())location.reload();else reloading=false},300)
+ }
  function activateRelease(){
   if(!atHome()||applying)return
-  if(!pending&&!newer){releaseNotes();return}
+  if(!pending&&!newer&&!retry){releaseNotes();return}
   try{sessionStorage.setItem(newsKey,String(version))}catch{}
-  if(newer){location.reload();return}
-  applying=true;renderRelease()
-  const worker=registration?.waiting||pending
-  if(worker?.state==='installed')worker.postMessage({type:'APPLY_RELEASE'})
-  else identifyController()
-  setTimeout(()=>{if(applying)identifyController()},1600)
-  setTimeout(()=>{
-   if(!applying)return
-   applying=false
-   pending=registration?.waiting||null
-   showState('newsInterrupted')
-   if(atHome())byId('releaseButton').querySelector('span').textContent=jt('newsRetry')
-   checkRelease(true)
-  },10000)
+  applying=true;retry=false;renderRelease()
+  const hub=byId('hub')
+  if(hub)hub.inert=true
+  const banner=document.createElement('div')
+  banner.id='updateProgress';banner.setAttribute('role','status')
+  banner.textContent=jt('newsLoading');document.body.append(banner)
+  let requested=null,started=Date.now()
+  function poll(){
+   if(!applying||reloading)return
+   if(newer){confirmReload();return}
+   const worker=registration?.waiting||pending
+   if(worker?.state==='installed'&&worker!==requested){
+    try{worker.postMessage({type:'APPLY_RELEASE'});requested=worker}catch{}
+   }
+   identifyController()
+   if(!worker&&!registration?.installing&&Date.now()-started<1000)checkRelease(true)
+   if(Date.now()-started>15000){
+    applying=false;retry=true;pending=registration?.waiting||null
+    if(hub)hub.inert=false
+    banner.remove();showState('newsInterrupted')
+    return
+   }
+   applyTimer=setTimeout(poll,800)
+  }
+  poll()
  }
  function identifyController(){
   const worker=sw.controller
@@ -137,10 +156,10 @@ const mobile=(()=>{
    channel.port1.close()
    if(worker!==sw.controller||!(event.data>version))return
    newer=true;pending=null
-   if(applying&&atHome())location.reload()
-   else{applying=false;renderRelease()}
+   if(applying)confirmReload()
+   else renderRelease()
   }
-  worker.postMessage({type:'RELEASE_VERSION'},[channel.port2])
+  try{worker.postMessage({type:'RELEASE_VERSION'},[channel.port2])}catch{channel.port1.close();return}
   setTimeout(()=>channel.port1.close(),5000)
  }
  function watch(worker){
@@ -149,7 +168,7 @@ const mobile=(()=>{
   const changed=()=>{
    if(worker.state==='installing')showState(sw.controller?'newsLoading':'wait')
    if(worker.state==='installed'&&sw.controller&&sw.controller!==worker){
-    pending=worker;renderRelease()
+    pending=worker;retry=false;renderRelease()
    }
    if(worker.state==='redundant'){
     if(pending===worker)pending=null
@@ -180,7 +199,9 @@ const mobile=(()=>{
   sw.addEventListener('controllerchange',identifyController)
   window.addEventListener('online',()=>checkRelease(true))
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkRelease()})
-  window.addEventListener('pageshow',()=>checkRelease())
+  window.addEventListener('pageshow',()=>{confirmReload();checkRelease()})
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)confirmReload()})
+  pop.addEventListener('close',confirmReload)
   setInterval(()=>{if(!document.hidden)checkRelease()},30*60*1000)
   showState(sw.controller?'ready':'wait')
   if(navigator.onLine===false&&!sw.controller)showState('nosave')

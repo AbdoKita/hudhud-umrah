@@ -196,3 +196,8 @@ html.a11yCalm .photoFlash{animation:none}
 .profAdd input{min-height:48px;border-radius:14px;border:2px solid #d9e7df;padding:0 14px;font:inherit;font-size:17px}
 .profCard .ui-btn{width:100%}
 #hubKids{width:100%;margin:6px 0}
+/* name.js: «اسمي» */
+#hubMyName{width:auto;flex:none;align-self:center;min-height:40px;padding:6px 14px;font-size:15px;border-radius:999px}
+.nameCard{display:grid;gap:10px;text-align:center;font:800 18px/1.4 body,Arial;color:#056A4A}
+.nameCard input{font:800 26px body,Arial;text-align:center;padding:12px;border-radius:16px;border:3px solid #efb237;background:#fffdf6;color:#113c59}
+.nameNote{margin:6px 0 10px;text-align:center;font-size:14px;color:#455e69}

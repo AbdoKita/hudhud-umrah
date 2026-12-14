@@ -47,7 +47,18 @@ function afterNarration(fn){
  }
  narrationAudio.addEventListener('ended',pendingLine,{once:true})
 }
+let lapVoice=null
+// A new source can be set as soon as the old track is finished, but not before its ended event.
+narrationAudio.addEventListener('ended',()=>{if(narrationAudio.ended)lapVoice=null})
+narrationAudio.addEventListener('playing',()=>{
+ if(!lapVoice||!shortRounds||window.a11ySettings?.state().slow)return
+ if(narrationAudio.duration>roundDuration(stage,lap,true,true)){
+  narrationAudio.preservesPitch=true
+  narrationAudio.playbackRate=1.12
+ }
+})
 function speak(text,backup=false,override=''){
+ lapVoice=null
  const id=++voiceId
  clearTimeout(voiceRetry)
  if(pendingLine){narrationAudio.removeEventListener('ended',pendingLine);pendingLine=null}
@@ -64,6 +75,9 @@ function speak(text,backup=false,override=''){
  const storyClip=story&&(verse||storyPlayer.clip(lang,line)||window.storyRecordings?.[lang]?.[line])
  const clip=override||(introducing?guideClips.choose:storyClip||hajar.clip(text)||journeyClip(text)||guideClips[text])
  if(!backup&&clip){
+   if((stage==='tawaf'||stage==='sai')&&text===normalCue&&!pop.open){
+    lapVoice={stage,lap,clock:0,changed:performance.now()}
+   }
    narrationAudio.src=clip
    // A delayed mobile unlock must not leave the actual narrator muted.
    narrationAudio.muted=false
@@ -241,7 +255,7 @@ function start(fresh=false,selection=null){
  }
  active=true;document.body.classList.add('umrahPlaying');$('home').hidden=true;$('game').hidden=$('tour').hidden=homeButton.hidden=false;chime()
  if(d){playerChoice.select(playerChoice.current()||d.playerId);companions=d.companions;go(d.stage,d.lap,d.f,d.hajar,d.echoStep);journey.restorePanel()}
- else {companions=[];go('choose')}
+ else {companions=[];go(window.childName?.chosen()?'family':'choose')}
 }
 $('start').onclick=()=>start()
 $('restart').onclick=()=>{
@@ -447,8 +461,8 @@ $('walkRight').onclick=()=>moveArrow(1)
 let shortRounds=true
 try{shortRounds=localStorage.getItem('fitra.shortRounds')!=='off'}catch{}
 function roundDuration(which,n,audioOn,short){
- // Seven full legs. Allow more time for the first instruction and use the same pace with or without audio.
- if(short)return which==='tawaf'?(n===0?8:5.5):(n===0?7:4.4)
+ // Base walking time. The current clip can extend only the part still being walked.
+ if(short)return which==='tawaf'?(n===0?5.4:3.9):(n===0?4.6:3.3)
  return which==='tawaf'?(audioOn&&n===0?14:12):(audioOn&&n===0?12:9)
 }
 function setInputMode(mode){
@@ -769,12 +783,12 @@ function certificate(){
   const line=new SpeechSynthesisUtterance(certificateFields.congratulate[+english]+n+'!')
   line.voice=localVoice;line.lang=localVoice.lang;synth.speak(line)
  }
- input.onchange=cheer
+ input.onchange=()=>{childName.set(input.value);cheer()}
  input.value=name
  const paint=()=>{
   const n=input.value.replace(/[<>]/g,'').trim().slice(0,24),url=drawCertificate(n,hero)
   img.src=url;save.href=url;save.download=(n?n+' - ':'')+tr('رحلتي للعمرة.png')
-  try{n?localStorage.setItem(childNameKey,n):localStorage.removeItem(childNameKey)}catch{}
+  if(input.isConnected)childName.set(n)
  }
  let wait;input.oninput=()=>{clearTimeout(wait);wait=setTimeout(paint,180)}
  input.onkeydown=e=>{if(e.key==='Enter')input.blur()}
@@ -882,6 +896,17 @@ document.addEventListener('visibilitychange',()=>{
 })
 window.addEventListener('pagehide',()=>{speak('');save()})
 // Track the extra distance beyond Grandpa's place in the group, in scene units.
+function remainingLapVoice(){
+ const line=lapVoice,a=narrationAudio
+ if(!line||line.stage!==stage||line.lap!==lap||!sound)return 0
+ const now=performance.now()
+ if(a.currentTime!==line.clock){line.changed=now;line.clock=a.currentTime}
+ // An unavailable recording must never strand the walker, including on a weak connection.
+ if(now-line.changed>2500){lapVoice=null;return 0}
+ if(a.ended||a.paused)return now-line.changed<320?.06:0
+ if(!Number.isFinite(a.duration))return .5
+ return Math.max(.02,a.duration-a.currentTime)/Math.max(.1,a.playbackRate)
+}
 function elderPace(dt,speed){
  const length=stage==='tawaf'?97.39:48
  const base=1/roundDuration(stage,lap,false,shortRounds)
@@ -923,10 +948,15 @@ function update(dt){
  inGreen=green
  const duration=stage==='approach'?(sound?10:5):stage==='align'?(sound?10:4):roundDuration(stage,lap,sound,shortRounds)
  const faster=gender==='boy'&&(green||stage==='tawaf'&&lap<3)
- const rate=speed*(faster?1.18:1)/duration
+ const natural=speed*(faster?1.18:1)/duration
+ const remaining=remainingLapVoice()
+ const rate=remaining>0?Math.min(natural,(1-f)/(remaining+.04)):natural
  const pace=withGrandpa?elderPace(dt,rate):rate
  if(!pace)return false
  f+=dt*pace
+ // Only the real audio clock advances the final boundary. Multiple physics steps can
+ // run in a single frame on a slow phone, while audio.currentTime remains unchanged.
+ if(lapVoice&&remaining>0)f=Math.min(f,.99999)
  if(f>=1){
    f=0;lane=arrowLane=0;world.center()
    if(stage==='approach'){go('enter');return false}
@@ -965,7 +995,7 @@ function frame(now){
  let moving=false
  if(walking()){
   const original=stage
-  let remaining=Math.min(elapsed,.45)
+  let remaining=Math.min(elapsed,1)
   while(remaining>0&&stage===original&&!pop.open){
    const part=Math.min(.1,remaining)
    moving=update(part);remaining-=part
@@ -990,7 +1020,7 @@ function presentAcademy(){
   if(!splash.isConnected)return
   clearTimeout(timer)
   splash.remove()
-  const ready=()=>{mainPanel.inert=false;mobile.afterWelcome()}
+  const ready=()=>{mainPanel.inert=false;mobile.afterWelcome();window.childName?.welcome(firstVisit)}
   if(!firstVisit||!window.homeHub?.firstStar(ready))ready()
  }
  if(returning){

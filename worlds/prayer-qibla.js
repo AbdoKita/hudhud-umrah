@@ -55,6 +55,10 @@ storyScenes.qibla=(T,{drawQiblaView}={})=>{
  const tx=()=>prayerText.qibla[api.en()?'en':'ar']
  const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a))
  let rep=0,tip,progress,elapsed=0,lastHint='',cardEl
+ let turnPointer=null
+ function stopTurn(){
+  clearTimeout(rep);turnPointer=null
+ }
  function place(){
   hold=0;drag=null;elapsed=0;api.save(round)
   target=targets[round];heading=starts[round];won=false;show=round===0?1:0
@@ -63,7 +67,7 @@ storyScenes.qibla=(T,{drawQiblaView}={})=>{
   jewel.position.set(Math.sin(target)*3.12,.56,-Math.cos(target)*3.12)
  }
  function card(){
-  clearTimeout(rep);api.say(won?(round===2?'end':'found'):'city'+round)
+  stopTurn();api.say(won?(round===2?'end':'found'):'city'+round)
   const s=tx(),en=api.en();ui.clear();ui.dir(en);compass.visible=!won;lastHint='';tip=progress=null
   if(won){
    const last=round>=2
@@ -87,45 +91,51 @@ storyScenes.qibla=(T,{drawQiblaView}={})=>{
   for(const [label,aria,d] of [['↺',s.left,-1],['↻',s.right,1]]){
    const b=K.el('button','pa-btn round',label);b.setAttribute('aria-label',aria)
    // One step per tap. Holding repeats only after a deliberate pause.
-   let pointer=null
+   b.style.touchAction='none'
    const go=()=>{
     if(won||!b.isConnected||pop.open||document.hidden)return false
-    elapsed=Math.max(3,elapsed);heading+=d*rad(8)
+    drag=null;hold=0;elapsed=Math.max(3,elapsed);heading=wrap(heading+d*rad(8))
     // Do not let a burst of taps skip a successful bearing between render frames.
     if(Math.abs(wrap(target-heading))<rad(9)){win();return false}
     return true
    }
    const release=e=>{
-    if(pointer!==e.pointerId)return
-    pointer=null;clearTimeout(rep)
+    if(turnPointer===e.pointerId)stopTurn()
    }
    b.onpointerdown=e=>{
-    if(!e.isPrimary||e.button!==0||pointer!==null)return
-    e.preventDefault();b.setPointerCapture(e.pointerId);pointer=e.pointerId;clearTimeout(rep)
-    const repeat=()=>{if(pointer!==null&&go())rep=setTimeout(repeat,115)}
-    if(go())rep=setTimeout(repeat,380)
+    if(e.button!==0||won||!b.isConnected)return
+    // Each finger lands one step, including overlapping taps. Only the latest can repeat.
+    e.preventDefault();stopTurn()
+    const pointer=turnPointer=e.pointerId
+    if(b.setPointerCapture&&b.isConnected&&b.hasPointerCapture?.(pointer)===false){
+     try{b.setPointerCapture(pointer)}catch{}
+    }
+    const repeat=()=>{if(turnPointer===pointer&&go())rep=setTimeout(repeat,115)}
+    if(go())rep=setTimeout(repeat,400)
    }
    b.onpointerup=b.onpointercancel=b.onlostpointercapture=release
-   b.onclick=e=>{if(e.detail===0)go()}
+   b.onclick=e=>{if(!e.pointerType&&e.detail===0)go()}
    row.append(b)
   }
   ui.box.append(c,row)
  }
  function win(){
   if(won)return
-  clearTimeout(rep);drag=null;won=true;heading=target;chime([523,659,784]);card()
+  stopTurn();drag=null;won=true;heading=target;chime([523,659,784]);card()
  }
- const down=e=>{if(won)return;drag={x:e.clientX,h:heading,id:e.pointerId}}
+ const down=e=>{if(won)return;stopTurn();drag={x:e.clientX,h:heading,id:e.pointerId}}
  const move=e=>{if(!drag||e.pointerId!==drag.id)return;heading=drag.h+(e.clientX-drag.x)*.008}
  const up=e=>{if(drag&&e.pointerId===drag.id)drag=null}
  return {
   start(a){
    api=a;ui=K.ui(api);ui.box.classList.add('split');round=a.step;finished=false;place();paint(tx().dirs);card()
+   addEventListener('blur',stopTurn);document.addEventListener('visibilitychange',stopTurn)
    const cv=api.canvas;cv?.addEventListener('pointerdown',down);addEventListener('pointermove',move);addEventListener('pointerup',up);addEventListener('pointercancel',up)
   },
   refresh(){if(!api||!ui)return;paint(tx().dirs);card()},
   stop(){
-   clearTimeout(rep);clearTimeout(timer);drag=null;ui?.remove();ui=null
+   stopTurn();removeEventListener('blur',stopTurn);document.removeEventListener('visibilitychange',stopTurn)
+   clearTimeout(timer);drag=null;ui?.remove();ui=null
    api?.canvas?.removeEventListener('pointerdown',down);removeEventListener('pointermove',move);removeEventListener('pointerup',up);removeEventListener('pointercancel',up)
   },
   draw(renderer,aspect,dt){

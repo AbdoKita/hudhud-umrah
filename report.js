@@ -44,9 +44,8 @@ window.parentReport=(()=>{
    const g=playableWorlds?.[id];let levels=[]
    try{levels=w.levels()||[]}catch{}
    if(!g||!levels.length)continue
-   const done=levels.map((_,i)=>{try{return !!(g.flags(i)&1)}catch{return false}})
-   const count=done.filter(Boolean).length,next=done.indexOf(false)
-   const stars=levels.reduce((s,_,i)=>{let f=0;try{f=g.flags(i)}catch{};return s+(f&1?1:0)+(f&2?1:0)+(f&4?1:0)},0)
+   const {stages,completed:count,stars}=g.summary()
+   const done=stages.map(s=>s.done),next=done.indexOf(false)
    list.push({id,name:pick(w.name),levels,done,count,size:levels.length,next:next<0?'':pick(levels[next]),stars,
     last:done.lastIndexOf(true)>=0?pick(levels[done.lastIndexOf(true)]):''})
   }

@@ -39,7 +39,7 @@ window.prayerWorld=(()=>{
   const id=levels[i].id,d=load(),p=d[id]
   const child=playerChoice.current()||(Object.hasOwn(players,d.wudu?.id)?d.wudu.id:'adam')
   const step=Number.isInteger(p?.step)&&p.step>=0&&p.step<[15,8,3][i]?p.step:0
-  if(!i&&(!quick||!p))enter.click()
+  if(!i&&(!quick||!p)&&!window.childName?.chosen())enter.click()
   else begin(id,child,step)
   return true
  }
