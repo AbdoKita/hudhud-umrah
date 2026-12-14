@@ -828,10 +828,10 @@ function createWorld() {
     const slide=mode==='sai'?(segment%2?-1:1)*offset:offset
     const [x,z,rot]=path(u,lane*.75+slide,segment)
     const before=a.root.position,distance=Math.hypot(x-before.x,z-before.z)
-    const pace=grandpa?8:12
-    const fraction=!dt||distance>5||distance<.001?1:Math.min(1,pace*dt/distance)
-    before.x+=(x-before.x)*fraction;before.z+=(z-before.z)*fraction
-    a.phase+=Math.min(distance,dt*pace)*(grandpa?1.26:1.65)
+    // Path progress already includes the child's speed, the turn and Grandpa's
+    // intentional lag. Limit the stride animation only, never the distance travelled.
+    before.set(x,0,z)
+    a.phase+=Math.min(distance,dt*(grandpa?5.8:7.2))*(grandpa?1.26:1.65)
     const step=Math.min(1,distance*18)*sin(a.phase)
     a.root.rotation.y=rot
     a.body.position.y=.028*Math.abs(step)
@@ -1085,7 +1085,17 @@ function createWorld() {
     eye.set(0,1.44,dist);target.set(0,aim,0)
    }else if(mode==='finish'){
     pos.set(0,0,-26);eye.set(0,1.6,-21.7);target.set(0,1.12,-26)
-   }else if(mode==='stone'||mode==='arrival'||mode==='done'){pos.set(portrait?17.1:16,0,portrait?20.17:21.1);kid.root.rotation.y=PI+.75;eye.set(26.25,portrait?3.95:2.14,28.16);target.set(0,portrait?5.7:6.33,0) }else if(mode==='pray'){
+   }else if(mode==='stone'||mode==='arrival'||mode==='done'){
+    pos.set(portrait?17.1:16,0,portrait?20.17:21.1)
+    kid.root.rotation.y=PI+.75
+    eye.set(26.25,portrait?3.95:2.14,28.16);target.set(0,portrait?5.7:6.33,0)
+    if(mode==='done'){
+     // Frame the family above the certificate controls, independent of writing direction.
+     const back=portrait?2.35:1.8
+     pos.x-=back*.68;pos.z-=back*.73
+     target.y-=portrait?1.25:.65
+    }
+   }else if(mode==='pray'){
     pos.set(20,0,1.22);kid.root.rotation.y=-PI/2-.06
     eye.set(26,2.86,2.85);target.set(13,1.55,.1)
    }else{

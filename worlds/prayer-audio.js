@@ -1,3 +1,7 @@
+// ar421–ar426 are excerpts of "The Adhan - Muslim Call to Prayer" by Aaqib Azeez (Atcovi).
+// https://commons.wikimedia.org/wiki/File:The_Adhan_-_Muslim_Call_to_Prayer_-_Aaqib_Azeez.mp3
+// File license panel: CC0 1.0. Credit retained. Trimmed, level adjusted, re-encoded.
+// Audio excerpts only: CC BY-SA 4.0 https://creativecommons.org/licenses/by-sa/4.0/
 const prayerAudio={
  "ar": {
   "facts0": "voice/ar400.mp3",

@@ -111,3 +111,20 @@ html[lang=en] #choices .friendBadge.hakim{translate:-50% 0}
  #choices .friendBadge.hakim{inset-inline-start:2%;min-width:0;padding:3px 8px}
  #choices .hakim img{height:15vh}
 }
+
+/* Hakim hands over the certificate inside the action row. He never floats over the child. */
+#game #choices[data-step=done]{gap:10px;bottom:max(var(--bottom,14px),3vh);align-items:center}
+#game #choices[data-step=done] button{min-height:46px;padding:7px 15px;font-size:clamp(16px,2.3vmin,21px)}
+#game #choices[data-step=done] button.sunrise{gap:8px;padding-block:5px}
+#game #choices[data-step=done] button.sunrise img{height:clamp(43px,7vmin,64px);width:auto;pointer-events:none}
+@media (max-width:600px) and (orientation:portrait){
+ #game #choices[data-step=done]{width:min(86%,358px);display:grid;grid-template-columns:1.35fr 1fr;gap:10px}
+ #game #choices[data-step=done] button{max-width:none;padding-inline:6px;font-size:16px}
+ #game #choices[data-step=done] button.sunrise{grid-column:1/-1;font-size:19px}
+}
+@media (max-height:490px) and (orientation:landscape){
+ #game #choices[data-step=done]{flex-wrap:nowrap;gap:7px}
+ #game #choices[data-step=done] button{padding:5px 10px;font-size:15px;line-height:1.1}
+ #game #choices[data-step=done] button.sunrise img{height:35px}
+}
+

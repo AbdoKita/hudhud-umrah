@@ -47,7 +47,7 @@ function afterNarration(fn){
  }
  narrationAudio.addEventListener('ended',pendingLine,{once:true})
 }
-let lapVoice=null
+let lapVoice=null,deviceLap=null
 // A new source can be set as soon as the old track is finished, but not before its ended event.
 narrationAudio.addEventListener('ended',()=>{if(narrationAudio.ended)lapVoice=null})
 narrationAudio.addEventListener('playing',()=>{
@@ -58,7 +58,7 @@ narrationAudio.addEventListener('playing',()=>{
  }
 })
 function speak(text,backup=false,override=''){
- lapVoice=null
+ lapVoice=deviceLap=null
  const id=++voiceId
  clearTimeout(voiceRetry)
  if(pendingLine){narrationAudio.removeEventListener('ended',pendingLine);pendingLine=null}
@@ -111,6 +111,11 @@ function speak(text,backup=false,override=''){
  u.pitch=story ? .9 : 1.06
  u.onerror=e=>{if(id===voiceId&& !['interrupted','canceled'].includes(e.error))voiceMissing=true}
  u.onstart=()=>{if(id===voiceId)voiceMissing=false}
+ if(text===normalCue&&!pop.open&&(stage==='tawaf'||stage==='sai')){
+   // Only this lap's speech can affect walking. Some device voices miss their end event.
+   deviceLap={stage,lap,until:performance.now()+20000}
+   u.onend=()=>{if(id===voiceId)deviceLap=null}
+ }
  synth.speak(u)
 }
 function chime(notes=[660,880]){
@@ -462,7 +467,8 @@ let shortRounds=true
 try{shortRounds=localStorage.getItem('fitra.shortRounds')!=='off'}catch{}
 function roundDuration(which,n,audioOn,short){
  // Base walking time. The current clip can extend only the part still being walked.
- if(short)return which==='tawaf'?(n===0?5.4:3.9):(n===0?4.6:3.3)
+ // Short, but long enough for the lap's spoken reminder (about 6-7 s) to finish naturally.
+ if(short)return which==='tawaf'?(n===0?8:6.5):(n===0?7:5.5)
  return which==='tawaf'?(audioOn&&n===0?14:12):(audioOn&&n===0?12:9)
 }
 function setInputMode(mode){
@@ -615,6 +621,7 @@ function go(next,round=0,progress=0,valleySave,repetitions=0){
  }
  const girl=gender==='girl'
  const [,name,n]=steps.find(([s])=>s===stage)
+ $('map').removeAttribute('aria-label')
  $('map').innerHTML=icon('map')+name
  stepBack()
  $('choices').replaceChildren();$('choices').classList.toggle('cast',stage==='choose')
@@ -630,7 +637,8 @@ function go(next,round=0,progress=0,valleySave,repetitions=0){
  $('speak').firstElementChild.src=stage==='hajar'?friendImages.hakim:originalBird
  if(stage==='hajar'){
   $('speak').title=$('speak').ariaLabel=journeyText.listen[0]
-  $('map').innerHTML=icon('map')+journeyText.short[0]
+  $('map').innerHTML=icon('map')
+  $('map').setAttribute('aria-label',journeyText.short[0])
  }
  $('game').classList.toggle('story',stage==='hajar')
  switch(stage){
@@ -723,7 +731,11 @@ function go(next,round=0,progress=0,valleySave,repetitions=0){
    break
  }
  if(questions.has(stage)&&(stage!=='hajar'||lap===4))$('choices').append(friendBadge())
- if(stage==='done')$('choices').append(friendBadge('hakim'))
+ if(stage==='done'){
+  const portrait=new Image()
+  portrait.src=friendImages.hakim;portrait.alt=friendsCopy.hakim
+  $('choices').firstElementChild.prepend(portrait)
+ }
  updateBar();save();world.draw(0,f,lane,lap,false)
 }
 
@@ -898,6 +910,7 @@ window.addEventListener('pagehide',()=>{speak('');save()})
 // Track the extra distance beyond Grandpa's place in the group, in scene units.
 function remainingLapVoice(){
  const line=lapVoice,a=narrationAudio
+ if(!line&&sound&&deviceLap?.stage===stage&&deviceLap.lap===lap&&synth?.speaking&&performance.now()<deviceLap.until)return .5
  if(!line||line.stage!==stage||line.lap!==lap||!sound)return 0
  const now=performance.now()
  if(a.currentTime!==line.clock){line.changed=now;line.clock=a.currentTime}
@@ -956,7 +969,7 @@ function update(dt){
  f+=dt*pace
  // Only the real audio clock advances the final boundary. Multiple physics steps can
  // run in a single frame on a slow phone, while audio.currentTime remains unchanged.
- if(lapVoice&&remaining>0)f=Math.min(f,.99999)
+ if(remaining>0)f=Math.min(f,.99999)
  if(f>=1){
    f=0;lane=arrowLane=0;world.center()
    if(stage==='approach'){go('enter');return false}
