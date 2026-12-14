@@ -170,6 +170,7 @@ function save(){
 }
 function home(){
  clearEntry();clearTimeout(restore);document.body.classList.remove('umrahPlaying')
+ $('map').classList.remove('tightMap');if($('stepBack'))$('stepBack').hidden=true
  globalThis.homeHub?.leave()
  globalThis.prayerWorld?.stop()
  hajar.hide()
@@ -278,6 +279,7 @@ function celebrateAnswer(button,next){
  clearTimeout(restore)
  if(stage==='clothes'){world.set('miqat',gender,undefined,playerId,companions);$('game').classList.add('outfitOn')}
  praiseNext=next
+ if($('stepBack'))$('stepBack').disabled=true
  for(const b of $('choices').querySelectorAll('button'))b.disabled=true
  button.classList.add('aqua','j-right')
  burstFrom(button,20)
@@ -364,6 +366,7 @@ function toggleLanguage(){
  if(globalThis.prayerWorld?.playing()){prayerWorld.refresh();return}
  if(globalThis.storyPlayer?.playing()){storyPlayer.refresh();return}
  if(!active||free)return
+ stepBack()
  if(stage==='choose')showIntro()
  else if(praiseNext){
   speak(friendsCopy.praise)
@@ -445,12 +448,59 @@ function crossGate(){
  if(entryTime)return
  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return go('arrival')
  clearInputs();entryTime=1.38
+ if($('stepBack'))$('stepBack').disabled=true
  $('game').classList.add('throughGate')
  $('choices').replaceChildren();$('guide').hidden=true
 }
 function clearEntry(){
  entryTime=0
  if($('game').classList.contains('throughGate')){$('game').classList.remove('throughGate');$('guide').hidden=false}
+}
+// Step back (Claude): one fixed button next to the map chip returns to the step before
+// inside the current stage. Hidden on a stage's first step: the map chip beside it covers that.
+function placeStepBack(){
+ const b=$('stepBack'),m=$('map');if(!b||b.hidden||!m.getClientRects().length)return
+ if(!active||free||!b.getClientRects().length)return
+ m.classList.remove('tightMap')
+ b.classList.remove('iconBack')
+ const tools=$('tools').getBoundingClientRect(),guide=$('guide').getBoundingClientRect()
+ let r=m.getBoundingClientRect()
+ const onRight=r.left+r.width/2>innerWidth/2
+ const needed=()=>onRight?r.left-Math.max(tools.right,guide.top<r.bottom?guide.right:0)-12:
+    Math.min(tools.left,guide.top<r.bottom?guide.left:innerWidth)-r.right-12
+ if(needed()<b.offsetWidth)b.classList.add('iconBack')
+ if(needed()<b.offsetWidth){
+  m.classList.add('tightMap')
+  r=m.getBoundingClientRect()
+ }
+ const below=needed()<b.offsetWidth
+ b.style.top=(below?r.bottom+8:r.top)+'px'
+ b.style.height=Math.max(44,r.height)+'px'
+ b.style.left=(onRight?(below?r.right:r.left-6)-b.offsetWidth:below?r.left:r.right+6)+'px'
+}
+function stepBack(){
+ let b=$('stepBack')
+ if(!b){
+  b=document.createElement('button');b.id='stepBack';b.className='chip';$('map').after(b)
+  b.onclick=()=>{
+   const p=b.dataset.prev
+   if(!active||free||praiseNext||entryTime||pop.open||b.hidden||b.disabled||!p||b.dataset.from!==stage)return
+   b.disabled=true
+   // The child can revisit the final circuit without losing six completed laps.
+   go(p,p==='tawaf'?6:0)
+  }
+  addEventListener('resize',placeStepBack)
+  document.fonts?.ready.then(placeStepBack)
+ }
+ const level=umrahWorld.levels.find(l=>l.steps.includes(stage)),k=level?level.steps.indexOf(stage):-1
+ $('map').classList.remove('tightMap')
+ b.disabled=!!(praiseNext||entryTime);b.dataset.from=stage
+ b.dataset.prev=k>0?level.steps[k-1]:''
+ b.hidden=!level||k<1
+ const label=journeyText.back[english?1:0]
+ b.title=label;b.setAttribute('aria-label',label)
+ b.innerHTML='<span dir="ltr" aria-hidden="true">'+(english?'‹':'›')+'</span><b>'+label+'</b>'
+ requestAnimationFrame(placeStepBack)
 }
 function go(next,round=0,progress=0,valleySave,repetitions=0){
  clearEntry();clearTimeout(restore);stoneTap=null;drag=null
@@ -469,6 +519,7 @@ function go(next,round=0,progress=0,valleySave,repetitions=0){
  const girl=gender==='girl'
  const [,name,n]=steps.find(([s])=>s===stage)
  $('map').innerHTML=icon('map')+name
+ stepBack()
  $('choices').replaceChildren();$('choices').classList.toggle('cast',stage==='choose')
  $('choices').classList.toggle('familyPicker',stage==='family')
  elderGap=0;waiting=false;matchedPace=false
