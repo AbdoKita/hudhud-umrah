@@ -31,6 +31,8 @@ function refresh(){
 }
 refresh();synth?.addEventListener('voiceschanged',refresh)
 const narrationAudio=new Audio()
+const playEffects=new Set()
+function stopEffects(){for(const node of playEffects)try{node.stop()}catch{}playEffects.clear()}
 let guideClips=english?narrationEn:narration
 let currentCue='',normalCue='',voiceRetry=0
 function speak(text,backup=false,override=''){
@@ -38,6 +40,7 @@ function speak(text,backup=false,override=''){
  clearTimeout(voiceRetry)
  $('speak').classList.remove('needsTap')
  synth?.cancel();narrationAudio.pause()
+ if(!text)stopEffects()
  if(!sound||!text)return
  const lang=english?'en':'ar',intro=hudhudIntro[lang]
  const story=!!globalThis.storyPlayer?.playing()&&!pop.open
@@ -94,7 +97,7 @@ function chime(notes=[660,880]){
 }
 function setSound(enabled){
  sound=enabled;$('sound').innerHTML=icon(sound?'sound':'mute');$('sound').setAttribute('aria-label',sound?'كتم الصوت':'تشغيل الصوت')
- if(!sound)speak('')
+ if(!sound){stopEffects();speak('')}
  else if(globalThis.prayerWorld?.playing())prayerWorld.refresh()
  else {chime();if((active&&!free)||globalThis.storyPlayer?.playing())speak(praiseNext?friendsCopy.praise:currentCue)}
  if(praiseNext)waitForNoor()
@@ -107,7 +110,7 @@ $('full').onclick=async()=>{
 const pop=$('popup')
 function modal(title,contents,kind=''){
  if(praiseNext)finishPraise()
- clearInputs();speak('');$('heading').textContent=title;pop.className=kind;$('content').innerHTML=contents
+ clearTimeout(restore);clearInputs();speak('');$('heading').textContent=title;pop.className=kind;$('content').innerHTML=contents
  if(!pop.open)pop.showModal()
 }
 $('close').onclick=()=>{$('content').replaceChildren();pop.close()}
@@ -163,9 +166,10 @@ function saved(){
 }
 function save(){
  if(!active||free)return
- try{localStorage.setItem(key,JSON.stringify({stage,gender,playerId,companions,lap,f,hajar:stage==='hajar'?hajar.snapshot():undefined,run:journey.snapshot()}))}catch{}
+ try{localStorage.setItem(key,JSON.stringify({stage,gender,playerId,companions,lap,f,echoStep:stage==='talbiya'?echoStep:undefined,hajar:stage==='hajar'?hajar.snapshot():undefined,run:journey.snapshot()}))}catch{}
 }
 function home(){
+ clearEntry();clearTimeout(restore);document.body.classList.remove('umrahPlaying')
  globalThis.homeHub?.leave()
  globalThis.prayerWorld?.stop()
  hajar.hide()
@@ -173,6 +177,7 @@ function home(){
  cancelPraise()
  save();clearInputs();active=false;speak('')
  if(pop.open)pop.close()
+ delete $('choices').dataset.step
  $('home').hidden=false;$('game').hidden=$('view').hidden=$('tour').hidden=homeButton.hidden=true
  const d=saved(),resume=d&&d.stage!=='choose'&&(d.stage!=='done'||d.run?.pending)
  $('start').innerHTML=icon('play')+(resume?'أكمل الرحلة':'ابدأ الرحلة')
@@ -200,8 +205,8 @@ function start(fresh=false,selection=null){
   modal('العرض ثلاثي الأبعاد غير متاح','<p>تحتاج اللعبة إلى WebGL. جرّب متصفحًا حديثًا مع تشغيل تسريع الرسومات. يمكنك استكشاف الصور من القائمة الرئيسية.</p>')
   return
  }
- active=true;$('home').hidden=true;$('game').hidden=$('tour').hidden=homeButton.hidden=false;chime()
- if(d){playerId=d.playerId;companions=d.companions;gender=d.gender;go(d.stage,d.lap,d.f,d.hajar);journey.restorePanel()}
+ active=true;document.body.classList.add('umrahPlaying');$('home').hidden=true;$('game').hidden=$('tour').hidden=homeButton.hidden=false;chime()
+ if(d){playerId=d.playerId;companions=d.companions;gender=d.gender;go(d.stage,d.lap,d.f,d.hajar,d.echoStep);journey.restorePanel()}
  else {companions=[];go('choose')}
 }
 $('start').onclick=()=>start()
@@ -266,11 +271,12 @@ function waitForNoor(){
 function finishPraise(){
  const next=praiseNext
  cancelPraise()
- if(next&&active&&!free)journey.advance(next)
+ if(next&&active&&!free){if(stage==='enter'&&next==='arrival')crossGate();else journey.advance(next)}
 }
 function celebrateAnswer(button,next){
  if(praiseNext)return
  clearTimeout(restore)
+ if(stage==='clothes'){world.set('miqat',gender,undefined,playerId,companions);$('game').classList.add('outfitOn')}
  praiseNext=next
  for(const b of $('choices').querySelectorAll('button'))b.disabled=true
  button.classList.add('aqua','j-right')
@@ -288,8 +294,17 @@ function answer(label,to,cls=''){
   else journey.advance(to)
  }
  $('choices').append(b)
+ return b
 }
-function retry(label,hint){answer(label,()=>{journey.miss();guide(hint,true)})}
+function retry(label,hint){
+ const b=answer(label,()=>{
+  journey.miss();guide(hint,true)
+  b.classList.add('retryChoice')
+  b.setAttribute('aria-invalid','true')
+  for(const other of $('choices').querySelectorAll('button:not(.retryChoice)'))if(other!==b)other.classList.add('tryInstead')
+ })
+ return b
+}
 function ask(title,msg){$('title').textContent=title;guide(msg)}
 const defaultReplay=$('speak').title,originalBird=$('speak').firstElementChild.src
 function portraitCard(id,profile,action){
@@ -356,7 +371,90 @@ function toggleLanguage(){
  }else speak(currentCue)
 }
 $('lang').onclick=toggleLanguage
-function go(next,round=0,progress=0,valleySave){
+// The primary walking action stays visible. Other input modes are opt-in.
+let inputMode='hold',cameraHint,entryTime=0,echoStep=0,stoneTap=null
+try{const m=localStorage.getItem('fitra.walkMode');if(['hold','joystick','companion'].includes(m))inputMode=m}catch{}
+const options=document.createElement('button'),hint=document.createElement('span')
+options.id='playTools';options.type='button'
+options.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h4m4 0h10M3 12h10m4 0h4M3 18h6m4 0h8"/><circle cx="9" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="11" cy="18" r="2"/></svg>'
+options.setAttribute('aria-label',playHelp.gear[0]);options.title=playHelp.gear[0]
+$('tools').append(options)
+hint.id='turnHint';hint.textContent=playHelp.swipe[0];$('controls').append(hint)
+function setInputMode(mode){
+ inputMode=mode
+ $('game').dataset.control=mode
+ $('game').classList.toggle('walkingNow',walking())
+ clearTimeout(cameraHint);hint.hidden=!walking()
+ if(!hint.hidden)cameraHint=setTimeout(()=>hint.hidden=true,4600)
+}
+options.onclick=()=>{
+ if(!active||free||praiseNext||entryTime)return
+ const kinds=['hold','joystick','companion']
+ const controls=walking()?kinds.map(m=>'<button data-method="'+m+'" aria-pressed="'+(inputMode===m)+'">'+playHelp[m][0]+'</button>').join(''):''
+ modal(playHelp.gear[0],controls+'<button id="changeFull">'+$('full').getAttribute('aria-label')+'</button>'+(walking()?'<button id="changeView">'+$('view').getAttribute('aria-label')+'</button>':'')+'<button id="panoParent">'+$('tour').getAttribute('aria-label')+'</button>','playSettings')
+ for(const b of pop.querySelectorAll('[data-method]'))b.onclick=()=>{
+  clearInputs();setInputMode(b.dataset.method)
+  try{localStorage.setItem('fitra.walkMode',inputMode)}catch{}
+  pop.close()
+ }
+ $('changeFull').onclick=()=>{pop.close();$('full').click()}
+ if($('changeView'))$('changeView').onclick=()=>{pop.close();$('view').click()}
+ $('panoParent').onclick=()=>{pop.close();tourImages()}
+}
+function echoTalbiya(){
+ const choices=$('choices')
+ choices.replaceChildren()
+ if(echoStep>=4){answer(playHelp.next[0],'approach','sunrise');return}
+ const info=document.createElement('div')
+ info.className='echoPrompt';info.textContent=playHelp.repeat[0]
+ const beads=document.createElement('div')
+ beads.className='echoBeads';beads.dir='ltr'
+ for(let j=0;j<4;j++){
+  const bead=document.createElement('b')
+  bead.className=j<echoStep?'lit':j===echoStep?'pulse':''
+  beads.append(bead)
+ }
+ choices.append(info,beads)
+ const chunk=answer(playHelp.pieces[echoStep][0],()=>{
+  if(!chunk.isConnected)return
+  burstFrom(chunk,8);echoStep++;echoTalbiya();save()
+ },'sunrise echoWord')
+}
+let footClock=0,roomClock=0,noiseBuffer
+function walkingSound(dt,moving){
+ if(!sound||!ctx||ctx.state!=='running'||!walking()||pop.open||document.hidden)return
+ if(!noiseBuffer){
+  noiseBuffer=ctx.createBuffer(1,Math.floor(ctx.sampleRate*2),ctx.sampleRate)
+  const a=noiseBuffer.getChannelData(0)
+  for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1
+ }
+ const hush=(span,volume,pitch,attack)=>{
+  const src=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),gain=ctx.createGain(),t=ctx.currentTime
+  src.buffer=noiseBuffer;filter.type='lowpass';filter.frequency.value=pitch
+  gain.gain.setValueAtTime(.00001,t);gain.gain.linearRampToValueAtTime(volume,t+attack)
+  gain.gain.exponentialRampToValueAtTime(.00001,t+span)
+  src.connect(filter).connect(gain).connect(ctx.destination);src.start(t);src.stop(t+span)
+  playEffects.add(src);src.onended=()=>{playEffects.delete(src);src.disconnect();filter.disconnect();gain.disconnect()}
+ }
+ roomClock-=dt
+ if(roomClock<=0){roomClock=1.46;hush(1.94,.019,640,.81)}
+ if(moving&&(footClock-=dt)<=0){footClock=.345;hush(.17,.077,540+Math.random()*190,.013)}
+}
+function crossGate(){
+ if(entryTime)return
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches)return go('arrival')
+ clearInputs();entryTime=1.38
+ $('game').classList.add('throughGate')
+ $('choices').replaceChildren();$('guide').hidden=true
+}
+function clearEntry(){
+ entryTime=0
+ if($('game').classList.contains('throughGate')){$('game').classList.remove('throughGate');$('guide').hidden=false}
+}
+function go(next,round=0,progress=0,valleySave,repetitions=0){
+ clearEntry();clearTimeout(restore);stoneTap=null;drag=null
+ echoStep=Number.isInteger(repetitions)?clamp(repetitions,0,4):0
+ $('game').classList.remove('outfitOn')
  globalThis.homeHub?.remember('umrah')
  hajar.prepare(next,round,valleySave)
  cancelPraise()
@@ -375,7 +473,10 @@ function go(next,round=0,progress=0,valleySave){
  elderGap=0;waiting=false;matchedPace=false
  $('controls').hidden=$('progress').hidden=$('view').hidden=!walking()
  $('dots').hidden=stage==='approach'||stage==='align'
- const scene=n===1?'miqat':stage==='rounds'?'arrival':stage
+ setInputMode(inputMode)
+ $('choices').dataset.step=stage
+ $('game').dataset.umrah=stage
+ const scene=stage==='clothes'?'clothes':n===1?'miqat':stage==='rounds'?'arrival':stage
  world.set(scene,gender,undefined,playerId,companions)
  $('speak').firstElementChild.src=stage==='hajar'?friendImages.hakim:originalBird
  if(stage==='hajar'){
@@ -408,23 +509,23 @@ function go(next,round=0,progress=0,valleySave){
    break
  case 'talbiya':
    ask('نردّد التلبية في الطريق','لبّيك اللهمّ لبّيك، لبّيك لا شريك لك لبّيك، إنّ الحمد والنعمة لك والملك، لا شريك لك.')
-   answer('إلى مكة','approach','sunrise')
+   echoTalbiya()
    break
  case 'approach':
    ask('وصلنا إلى مكة','هيا نمشي مع أهلنا نحو باب المسجد الحرام. استمرّ بالضغط على زر المشي أو اختر «امشِ معي».')
    break
  case 'enter':
    ask('عند باب المسجد','نقول «اللهمّ افتح لي أبواب رحمتك». بأيّ قدم يُستحبّ أن ندخل؟')
-   answer('اليمنى','arrival');retry('اليسرى','نبدأ بالقدم اليمنى عند دخول المسجد، وباليسرى عند الخروج.')
+   retry('اليسرى','نبدأ بالقدم اليمنى عند دخول المسجد، وباليسرى عند الخروج.');answer('اليمنى','arrival')
    break
  case 'arrival':
    ask('ها هي الكعبة!','قبل الطواف نتأكّد من الوضوء، ونتوقّف عن التلبية عند بدء الطواف. نحافظ على الهدوء ونبقى مع أهلنا.')
-   answer(girl?'أنا مستعدّة للطواف':'أنا مستعدّ للطواف','stone','sunrise');answer('شاهد المطاف ٣٦٠°',()=>tours(3))
+   answer(girl?'أنا مستعدّة للطواف':'أنا مستعدّ للطواف','stone','sunrise')
    break
  case 'stone':
    ask('من أين نبدأ الطواف؟','نبحث عن ركن الكعبة الذي فيه الحجر الأسود. لا نزاحم أحدًا.')
    retry('من باب الكعبة','الباب الذهبيّ علامة جميلة. نبدأ من محاذاة الحجر الأسود في الركن، قبل الباب.')
-   answer('من محاذاة الحجر الأسود','align')
+   answer('من محاذاة الحجر الأسود','align').id='stoneAnswer'
    break
  case 'align':
    ask('لنصل إلى نقطة البداية','اتبع الأسهم إلى الدائرة الذهبية في محاذاة الحجر الأسود. لا نحتاج إلى الاقتراب منه أو لمسِه.')
@@ -543,7 +644,8 @@ let drag=null
 $('world').onpointerdown=e=>{
  if(!pop.open&&globalThis.storyPlayer?.tapAt(e))return
  if(!active||pop.open)return
- drag=[e.clientX,e.clientY];$('world').setPointerCapture(e.pointerId)
+ if(stage==='stone'&&!free&&world.onStone(e.clientX,e.clientY))stoneTap=[e.clientX,e.clientY]
+ drag=[e.clientX,e.clientY];hint.hidden=true;$('world').setPointerCapture(e.pointerId)
 }
 $('world').onpointermove=e=>{
  if(!drag)return
@@ -555,9 +657,13 @@ $('world').onpointermove=e=>{
  }else world.turn(e.clientX-drag[0],e.clientY-drag[1])
  drag=[e.clientX,e.clientY]
 }
-$('world').onlostpointercapture=()=>drag=null
+$('world').onpointerup=e=>{
+ if(stoneTap&&stage==='stone'&&!free&&Math.hypot(stoneTap[0]-e.clientX,stoneTap[1]-e.clientY)<11)$('stoneAnswer')?.click()
+ stoneTap=null;drag=null
+}
+$('world').onlostpointercapture=()=>{stoneTap=null;drag=null}
 $('world').ondblclick=()=>{if(free){free.zoom=65;free.b=0}else world?.center()}
-$('walk').onpointerdown=e=>{auto(false);hold=true;$('walk').setPointerCapture(e.pointerId)}
+$('walk').onpointerdown=e=>{hint.hidden=true;auto(false);hold=true;$('walk').setPointerCapture(e.pointerId)}
 $('walk').onlostpointercapture=$('walk').onpointercancel=$('walk').onpointerup=()=>hold=false
 $('walk').onclick=e=>{if(e.detail===0)auto(!autowalk)}
 const stick=$('stick')
@@ -567,7 +673,7 @@ function joystick(e){
  const m=Math.max(half*.65,Math.hypot(x,y));joyX=x/m;joyY=-y/m
  stick.lastElementChild.style.transform='translate('+joyX*half*.56+'px,'+(-joyY*half*.56)+'px)'
 }
-stick.onpointerdown=e=>{auto(false);stick.setPointerCapture(e.pointerId);joystick(e)}
+stick.onpointerdown=e=>{hint.hidden=true;auto(false);stick.setPointerCapture(e.pointerId);joystick(e)}
 stick.onpointermove=joystick
 stick.onlostpointercapture=()=>{joyX=joyY=0;stick.lastElementChild.style.transform=''}
 window.addEventListener('keydown',e=>{
@@ -660,9 +766,17 @@ function frame(now){
  frameId=requestAnimationFrame(frame)
  const dt=Math.min((now-last)/1000,.1);last=now
  if(globalThis.prayerWorld?.playing()||globalThis.storyPlayer?.playing()){if(!pop.open)world.draw(dt,0,0,0,false);return}
- if(!active||pop.open||document.hidden)return
+ if(!active||pop.open||document.hidden||document.body.classList.contains('parentTour'))return
  if(free){tickTour(dt);return}
+ if(entryTime){
+  entryTime=Math.max(0,entryTime-dt)
+  if(entryTime>0){world.draw(dt,1-entryTime/1.38,0,0,true);return}
+  go('arrival')
+  if(!matchMedia('(prefers-reduced-motion: reduce)').matches)$('world').animate([{opacity:.15},{opacity:1}],{duration:400})
+  return
+ }
  const moving=walking()&&update(dt)
+ walkingSound(dt,moving)
  world.draw(dt,f,lane,lap,moving,turn,null,elderGap)
 }
 new ResizeObserver(()=>{$('game').style.setProperty('--guide-bottom',$('guide').getBoundingClientRect().bottom+'px')}).observe($('guide'))

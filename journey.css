@@ -159,3 +159,25 @@ html[dir=ltr] .j-veil img{animation-name:j-fly-ltr}
 #choices .s-words button{font:700 clamp(20px,4.6vw,28px)/1.5 body,serif;padding:6px 14px;background:#fffdf5}
 #choices .s-meaning{flex-basis:100%;text-align:center;font-size:15px;color:#29414a;background:#fffe;border-radius:12px;padding:4px 10px;margin:0}
 #prophetsStart{background:linear-gradient(#9b7fd1,#7a5fb8);color:#fff;box-shadow:0 5px #5b438f}
+
+/* Wide screens (Claude): the stage map gets a side panel instead of a narrow strip,
+   and the stage summary sits in two columns (stars + buttons | card). */
+@media(min-width:960px) and (min-height:620px){
+ #popup.j-map{width:min(94vw,1000px);height:min(92dvh,860px)}
+ #popup.j-map #content{display:grid;grid-template-columns:250px 1fr;grid-template-rows:1fr auto;background:#fff9ed}
+ #popup.j-map .j-scroll{grid-row:1/3;grid-column:2;background:#f3dcaa}
+ #popup.j-map .j-atlas{max-width:680px;margin:0 auto}
+ #popup.j-map .j-stats,#popup.j-map .j-nav{flex-direction:column;align-items:stretch;justify-content:start;gap:12px;padding:18px 16px;box-shadow:none;background:none}
+ #popup.j-map .j-stats span,#popup.j-map .j-stats button{justify-content:center;font-size:18px}
+ #popup.j-map .j-stats span{background:#fff;border-radius:16px;padding:10px;box-shadow:0 3px #f4d392}
+ #popup.j-map .j-nav{justify-content:end}
+ #popup.j-map .j-nav #j-resume{width:100%;order:-1;min-height:56px;font-size:18px}
+ #popup.j-map .j-nav #j-help{align-self:center;width:56px}
+ #popup.j-summary,#popup.j-quiz{width:min(92vw,860px)}
+ #popup.j-summary #content{display:grid;grid-template-columns:1fr 1.15fr;grid-template-rows:auto auto 1fr;gap:12px 22px;padding:20px 24px 22px;align-items:center}
+ .j-summary .j-fact{grid-column:2;grid-row:1/4;height:100%;display:grid;align-content:center}
+ .j-summary .j-congrats,.j-summary .j-score,.j-summary .j-nextrow{grid-column:1}
+ .j-summary .j-nextrow{flex-direction:column;align-items:stretch;align-self:end}
+ .j-summary .j-nextrow button{min-height:52px;font-size:17px}
+ .j-summary .j-nextrow #j-stage{order:-1;min-height:60px;font-size:19px}
+}

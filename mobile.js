@@ -11,7 +11,10 @@ const mobile=(()=>{
  let deferred,installed=false,ready,queued=false,activeVoice=0
  function showInstall(){
   const b=byId('installGame')
-  b.hidden=!(canInstall&&!installed&&!standalone.matches&&!navigator.standalone&&(apple||deferred))
+  const enabled=canInstall&&!installed&&!standalone.matches&&!navigator.standalone
+  b.hidden=!(enabled&&(apple||deferred))
+  const help=byId('installHelp')
+  if(help)help.hidden=!(enabled&&!apple&&!deferred&&/Android|Chrome|Edg\//i.test(navigator.userAgent))
  }
  window.addEventListener('beforeinstallprompt',event=>{
   if(!canInstall)return
@@ -38,7 +41,7 @@ const mobile=(()=>{
   if(!deferred)return
   const event=deferred
   deferred=null;showInstall()
-  try{await event.prompt();await event.userChoice}catch{}
+  try{await event.prompt();const result=await event.userChoice;if(result.outcome==='accepted')installed=true}catch{}finally{showInstall()}
  }
  function offline(){
   if(navigator.onLine!==false)return false
@@ -197,6 +200,11 @@ const mobile=(()=>{
   new MutationObserver(renderRelease).observe(document.documentElement,{attributes:true,attributeFilter:['lang']})
   renderRelease()
   byId('installGame').querySelector('span').textContent=mobileCopy.install
+  const help=document.createElement('button')
+  help.id='installHelp';help.hidden=true
+  help.innerHTML=glyph('add')+'<span>'+playHelp.installHelp[0]+'</span>'
+  help.onclick=()=>modal(mobileCopy.install,'<div class="phoneHelp">'+mascot()+'<p>'+playHelp.manual[0]+'</p></div>','iosHelp')
+  byId('installGame').after(help)
   byId('installGame').onclick=install;showInstall()
   document.addEventListener('touchend',prime,{capture:true,once:true,passive:true})
   document.addEventListener('click',prime,{capture:true,once:true})

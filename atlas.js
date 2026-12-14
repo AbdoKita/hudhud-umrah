@@ -187,7 +187,8 @@ const pillarLessons=[
 ]
 const base='https://360riyadh.com/explore/'
 const aqsa360='https://interactive.aljazeera.com/aje/2016/al-aqsa-mosque-jerusalem-360-degrees-tour-4k-video/index.html'
-function tours(which=3){
+function tours(which=3,approved=false){
+ if(!approved)return gatedPanorama(()=>tours(which,true))
  if(mobile.offline())return
  modal('جولات ٣٦٠°',`<div class="row">
  <button id="previous" aria-label="السابق">→</button>
@@ -326,14 +327,23 @@ function quiz(){
    }else{$('feedback').textContent='حاول مرّة أخرى، تأمّل اسم الأسطوانة.';b.disabled=true}
  }
 }
-function tourImages(){
+function gatedPanorama(show){
+ if(praiseNext||mobile.offline())return
+ clearInputs();speak('')
+ const wasActive=active
+ document.body.classList.add('parentTour')
+ const done=()=>document.body.classList.remove('parentTour')
+ parentGate(()=>{done();if(active===wasActive)show()},done)
+}
+function tourImages(approved=false){
+ if(approved!==true)return gatedPanorama(()=>tourImages(true))
  if(mobile.offline())return
- if(!free){tours(stagePhoto[stage]);return}
+ if(!free){tours(stagePhoto[stage],true);return}
  const place=places[free.key]
  if(place.city===2){
    modal('المسجد الأقصى في صور حقيقية','<button id="aqAlbum" class="sunrise">صور الأقصى</button><a class="btn" href="'+aqsa360+'" target="_blank" rel="noopener">جولة ٣٦٠° مع الجزيرة ↗</a><small>تفتح جولة الفيديو في موقع خارجي وتحتاج الإنترنت.</small>')
    $('aqAlbum').onclick=()=>photoBook(2)
- }else tours(place.stops[free.index][5])
+ }else tours(place.stops[free.index][5],true)
 }
 
 function endOrbit(){
@@ -432,7 +442,8 @@ function bindExplorer(){
  $('clean').onclick=()=>{document.body.classList.toggle('cinema');clearInputs()}
  $('showToursHome').onclick=destinations
  $('explore').onclick=()=>tours()
- $('tour').onclick=tourImages
+ $('tour').onclick=()=>tourImages()
+ $('real').onclick=e=>{e.preventDefault();tourImages()}
  $('place').onclick=locations
  $('flight').onclick=()=>fly(!free.flight)
  $('showOrbit').onclick=orbit

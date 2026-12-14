@@ -52,6 +52,7 @@ window.homeHub=(()=>{
  const svg=k=>emblems[k]?'<svg aria-hidden="true" viewBox="0 0 24 24" fill="'+(k==='star'?'#ffcd35':'none')+'" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2">'+ '<path d="'+emblems[k]+'"/></svg>':icon(k)
  const button=(id,key,ico,kind='ui-secondary')=>'<button id="'+id+'" class="ui-btn '+kind+'">'+svg(ico)+text(key)+'</button>'
  const heading=['worlds','discover','passport','adult']
+ const installBox=$('installBox')
  hub.id='hub';homePage.append(hub);homePage.classList.add('hubMode')
  const currentName=()=>prayer().wudu?.id&&data.last==='prayer'?prayer().wudu.id:saved()?.playerId
  function refresh(){
@@ -68,6 +69,7 @@ window.homeHub=(()=>{
    button('hubPlay','play','play','ui-primary ui-big')+
    '<span id="hubLast">'+(newPlayer?worldName('umrah'):worldName(id)+' · '+L(list(id)[i]))+'</span></div></div>'+
    '<nav id="hubNav">'+heading.map(k=>button('hub-'+k,k,k)).join('')+'</nav>'
+  $('hubNav').before(installBox)
   $('hubPlay').onclick=play
   $('hubWelcome').onclick=()=>{if(!sound)setSound(true);speak(name,false,welcome[english?'en':'ar'][at<0?4:at])}
   $('hubOptions').onclick=()=>settings(!document.body.classList.contains('hubSettings'))

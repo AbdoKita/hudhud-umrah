@@ -122,4 +122,77 @@ html[lang=en] #hub h1{font:1000 clamp(32px,min(5.7vw,8dvh),72px)/1 system-ui;let
 #seaPath .isle:nth-of-type(2n) img{right:-33px;left:auto}
 @media(max-width:420px){#seaPath .isle img{width:50px;left:-20px}#seaPath .isle:nth-of-type(2n) img{right:-20px;left:auto}}
 @media(prefers-reduced-motion:reduce){#seaPath .isle img{animation:none}}
+/* Dedicated home action row. No floating install prompt over Play or navigation. */
+#home.hubMode #hub #installBox{grid-area:auto;display:none;position:static;transform:none;max-width:100%;width:auto;justify-content:center;align-items:center;gap:8px;margin:3px 0 11px;z-index:2}
+#home.hubMode #hub #installBox:has(#installGame:not([hidden]),#installHelp:not([hidden]),.hasRelease){display:flex}
+#home.hubMode #hub:has(#installGame:not([hidden]),#installHelp:not([hidden]),.hasRelease){grid-template-rows:60px minmax(0,1fr) auto var(--bar)}
+#hub #installGame,#hub #installHelp{display:flex;align-items:center;gap:9px;min-height:46px;justify-content:center;color:white;border:2px solid #fff9d9;box-shadow:0 4px #064938,0 6px 14px #00615944;padding:6px 19px;font-size:clamp(16px,2.5dvh,20px);background:linear-gradient(#0f9468,#056a4a);border-radius:28px}
+#hub #installBox svg{width:24px;height:24px;flex:none;margin:0}
+#hub #installBox:has(.hasRelease) :is(#installGame,#installHelp),#hub #installBox [hidden]{display:none}
+@media (orientation:landscape) and (max-height:550px){
+ #home.hubMode #hub:has(#installGame:not([hidden]),#installHelp:not([hidden]),.hasRelease){grid-template-rows:54px minmax(0,1fr) var(--bar)}
+ #home.hubMode #hub #installBox{position:absolute;inset:var(--top) auto auto 50%;transform:translateX(-50%);max-width:58vw;margin:0}
+ #hub:has(#installGame:not([hidden]),#installHelp:not([hidden]),.hasRelease) .hubMeter{display:none}
+ #hub #installGame,#hub #installHelp{min-height:46px;font-size:16px}
+}
+@media(min-aspect-ratio:1/1) and (min-height:551px){
+ #hub:has(#installGame:not([hidden]),#installHelp:not([hidden]),.hasRelease) #hubArt{width:min(95%,calc(100dvh - 298px))}
+}
+#playTools,body.umrahPlaying:not(.roaming) #tools :is(#full,#tour,#view){display:none}
+body.umrahPlaying:not(.roaming) #tools #playTools{display:flex;justify-content:center;align-items:center}
+body.umrahPlaying:not(.roaming) #game #map,body.umrahPlaying:not(.roaming) #tools button{min-height:44px;min-width:44px}
+body.umrahPlaying:not(.roaming) #map svg{display:inline-block;width:21px;height:21px}
+body.umrahPlaying:not(.roaming) #map{max-width:38vw}
+body.umrahPlaying:not(.roaming) #game #map{padding:6px 10px}
+#popup.playSettings #content{display:grid;gap:12px;padding:20px}
+#popup.playSettings [aria-pressed=true]{background:#056a4a;color:white}
+#popup.playSettings [aria-pressed=true]:before{content:'✓'}
+body.umrahPlaying #game.walkingNow:not(.story)[data-control=hold] :is(#stick,#auto),
+body.umrahPlaying #game.walkingNow:not(.story)[data-control=joystick] #walkers,
+body.umrahPlaying #game.walkingNow:not(.story)[data-control=companion] :is(#stick,#walk){display:none}
+body.umrahPlaying #game.walkingNow:not(.story) #walkers{right:50%;transform:translateX(50%)}
+body.umrahPlaying #game.walkingNow:not(.story) #walkers button{white-space:nowrap;font-size:19px;min-width:170px;min-height:54px}
+#turnHint{position:absolute;bottom:calc(77px + var(--bottom));left:50%;transform:translateX(-50%);background:#073e49db;color:#fff;padding:4px 14px;border-radius:20px;font-size:15px;white-space:nowrap;pointer-events:none}
+#game.story #turnHint,.roaming #turnHint{display:none}
+body.umrahPlaying #game #choices:is([data-step=direction],[data-step=enter]){direction:ltr;flex-direction:row;justify-content:center}
+#choices[data-step=direction] button:first-child:before{content:'←';font-size:22px}
+#choices[data-step=direction] button:nth-child(2):after{content:'→';font-size:22px}
+#game #choices .retryChoice{border:3px solid #b74b29;background:#ffe0cf;color:#80311c}
+#game #choices .tryInstead{outline:4px solid #0d966c;outline-offset:2px}
+#game #choices .retryChoice:after{content:'↺'}
+#game #choices[data-step=talbiya]{flex-direction:column;align-items:center;gap:5px}
+.echoPrompt,.echoBeads{background:#fff9eb;color:#125747;font-size:16px;line-height:1.35;border-radius:16px;padding:4px 13px}
+.echoBeads{display:flex;gap:6px}
+.echoBeads b{border-radius:50%;width:14px;height:14px;background:#d4e1dc}
+.echoBeads b.lit{background:#007d53}
+.echoBeads b.pulse{background:#ffbd1a;box-shadow:0 0 0 3px #ffd85066}
+#game #choices button.echoWord{min-height:50px;max-width:92vw}
+#game #choices[data-step=clothes] button:first-child:before{content:'✦';color:#a36c12}
+
+body.umrahPlaying:not(.roaming) #home[hidden]~#tools #full{display:none}
+body:not(.umrahPlaying) #tools #playTools,.roaming #tools #playTools{display:none}
+#choices.cast .portraitCard .portrait img{transform:scale(1.50);transform-origin:50% 52%}
+#choices.cast .portraitCard:hover .portrait img{transform:scale(1.54)}
+#game #choices[data-step=enter] button{direction:rtl}
+#game:not(.story) #choices[data-step=direction] button{direction:ltr}
+body.umrahPlaying #game #choices[data-step=direction] button.retryChoice:after{content:'↻'}
+@media(max-height:480px) and (orientation:landscape){
+ body.umrahPlaying:not(.roaming) #game #choices[data-step=stone] button{padding-block:5px;min-height:44px}
+}
+
+body:has(.throughGate) #world{animation:enterGate 1.38s ease-in both}
+@keyframes enterGate{0%,67%{opacity:1}100%{opacity:.09}}
+#popup.j-summary #j-stage{order:-1;min-width:47%;min-height:54px;font-size:21px;background:linear-gradient(#ffdf76,#ffb531);color:#643706;box-shadow:0 4px #c37d18}
+#popup.j-summary:has(#j-stage) .j-nextrow #j-quiz{background:white;color:#07594a;box-shadow:0 3px #a5cebf}
+@media(max-height:500px) and (orientation:landscape){
+ #turnHint{left:var(--left);bottom:var(--bottom);transform:none;font-size:13px}
+ body.umrahPlaying #game.walkingNow:not(.story) #walkers button{min-height:46px;font-size:16px}
+ #game #choices[data-step=talbiya]{bottom:var(--bottom);flex-flow:row wrap}
+ #game #choices[data-step=talbiya] .echoPrompt{font-size:13px}
+ #game #choices[data-step=talbiya] .echoWord{font-size:15px}
+}
+@media(max-width:400px){
+ body.umrahPlaying:not(.roaming) #game #map{font-size:13px;max-width:34vw}
+ #choices[data-step=direction] button{padding:8px;gap:4px;font-size:15px}
+}
 

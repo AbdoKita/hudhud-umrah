@@ -290,6 +290,10 @@ function createJourney(config){
   if(run.i===final&&next!=='done'){go(next);return}
   if(run.i!==final)run.i=here
   award(run.i,!run.missed)
+  // Keep the two parts of starting Tawaf continuous. The album retains each optional quiz.
+  if(id==='umrah'&&((stage==='arrival'&&next==='stone')||(stage==='direction'&&next==='tawaf'))){
+   run={i:indexOf(next)};go(next);return
+  }
   run.pending=true
   if(next==='done'){go('done');return}
   if(stage==='sai'){lap=6;f=.999;clearInputs()}
@@ -344,7 +348,7 @@ function createJourney(config){
    award(i,false,true)
    delete run.quiz;save();chime([523,659,784])
    if(storyChallenge){storyMap(i);return}
-   if(!q.wrong.length){results();return}
+   if(!q.wrong.length){if(!finishAlbumQuiz())results();return}
    const corrections=q.wrong.map(n=>{
     const key=config.corrections[n]||'quiz'+n
     const [,group,num]=key.match(/^([a-z]+)(\d+)$/)
@@ -352,7 +356,7 @@ function createJourney(config){
    }).join('')
    view('j-detail j-review',T('check'),corrections+btn('done',T('end'),'aqua'))
    for(const b of pop.querySelectorAll('[data-explain]'))b.onclick=()=>say(b.dataset.explain)
-   on('done',results)
+   on('done',()=>{if(!finishAlbumQuiz())results()})
    return
   }
   const n=items[q.at]
@@ -411,7 +415,7 @@ function createJourney(config){
    if(Math.abs(dx)>36)submit(dx>0)
   }
   on('yes',()=>submit(true));on('no',()=>submit(false))
-  on('skip',()=>{delete run.quiz;save();if(storyChallenge)storyMap(i);else results()})
+  on('skip',()=>{delete run.quiz;save();if(storyChallenge)storyMap(i);else if(!finishAlbumQuiz())results()})
   on('swipe',()=>say('quiz'+n))
   if(storyChallenge){
    card.setAttribute('aria-label',T('quiz',n)+' · '+T('listen'))
@@ -425,20 +429,25 @@ function createJourney(config){
  }
  function restorePanel(){if(run.quiz)challenge();else if(run.pending)results()}
  function miss(){run.missed=true;save()}
- function snapshot(){return {...run}}
+ let albumRun=null
+ function snapshot(){return {...(albumRun||run)}}
+ function finishAlbumQuiz(){if(!albumRun)return false;run=albumRun;albumRun=null;passport();return true}
  function passport(){
   const tiles=levels.map((l,i)=>'<button data-card="'+i+'" '+(done(i)?'':'disabled')+'>'+glyph(done(i)?l.icon:'lock')+T('levels',i)+stars(i)+'</button>').join('')
   view('j-detail j-album',T('passport'),'<h3>'+T('album')+'</h3><div class="j-tiles">'+tiles+'</div><p>'+T('rules')+'</p>'+btn('back',T('back'),'aqua'))
   for(const tile of pop.querySelectorAll('[data-card]'))tile.onclick=()=>{
    const i=Number(tile.dataset.card)
    if(!done(i))return
-   view('j-detail j-card',T('album'),fact(i)+btn('back',T('back'),'aqua'))
+   const test=id==='umrah'&&!(flags(i)&4)
+   view('j-detail j-card',T('album'),fact(i)+(test?btn('quiz',T('challenge'),'sunrise'):'')+btn('back',T('back'),'aqua'))
+   if(test)on('quiz',()=>{albumRun=run;run={i,quiz:{at:0,wrong:[]}};challenge()})
    on('back',passport);on('read',()=>say('facts'+i));say('facts'+i)
   }
   on('back',()=>showMap())
  }
  pop.addEventListener('close',()=>{
   if(pop.open||!pop.classList.contains('journey')||pop.dataset.world!==id)return
+  if(albumRun){run=albumRun;albumRun=null}
   if(config.play){if(panelVoice===voiceId)speak('');config.closed?.(run.pending);run.pending=false;return}
   if(panelVoice===voiceId)speak('')
   if(active&&run.pending&&stage!=='done')home()

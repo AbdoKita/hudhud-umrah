@@ -71,7 +71,7 @@ const enText={
  "شهادة من أكاديمية فِطْرَة": "Certificate from FITRA ACADEMY",
  "رحلتي للعمرة لعبة تعليمية من أكاديمية فِطْرَة": "My Umrah Journey is an educational game by FITRA ACADEMY.",
  "© ٢٠٢٦ أكاديمية فِطْرَة، جميع الحقوق محفوظة": "© 2026 FITRA ACADEMY. All rights reserved.",
- "ثبّت اللعبة على جهازك": "Install the game on your phone",
+ "ثبّت اللعبة على جهازك": "Install the game on your device",
  "هذه الجولة تحتاج إلى الإنترنت": "This tour needs an internet connection",
  "يمكنك مشاهدة الصور المحفوظة الآن، والعودة إلى الجولة عند الاتصال بالإنترنت.": "You can explore saved photos now and come back to the tour when you’re online.",
  "شاهد الصور": "See photos",
@@ -473,6 +473,23 @@ function spokenText(text){
  return p<0?tr(text):tr(text.slice(0,p))+'. '+tr(text.slice(p+2))
 }
 // Translate rendered labels without changing the game state or the source of a cue.
+const playHelp={
+ installHelp:['ثبّت اللعبة على جهازك','Install the game on your device'],
+ manual:['من قائمة المتصفّح ⋮ اختَر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية» إذا كان الخيار متاحًا.','Open the browser menu ⋮ and choose Install app or Add to Home screen if available.'],
+ swipe:['↔ اسحب لتلفّ الكاميرا','↔ Drag to look around'],
+ controls:['خيارات اللعب','Play options'],
+ hold:['اضغط باستمرار للمشي','Hold to walk'],
+ joystick:['عصا التحكّم','Joystick'],
+ companion:['امشِ معي','Walk with me'],
+ repeat:['ردّد معي ثم المس الكلمات','Repeat after me, then tap the words'],
+ next:['التالي','Next'], gear:['إعدادات اللعب','Game settings'],
+ left:['على يساري','On my left'],right:['على يميني','On my right'],
+ stone:['الحجر الأسود','Black Stone'],
+ come:['استعدّ للطواف','Get ready for Tawaf'],
+ pieces:[['لبّيك اللهمّ لبّيك','Labbayka Allahumma labbayk'],['لبّيك لا شريك لك لبّيك','Labbayka la sharika laka labbayk'],['إنّ الحمد والنعمة لك والملك','Innal hamda wan-ni‘mata laka wal-mulk'],['لا شريك لك','La sharika lak']]
+}
+for(const pair of Object.values(playHelp))if(typeof pair[0]==='string')enText[pair[0]]=pair[1]
+for(const [ar,en] of playHelp.pieces)enText[ar]=en
 const sourceLabels=new WeakMap()
 const labelAttrs=['aria-label','title','label','alt']
 function localizeLabel(node,attr){
@@ -532,7 +549,7 @@ function applyLanguage(){
 
 // World UI and recorded lines. Each pair is [Arabic, English].
 const journeyText={
- nextStage:['الْمَرْحَلَةُ التَّالِيَةُ','Next stage'],
+ nextStage:['التالي','Next'],
  newsTitle:['إيه الجديد؟','What’s new?'],
  newsVersion:['الإصدار','Version'],
  newsMap:['اختَر قصتك من الخريطة. بعد التحدّي، ارجع واختر القصة اللي بعدها.','Choose a story on the map. After the challenge, come back and pick the next one.'],
