@@ -332,7 +332,7 @@ storyScenes.wudu=(T,{child,batch,paint,shade})=>{
   footnote.replaceChildren()
   const total=passes(),i=Math.min(washes+1,total),count=document.createElement('b')
   // "1 of 3" in words: a slash fraction reads backwards in Arabic (Claude).
-  const value=english?i+' of '+total:digits(i)+' من '+digits(total)
+  const value=progressText(i,total)
   count.id='wCount';count.dir=english?'ltr':'rtl';count.textContent=value
   count.dataset.current=i;count.dataset.total=total
   count.setAttribute('aria-label',api.t(total===3?'washCount':'wipeCount')+' '+count.textContent)
@@ -348,7 +348,7 @@ storyScenes.wudu=(T,{child,batch,paint,shade})=>{
   voiceLine=stage===0&&near?16:stage
   guide.textContent=api.line(voiceLine)
   $('wListen').title=t('listen');$('wListen').setAttribute('aria-label',t('listen'))
-  gauge.textContent=stage>0?(english?stage+' of 15':digits(stage)+' من '+digits(15)):'';gauge.style.direction=english?'ltr':'rtl'
+  gauge.textContent=stage>0?progressText(stage,15):'';gauge.style.direction=english?'ltr':'rtl'
   gauge.hidden=!stage
   bar.hidden=!stage
   Array.from(bar.children).forEach((el,i)=>{el.className=i<stage-1||stage===15?'past':i===stage-1?'current':''})
@@ -381,6 +381,7 @@ storyScenes.wudu=(T,{child,batch,paint,shade})=>{
  }
  function wrong(){
   if(committed||elapsed<.3||cool>0)return
+  if(wash())api.miss()
   cool=2.3;promptDelay=3.7
   guide.textContent=api.line(17)
   if(!wash())guide.textContent=api.line(voiceLine)

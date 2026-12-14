@@ -852,8 +852,31 @@ function createWorld() {
  let area='',mode='choose',kid=hero('adam'),perspective=0,yaw=0,pitch=0,walkingTime=0,elapsed=0
  let valley,holdView=false,blend=0,blendDuration=0
  const previousEye=new V(),previousAim=new V(),lastAim=new V()
+ // Leave room for the camera near plane, the stone and the base on all sides.
+ const sanctuary=new T.Box3(new V(-6.2,-1,-6.57),new V(6.2,13.5,6.57))
+ const sight=new T.Ray(),wallHit=new V()
+ function guardCamera(eye,target,orbit){
+  // Clip the final orbit *after* blending, before a wall can hide the subject.
+  // In overview shots the aim itself is inside the Kaaba, so only guard the eye.
+  if(orbit&&!sanctuary.containsPoint(target)){
+   sight.origin.copy(target)
+   sight.direction.subVectors(eye,target)
+   const length=sight.direction.length()
+   if(length>.001){
+    sight.direction.normalize()
+    if(sight.intersectBox(sanctuary,wallHit)&&wallHit.distanceTo(target)<=length){
+     eye.copy(wallHit).addScaledVector(sight.direction,-.08)
+    }
+   }
+  }
+  if(!sanctuary.containsPoint(eye))return
+  const dx=6.2-Math.abs(eye.x),dz=6.57-Math.abs(eye.z)
+  if(13.5-eye.y<Math.min(dx,dz))eye.y=13.58
+  else if(dx<dz)eye.x=eye.x<0?-6.28:6.28
+  else eye.z=eye.z<0?-6.65:6.65
+ }
  function easeCamera(seconds){
-  if(!holdView||matchMedia('(prefers-reduced-motion: reduce)').matches)return
+  if(!holdView||calmJourney())return
   previousEye.copy(camera.position);previousAim.copy(lastAim)
   blend=blendDuration=seconds
  }
@@ -1051,6 +1074,7 @@ function createWorld() {
     const u=blend/blendDuration,w=u*u*(3-2*u)
     eye.lerp(previousEye,w);target.lerp(previousAim,w)
    }
+   if(area==='haram')guardCamera(eye,target,!free&&!inside)
    holdView=true;lastAim.copy(target)
    camera.position.copy(eye);camera.lookAt(target);camera.updateProjectionMatrix()
    marker.visible=!free&&['stone','direction','align'].includes(mode)

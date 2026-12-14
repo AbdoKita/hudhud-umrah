@@ -448,6 +448,10 @@ const enText={
  "المرأة تقصّر من أطراف شعرها قدر أُنملة تقريبًا، ولا تحلقه.": "She trims about a fingertip’s length from the ends of her hair. She doesn’t shave her head.",
  "لنبقَ في الممرّ مع أهلنا. حرّك العصا إلى الأمام.": "Stay on the path with your family. Push the joystick forward."
 }
+// Words keep progress readable in both directions, including double-digit totals.
+function progressText(current,total){
+ return english?current+' of '+total:digits(current)+' من '+digits(total)
+}
 function tr(source){
  if(!english)return source
  const s=source.trim()
@@ -459,6 +463,7 @@ function tr(source){
   else if(s.startsWith('صحيح! هذه أسطوانة '))value='Correct! This is the '+tr(s.slice('صحيح! هذه أسطوانة '.length,-1))+' pillar.'
   else if(s.startsWith('أسطوانة '))value='Pillar · '+tr(s.slice('أسطوانة '.length))
   else if(s.startsWith('إلى '))value='To '+tr(s.slice(4))
+  else if(/^[٠-٩]+ من [٠-٩]+$/.test(s))value=digitsEn(s).replace(' من ',' of ')
   else if(s.endsWith(' من ٧ مكتملة'))value=digitsEn(s[0])+' of 7 complete'
   else if(s.startsWith('· '))value='· '+tr(s.slice(2))
   else if(s.endsWith(' ·'))value=tr(s.slice(0,-2))+' ·'
@@ -550,6 +555,7 @@ function applyLanguage(){
 }
 
 // World UI and recorded lines. Each pair is [Arabic, English].
+const prophetAssist=['ساعدني','Help me']
 const journeyText={
  nextStage:['التالي','Next'],
  newsTitle:['إيه الجديد؟','What’s new?'],
@@ -588,7 +594,8 @@ const journeyText={
  storyNext:['نكمل القصة','Continue the story'],storyAsk:['سؤال حكيم','Hakim’s question'],
  challenge:['تحدّي نور','Noor’s challenge'],skip:['تخطّي','Skip'],yes:['صح','True'],no:['غلط','False'],listen:['اسمع مرة أخرى','Listen again'],
  readCard:['اسمع الكارت','Hear this card'],album:['ألبوم الكروت','Card album'],check:['لنراجع معًا','Let’s review'],ok:['رائع!','Great!'],end:['تمّ','Done'],card:['كارت جديد','New card'],
- starLabels:[['إكمال المرحلة','Finish the stage'],['من أول محاولة','Right first time'],['تحدّي نور','Noor’s challenge']],
+ bestStars:['أفضل نجومك','Your best stars'],
+ starLabels:[['إكمال المرحلة','Finish the stage'],['من أول محاولة بلا مساعدة','First try, no help'],['كل إجابات نور صحيحة','All Noor answers correct']],
  reward:['أَتْمَمْنَا الْمَرْحَلَةَ! لِنَفْتَحْ كَارْتَ الْمَعْلُومَةِ مَعًا.','Stage complete! Let’s open our discovery card together.'],
  victory:['أَتْمَمْنَا الرِّحْلَةَ كُلَّهَا! هَذِهِ نُجُومُ التَّعَلُّمِ. أَحْسَنَّا جَمِيعًا!','We finished the whole journey! Here are our learning stars. Well done, everyone!'],
  noorIntro:['هَيَّا نَلْعَبْ! نَسْحَبُ لِلْيَمِينِ إِذَا كَانَتِ الْجُمْلَةُ صَحِيحَةً، وَلِلْيَسَارِ إِذَا كَانَتْ خَاطِئَةً.','Let’s play! Swipe right for true and left for false.'],
@@ -636,7 +643,7 @@ const journeyText={
  home:['الرئيسية','Home'],back:['رجوع','Back'],resume:['تابع','Resume'],help:['دليل الأهل','Parents'],
  fly:['هَيَّا نُكْمِلُ رِحْلَتَنَا!','Let’s keep going!'],
  mapCue:['هَذِهِ خَرِيطَةُ رِحْلَتِنَا. لِنَخْتَرِ الدَّائِرَةَ الْمُضِيئَةَ!','Here’s our journey map. Let’s choose the glowing circle!'],
- rules:['نجمة لإكمال المرحلة، ونجمة للإجابات الصحيحة من أول محاولة، ونجمة لإكمال تحدّي نور. وتبقى نجومك محفوظة حتى لو أعدت المرحلة.','Earn a star for finishing, one for answering correctly on the first try and one for completing Noor’s challenge. You keep your stars when you replay.']
+ rules:['نجمة لإكمال المرحلة، ونجمة لإنجازها من أول محاولة دون طلب مساعدة أو تصحيح، ونجمة إذا أجبت عن كل أسئلة نور بشكل صحيح من أول محاولة. يمكنك إعادة التحدّي من الألبوم. وتبقى نجومك محفوظة حتى لو أعدت المرحلة.','Earn one star for finishing, one for completing the stage without help or corrections, and one for getting every answer in Noor’s challenge right on the first try. Retry from the album. You keep your best stars.']
 }
 function jt(key,index){
  const pair=index===undefined?journeyText[key]:journeyText[key][index]
@@ -731,6 +738,13 @@ const parentGateCopy={
   en:{title:'Grown-ups only',ask:'Choose the answer to:',wrong:'Try again',cancel:'Back'}
  }
 const hubCopy={
+ teacherMedals:['أوسمة المعلّم الصغير','Little Teacher badges'],
+ practice:['مراجعة سريعة','Quick review'],reviewDone:['أحسنت! اكتملت المراجعة','Well done! Review complete'],
+ reviewAgain:['سنجرّب هذا السؤال معًا مرة أخرى.','We’ll practise this one again.'],
+ nextWord:['ما الكلمة التالية؟','Which word comes next?'],firstWord:['ما الكلمة الأولى؟','Which word comes first?'],
+ correctPick:['الإجابة الصحيحة','The correct answer'],goodPick:['أحسنت!','Well done!'],
+ touchStar:['المس النجمة!','Tap the star!'],firstWin:['أحسنت! وجدت نجمتك الأولى','You found your first star!'],
+ souvenir:['نجمة البداية','Welcome star'],skipStar:['تخطّي','Skip'],
  play:['العب','Play'],welcome:['أهلًا','Hello'],friend:['يا بطل','friend'],options:['الإعدادات','Settings'],
  worlds:['العوالم','Worlds'],discover:['استكشف','Explore'],passport:['جوازي','Passport'],adult:['الأهل','Parents'],
  header:['مغامرات','Adventures'],bird:['هُدهُد','Hudhud’s'],brand:['من أكاديمية فِطْرَة','From FITRA ACADEMY'],

@@ -35,9 +35,22 @@ const playEffects=new Set()
 function stopEffects(){for(const node of playEffects)try{node.stop()}catch{}playEffects.clear()}
 let guideClips=english?narrationEn:narration
 let currentCue='',normalCue='',voiceRetry=0
+// A follow-up belongs only to the clip that queued it, never to the next scene.
+let pendingLine=null
+function afterNarration(fn){
+ if(!sound)return
+ const id=voiceId
+ if(pendingLine)narrationAudio.removeEventListener('ended',pendingLine)
+ pendingLine=()=>{
+  pendingLine=null
+  if(id===voiceId&&!document.hidden&&narrationAudio.ended)fn()
+ }
+ narrationAudio.addEventListener('ended',pendingLine,{once:true})
+}
 function speak(text,backup=false,override=''){
  const id=++voiceId
  clearTimeout(voiceRetry)
+ if(pendingLine){narrationAudio.removeEventListener('ended',pendingLine);pendingLine=null}
  $('speak').classList.remove('needsTap')
  synth?.cancel();narrationAudio.pause()
  if(!text)stopEffects()
@@ -113,6 +126,8 @@ function modal(title,contents,kind=''){
  clearTimeout(restore);clearInputs();speak('');$('heading').textContent=title;pop.className=kind;$('content').innerHTML=contents
  if(!pop.open)pop.showModal()
 }
+// Stop a dialog clip before the next scene starts, not on the delayed close event.
+pop.addEventListener('beforetoggle',e=>{if(e.newState==='closed')speak('')})
 $('close').onclick=()=>{$('content').replaceChildren();pop.close()}
 pop.addEventListener('close',()=>{
  if(pop.open)return
@@ -305,8 +320,9 @@ function celebrateAnswer(button,next){
  congratulate($('choices').querySelector('.noor'))
  waitForNoor()
 }
+const choiceLabels=new WeakMap()
 function answer(label,to,cls=''){
- const b=document.createElement('button');b.textContent=label;b.className=cls
+ const b=document.createElement('button');b.textContent=label;b.className=cls;choiceLabels.set(b,label)
  b.onclick=()=>{
   chime()
   if(typeof to==='function')to()
@@ -318,6 +334,8 @@ function answer(label,to,cls=''){
 }
 function retry(label,hint){
  const b=answer(label,()=>{
+  const other=[...$('choices').querySelectorAll('button')].find(o=>o!==b)
+  if(other&&choiceLabels.has(other))practiceCards.add('umrah','choice',stage+'-'+gender+'-'+label,{prompt:guideText,cue:normalCue,answer:choiceLabels.get(other),other:label,hint})
   journey.miss();guide(hint,true)
   b.classList.add('retryChoice')
   b.setAttribute('aria-invalid','true')
@@ -376,7 +394,7 @@ function showIntro(){
  ask(copy.title,copy.text)
 }
 function toggleLanguage(){
- english=!english
+ speak('');english=!english
  applyLanguage()
  guideClips=english?narrationEn:narration
  refresh()
@@ -479,8 +497,8 @@ function walkingSound(dt,moving,storySteps=false){
 }
 function crossGate(){
  if(entryTime)return
- if(matchMedia('(prefers-reduced-motion: reduce)').matches)return go('arrival')
- clearInputs();entryTime=1.38
+ if(calmJourney())return go('arrival')
+ speak('');clearInputs();entryTime=1.38
  if($('stepBack'))$('stepBack').disabled=true
  $('game').classList.add('throughGate')
  $('choices').replaceChildren();$('guide').hidden=true
@@ -828,7 +846,7 @@ document.addEventListener('visibilitychange',()=>{
   clearInputs();speak('');save()
  }else resumeDrawing()
 })
-window.addEventListener('pagehide',save)
+window.addEventListener('pagehide',()=>{speak('');save()})
 // Track the extra distance beyond Grandpa's place in the group, in scene units.
 function elderPace(dt,speed){
  const length=stage==='tawaf'?97.39:48
@@ -904,7 +922,7 @@ function frame(now){
   entryTime=Math.max(0,entryTime-dt)
   if(entryTime>0){world.draw(dt,1-entryTime/1.38,0,0,true);return}
   go('arrival')
-  if(!matchMedia('(prefers-reduced-motion: reduce)').matches)$('world').animate([{opacity:.15},{opacity:1}],{duration:400})
+  if(!calmJourney())$('world').animate([{opacity:.15},{opacity:1}],{duration:400})
   return
  }
  const moving=walking()&&update(dt)
@@ -917,8 +935,8 @@ function presentAcademy(){
  const splash=$('fitraSplash'),skip=$('skipFitra'),now=new Date()
  const day=[now.getFullYear(),now.getMonth()+1,now.getDate()].join('-')
  const id='umrah.fitra.opened'
- let returning=false
- try{ returning=localStorage.getItem(id)===day;localStorage.setItem(id,day) }catch{}
+ let returning=false,firstVisit=false
+ try{ const lastDay=localStorage.getItem(id);firstVisit=!lastDay;returning=lastDay===day;localStorage.setItem(id,day) }catch{}
  localize(skip)
  splash.querySelector('img').alt=tr('أكاديمية فِطْرَة')
  skip.hidden=!returning
@@ -927,8 +945,8 @@ function presentAcademy(){
   if(!splash.isConnected)return
   clearTimeout(timer)
   splash.remove()
-  mainPanel.inert=false
-  mobile.afterWelcome()
+  const ready=()=>{mainPanel.inert=false;mobile.afterWelcome()}
+  if(!firstVisit||!window.homeHub?.firstStar(ready))ready()
  }
  if(returning){
   splash.classList.add('canSkip')

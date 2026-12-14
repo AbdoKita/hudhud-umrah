@@ -16,6 +16,11 @@
 .j-stats button{background:#ffe29c;color:#633d12;border-color:white;box-shadow:0 3px #d4964e}
 .j-nav{box-shadow:0 -2px 8px #58390020}
 .j-nav #j-resume{width:48%}
+.j-nav:has(#j-browse){flex-wrap:wrap;justify-content:center;text-align:center}
+.j-nav strong[role=status]{color:#064d42;text-shadow:none;font-weight:800;font-size:clamp(14px,2vw,18px);line-height:1.35}
+.j-scroll[inert]{overflow:hidden}
+.j-atlas .j-arrival .j-coin{outline:4px solid #ffe16a;outline-offset:3px}
+.j-atlas .j-landed .j-coin{box-shadow:0 5px #075844,0 0 0 10px #ffdd6180,0 0 30px #ffd559}
 .j-scroll{overflow-y:auto;overscroll-behavior:contain;flex:1;position:relative;overflow-anchor:none;touch-action:pan-y;scrollbar-width:thin;scrollbar-color:#0c785d99 #fff2c8}
 .j-atlas{position:relative;height:1100px;direction:ltr;isolation:isolate}
 .j-land,.j-road{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
@@ -68,7 +73,8 @@ html[lang=en] .j-node .j-name{direction:ltr}
 .j-detail img{width:74px;height:72px;object-fit:contain}
 .j-prompt,.j-congrats,.j-options,.j-nextrow,.j-score{display:flex;align-items:center;justify-content:center;gap:10px}
 .j-congrats,.j-prompt{font-size:17px;text-align:start}
-.j-score{align-items:start;gap:3px}
+.j-score{align-items:start;gap:3px;flex-wrap:wrap}
+.j-score .j-best{flex:0 0 100%;font-size:13px;color:#316152;font-weight:800}
 .j-score div{flex:1;font-size:14px;color:#53636c}
 .j-score b{display:block;font:bold 38px/1.15 Arial;color:#c5cdc7;text-shadow:0 2px 0 #9ba79e}
 .j-score .won b{color:#ffca37;-webkit-text-stroke:1px #d98505;text-shadow:0 3px #d38905;animation:j-win .45s both}
@@ -90,7 +96,7 @@ html[lang=en] .j-node .j-name{direction:ltr}
 #j-swipe{display:flex;flex-direction:column;gap:12px;min-height:170px;touch-action:pan-y;font-size:21px;line-height:1.55;color:#075541}
 #j-swipe small,.j-correction small{color:#526868;font-size:15px}
 .j-options button{flex:1}
-.j-options #j-no{color:#96392b;background:#ffe9dc;border-color:#efa28c;box-shadow:0 3px #bc624a}
+.j-options button.j-answer{color:white;background:#096745;border-color:#fff;box-shadow:0 3px #034b37,0 0 0 4px #ffd459}
 #j-skip{box-shadow:none;background:none;border:0;color:#356d63}
 @media(max-height:540px) and (orientation:landscape){
  #popup.j-summary,#popup.j-quiz{width:min(94vw,790px)}

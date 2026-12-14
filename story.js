@@ -92,11 +92,12 @@ function createStoryPlayer(config){
   const r=document.createElement('small');r.className='s-ref';r.textContent=L(ref)
   $('choices').append(r)
  }
- function forward(){cur.at++;cur.point={};step()}
+ function forward(){speak('');cur.at++;cur.point={};step()}
  function step(){
   if(!cur)return
   cur.tap=null;cur.walk=null
   $('choices').removeAttribute('data-passage')
+  delete $('choices').dataset.step
   $('speak').title=jt('grandpaReplay');$('speak').setAttribute('aria-label',jt('grandpaReplay'))
   const s=cur.steps[cur.at]
   $('choices').replaceChildren();$('choices').hidden=false;$('choices').className=''
@@ -134,8 +135,9 @@ function createStoryPlayer(config){
      }
      setTimeout(go,1000)
     }else{
+     practiceCards.add(config.id,'story',cur.level.id+':'+cur.at)
      cur.missed=true;checkpoint();b.disabled=true
-     b.animate([{transform:'translateX(-8px)'},{transform:'translateX(8px)'},{transform:'none'}],{duration:300})
+     if(!calmJourney())b.animate([{transform:'translateX(-8px)'},{transform:'translateX(8px)'},{transform:'none'}],{duration:300})
      guide(L(s.hint),true)
     }
    })
@@ -146,7 +148,7 @@ function createStoryPlayer(config){
   ask(title(),L(s.text))
   let distance=Number.isFinite(cur.point.distance)?Math.min(s.count-.01,Math.max(0,cur.point.distance)):0
   const current=cur,go=button('', 'sunrise',()=>advance(1))
-  const update=()=>{go.textContent=L(s.help)+'  \u2066'+Math.floor(distance)+' / '+s.count+'\u2069'}
+  const update=()=>{go.textContent=L(s.help)+' · '+progressText(Math.floor(distance),s.count)}
   update();scene().progress(0);scene().progress(distance)
   function advance(amount){
    if(!cur||cur!==current||cur.steps[cur.at]!==s||pop.open||go.disabled)return
@@ -157,7 +159,7 @@ function createStoryPlayer(config){
    if(tick!==Math.floor(distance*5))checkpoint({distance},distance>=s.count)
    if(old<Math.floor(distance)){update();chime([523+old*82,659+old*82])}
    if(distance>=s.count){
-    go.disabled=true
+    speak('');go.disabled=true
     setTimeout(()=>{if(cur===current&&cur.steps[cur.at]===s&&go.isConnected)forward()},680)
    }
   }
@@ -169,15 +171,19 @@ function createStoryPlayer(config){
   const picks=Array.isArray(cur.point.picks)?cur.point.picks.slice(0,got):[]
   scene()?.progress?.(0)
   if(got)scene()?.progress?.(got,picks)
-  const help=button(L(s.help),'',()=>collect())
+  const help=button(L(s.help),'',()=>{
+   // Other worlds use the button as the main action, e.g. “Add pillars”.
+   if(s.assisted)cur.missed=true
+   collect()
+  })
   const current=cur
-  const counter=()=>{if(config.id==='seerah'||config.id==='hijra')help.textContent=L(s.actions?.[got]||s.help)+'  \u2066'+got+' / '+s.count+'\u2069'}
+  const counter=()=>{if(config.id==='seerah'||config.id==='hijra')help.textContent=L(s.actions?.[got]||s.help)+' · '+progressText(got,s.count)}
   counter()
   function collect(x,y,id=null){
    if(cur!==current||got>=s.count)return
    got++;picks.push(id);checkpoint({got,picks},got>=s.count);counter();scene()?.progress?.(got);chime([523+got*60,659+got*60])
    if(x!==undefined)burst(x,y,12);else burstFrom(help,12)
-   if(got>=s.count){help.disabled=true;setTimeout(()=>{if(cur===current&&cur.steps[cur.at]===s&&help.isConnected)forward()},900)}
+   if(got>=s.count){speak('');help.disabled=true;setTimeout(()=>{if(cur===current&&cur.steps[cur.at]===s&&help.isConnected)forward()},900)}
   }
   cur.tap=(x,y,ndcX,ndcY)=>{
    const id=scene()?.pick?.(ndcX,ndcY,raycaster)
@@ -237,9 +243,10 @@ function createStoryPlayer(config){
   for(const [w,k] of chips){
    const b=document.createElement('button');b.textContent=w;b.lang='ar'
    b.onclick=()=>{
-    if(k!==next){
+    if(w!==s.words[next]){
+     practiceCards.add(config.id,'word',cur.level.id+':'+cur.at+':'+next)
      cur.missed=true;checkpoint();chime([220])
-     b.animate([{transform:'translateX(-8px)'},{transform:'translateX(8px)'},{transform:'none'}],{duration:300})
+     if(!calmJourney())b.animate([{transform:'translateX(-8px)'},{transform:'translateX(8px)'},{transform:'none'}],{duration:300})
      return
     }
     next++;chime([523,784]);burstFrom(b,8)

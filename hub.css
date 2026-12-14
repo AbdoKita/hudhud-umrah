@@ -97,6 +97,7 @@ html[lang=en] #hub h1{font:1000 clamp(32px,min(5.7vw,8dvh),72px)/1 system-ui;let
 #popup.j-map .j-atlas #j-bird{translate:48px -50%;width:53px}
 #popup.j-map .j-atlas #j-bird.j-left-side{translate:-100px -50%}
 #popup.j-map .j-scroll{background:#ffdf99}
+#popup.j-map .j-scroll[inert] #j-bird{width:clamp(36px,11vw,50px)}
 #popup.j-map[data-world=prayer]{height:min(92dvh,678px)}
 #popup.j-map[data-world=prayer] .j-coin{border-color:#edfefb}
 #popup.j-map[data-world=prayer] .ready .j-coin{background:linear-gradient(#31c4bf,#078377)}
@@ -168,7 +169,6 @@ body.umrahPlaying #game #choices:is([data-step=direction],[data-step=enter]){dir
 .echoBeads b.lit{background:#007d53}
 .echoBeads b.pulse{background:#ffbd1a;box-shadow:0 0 0 3px #ffd85066}
 #game #choices button.echoWord{min-height:50px;max-width:92vw}
-#game #choices[data-step=clothes] button:first-child:before{content:'✦';color:#a36c12}
 
 body.umrahPlaying:not(.roaming) #home[hidden]~#tools #full{display:none}
 body:not(.umrahPlaying) #tools #playTools,.roaming #tools #playTools{display:none}
@@ -196,4 +196,43 @@ body:has(.throughGate) #world{animation:enterGate 1.38s ease-in both}
  body.umrahPlaying:not(.roaming) #game #map{font-size:13px;max-width:34vw}
  #choices[data-step=direction] button{padding:8px;gap:4px;font-size:15px}
 }
+
+/* First launch only. The game and install prompts remain inert behind this sky. */
+#firstSky{position:fixed;inset:0;z-index:9000;display:grid;place-items:center;align-content:center;isolation:isolate;overflow:hidden;gap:clamp(10px,4dvh,36px);background:radial-gradient(ellipse at 64% 51%,#fff6b9 0,transparent 34%),linear-gradient(#117bbb,#58cced 46%,#fff0bd 86%)}
+#firstSky::before,#firstSky::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;background:radial-gradient(ellipse at 10% 112%,#56b981 0 21%,transparent 21.2%),radial-gradient(ellipse at 94% 124%,#87cd7a 0 28%,transparent 28.2%),radial-gradient(ellipse at 30% 118%,#b6e68d 0 26%,transparent 26.3%)}
+#firstSky::after{background:radial-gradient(ellipse at 1% 34%,white 0 8%,transparent 8.3%),radial-gradient(ellipse at -6% 40%,white 0 11%,transparent 11.3%),radial-gradient(ellipse at 98% 60%,white 0 7%,transparent 7.3%),radial-gradient(ellipse at 105% 65%,white 0 10%,transparent 10.3%);opacity:.64}
+.skyBrand,#starSkip{position:absolute;top:max(20px,env(safe-area-inset-top));height:54px}
+.skyBrand{inset-inline-start:var(--left,20px);width:78px;object-fit:contain}
+#firstSky #starSkip{inset-inline-end:var(--right,20px);color:#075345;background:#ffffffed;height:46px;font-size:16px}
+.skyPlay{display:flex;align-items:center;direction:ltr;gap:5vmin;justify-content:center;padding-top:4dvh}
+.skyBird{width:min(42vw,40dvh,290px);filter:drop-shadow(0 8px 4px #04537733)}
+#firstSky #firstStar{display:grid;place-items:center;padding:0;min-width:88px;width:min(35vw,34dvh,225px);aspect-ratio:1;border:0;border-radius:50%;background:radial-gradient(#fffbe3 0,#fff8c977 47%,transparent 72%);box-shadow:none}
+#firstStar svg{width:96%;height:auto;filter:drop-shadow(0 6px 0 #dd7923) drop-shadow(0 5px 13px #f8ae13a6)}
+#firstSky p{margin:0 8px;font:900 clamp(20px,5vmin,36px)/1.45 body,Arial;color:#064838;text-align:center;background:#fffbed;border:3px solid white;border-radius:40px;padding:6px 24px;box-shadow:0 5px 0 #efba5b}
+#firstSky.found #firstStar{opacity:1;filter:none}
+.firstKeepsake{display:flex;align-items:center;justify-content:center;gap:8px;color:#075445;font-weight:800}
+.firstKeepsake svg{width:30px;height:30px;color:#da8d12}
+@media(prefers-reduced-motion:no-preference){
+ html:not(.a11yCalm) .skyBird{animation:skyArrive .82s ease-out both,skyGlide 2.3s .82s ease-in-out infinite}
+ html:not(.a11yCalm) #firstStar svg{animation:starBeacon 1.6s ease-in-out infinite}
+ html:not(.a11yCalm) .found #firstStar svg{animation:starCheers .65s ease-out both}
+}
+@keyframes skyArrive{from{transform:translate(-68vw,14vh) rotate(-13deg)}}
+@keyframes skyGlide{50%{transform:translateY(-5%) rotate(4deg)}}
+@keyframes starBeacon{50%{transform:rotate(6deg) scale(.91)}}
+@keyframes starCheers{48%{transform:scale(1.19) rotate(20deg)}}
+
+
+.reviewHead{display:flex;justify-content:space-between;gap:14px;align-items:center;font-size:19px;color:#086345}
+.reviewHead img{width:54px;height:56px;object-fit:contain}
+.practiceBird{width:min(120px,30vw);margin:auto}
+#practiceQuestion,#practiceHint{margin:0;font-weight:800;color:#115446;line-height:1.55}
+#practiceQuestion{font-size:clamp(18px,4vw,23px)}
+#practiceChoices{display:grid;gap:12px;padding-block:4px}
+#practiceChoices button{width:100%;height:auto;white-space:normal;line-height:1.5;padding:10px}
+#practiceChoices .gotIt{background:#087350;color:white;opacity:1}
+#practiceChoices .retryChoice{color:#853419;background:#ffe4d9}
+#practiceChoices [lang=ar],#wordStart{font:400 25px/1.9 quran,body,serif}
+#practiceHint:empty{display:none}
+#practiceHint{font-family:body,quran,serif;background:#fff2cb;border-radius:16px;padding:8px}
 

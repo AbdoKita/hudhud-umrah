@@ -10,11 +10,9 @@ const hajar=(()=>{
   const i=text===q?2:lines.indexOf(text)
   return i<0?'':audio[english?'en':'ar'][i]
  }
- let data={},box,moving=0,wet=0,then=null
- const reduced=matchMedia('(prefers-reduced-motion: reduce)')
- function unqueue(){if(then)narrationAudio.removeEventListener('ended',then);then=null}
+ let data={},box,moving=0,wet=0
  function hide(){
-  unqueue();box?.remove();box=null;moving=0
+  box?.remove();box=null;moving=0
   $('game').classList.remove('valley')
  }
  function prepare(next,n,s){
@@ -28,7 +26,7 @@ const hajar=(()=>{
   wet=data.spring?1:0
  }
  const snapshot=()=>({...data})
- function tell(i){unqueue();currentCue=lines[i];speak(currentCue)}
+ function tell(i){currentCue=lines[i];speak(currentCue)}
  function next(){
   answer((lap===3?journeyText.storyAsk:journeyText.storyNext)[0],()=>go('hajar',lap+1),'sunrise')
  }
@@ -38,17 +36,17 @@ const hajar=(()=>{
    const b=$('hj-'+k);b.classList.toggle('hGoal',k===target&&data.count<7)
    b.classList.toggle('hHere',k!==target);b.disabled=data.count===7||!!moving
   }
-  $('hjNumber').textContent=english?data.count+' / 7':digits(data.count+' / 7')
+  $('hjNumber').textContent=progressText(data.count,7)
   $('hjDots').innerHTML=Array.from({length:7},(_,i)=>'<i class="'+(i<data.count?'lit':'')+'"></i>').join('')
   $('hjPrompt').textContent=lines[data.count===7?6:target==='safa'?5:4]
  }
  function cross(k){
   if(moving||data.count>=7||!box||lap!==2)return
   if(k!==(data.count%2?'safa':'marwa')){
-   tell(data.count%2?5:4)
+   journey.miss();tell(data.count%2?5:4)
    return
   }
-  moving=.001;redraw();chime([524])
+  speak('');moving=.001;redraw();chime([524])
  }
  function show(){
   $('game').classList.add('valley')
@@ -59,8 +57,8 @@ const hajar=(()=>{
   box.innerHTML='<small class="hjRef">'+c.ref[0]+'</small>'
   if(lap===4){
    if(askRecall){
-    answer(c.wrong[0],()=>guide(lines[3],true))
-    answer(c.right[0],()=>{data.recall=true;go('hajar',4)},'sunrise')
+    retry(c.wrong[0],lines[3])
+    answer(c.right[0],()=>{data.recall=true;go('hajar',4)})
    }else{
     retry(journeyText.storyWrong[0],journeyText.storyHint[0])
     answer(journeyText.storyRight[0],'safa')
@@ -68,12 +66,11 @@ const hajar=(()=>{
    return
   }
   if(lap===2){
-   box.insertAdjacentHTML('beforeend','<button id="hj-safa">'+c.safa[0]+'</button><button id="hj-marwa">'+c.marwa[0]+'</button><div id="hjCount" role="status"><span id="hjPrompt"></span><b id="hjNumber" dir="ltr"></b><div id="hjDots"></div></div>')
+   box.insertAdjacentHTML('beforeend','<button id="hj-safa">'+c.safa[0]+'</button><button id="hj-marwa">'+c.marwa[0]+'</button><div id="hjCount" role="status"><span id="hjPrompt"></span><b id="hjNumber" dir="auto"></b><div id="hjDots"></div></div>')
    for(const k of ['safa','marwa'])$('hj-'+k).onclick=()=>cross(k)
    redraw()
    if(!data.count){
-    then=()=>{unqueue();if(active&&!pop.open&&stage==='hajar'&&lap===2&&!moving&&!data.count)tell(0)}
-    narrationAudio.addEventListener('ended',then,{once:true})
+    afterNarration(()=>{if(active&&!pop.open&&stage==='hajar'&&lap===2&&!moving&&!data.count)tell(0)})
    }
   }
   if(dry){
@@ -91,7 +88,7 @@ const hajar=(()=>{
  }
  function frame(dt){
   if(moving&&box){
-   moving=Math.min(1,moving+(reduced.matches?1:dt*1.39))
+   moving=Math.min(1,moving+(calmJourney()?1:dt*1.39))
    if(moving>=1){
     data.count++;moving=0;redraw();save()
     chime([587+data.count*39])
@@ -101,10 +98,10 @@ const hajar=(()=>{
     }
    }
   }
-  if(data.spring)wet=Math.min(1,wet+(reduced.matches?1:dt*1.18))
+  if(data.spring)wet=Math.min(1,wet+(calmJourney()?1:dt*1.18))
   // Smooth start and end, fastest along the valley floor.
   const t=moving*moving*(3-2*moving)
-  return {t:data.count%2?1-t:t,wet,reduce:reduced.matches}
+  return {t:data.count%2?1-t:t,wet,reduce:calmJourney()}
  }
  function anchor(id,x,y){
   const b=$(id)

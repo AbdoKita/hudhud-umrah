@@ -7,7 +7,7 @@
 #hj button#hjSource{transform:translate(-50%,-50%);color:white;background:#0884a2;box-shadow:0 5px #075477,0 0 14px #fff}
 #hj button#hjSource:after{display:none}
 #hjCount{position:absolute;top:65%;left:50%;transform:translate(-50%,-50%);min-width:min(86%,310px);width:max-content;max-width:94%;text-align:center;color:#fff;background:#123f43ed;border:2px solid #fff9d8;border-radius:24px;padding:8px 16px;box-shadow:0 4px #18333370;line-height:1.25}
-#hjNumber{display:inline-block;font-size:16px;direction:ltr;margin-inline:7px;color:#ffdd65}
+#hjNumber{display:inline-block;font-size:16px;unicode-bidi:isolate;margin-inline:7px;color:#ffdd65}
 #hjDots{display:flex;justify-content:center;gap:6px;margin-top:7px}
 #hjDots i{width:22px;height:10px;border-radius:20px;background:#fff5;border:1px solid white}
 #hjDots i.lit{background:#ffca37;box-shadow:0 0 6px #ffcb39}

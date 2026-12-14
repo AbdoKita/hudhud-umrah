@@ -102,13 +102,17 @@ window.homeHub=(()=>{
   $('hubTour').onclick=destinations;$('hubPano').onclick=()=>tours();$('hubPhotos').onclick=()=>photoBook(0)
  }
  function dashboard(adult){
+  const reviews=practiceCards.count(),medals=window.teachFamily?.count()||0
   const rows=available.map(id=>{
    const g=gameFor(id),size=list(id).length
    const missing=list(id).filter((v,i)=>g&&(g.flags(i)&1)&&!(g.flags(i)&2)).map(L)
-   return '<button class="ui-btn ui-secondary hubTrack" data-shelf="'+id+'" data-world="'+id+'"><b>'+worldName(id)+'</b><span dir="ltr">'+number(stats(id))+'&lrm; / &lrm;'+number(size)+'</span></button>'+
+   return '<button class="ui-btn ui-secondary hubTrack" data-shelf="'+id+'" data-world="'+id+'"><b>'+worldName(id)+'</b><span dir="auto">'+progressText(stats(id),size)+'</span></button>'+
     (adult&&missing.length?'<small>'+text('help')+' · '+missing.join(' · ')+'</small>':'')
   }).join('')
   modal(text(adult?'adult':'passport'),'<div class="hubScore">'+svg('star')+number(total())+' '+text('stars')+(adult?' · '+number(Math.floor((data.ms||0)/60000))+' '+text('minutes'):'')+'</div>'+
+   (reviews?button('hubReview','practice','book','ui-primary'):'')+
+   (medals?'<div class="firstKeepsake">'+svg('day')+text('teacherMedals')+' · '+number(medals)+'</div>':'')+
+   (!adult&&data.firstStar?'<div class="firstKeepsake">'+svg('star')+text('souvenir')+'</div>':'')+
    (!adult?'<h3>'+text('albums')+'</h3>':'')+rows+
    (journey.flags(7)&1?button('hubAward','award','book'):'')+
    (adult?button('hubHelp','guide','book')+'<button class="ui-btn ui-secondary" id="hubNews">'+$('releaseButton').textContent+'</button>'+button('hubReset','again','play')+ '<small>'+$('offlineStatus').textContent+'</small>':'<small>'+text('unlock')+'</small>'),'hubPanel')
@@ -117,6 +121,7 @@ window.homeHub=(()=>{
    const g=gameFor(b.dataset.shelf);if(!g)return
    g.showMap();$('j-passport').click()
   }
+  if($('hubReview'))$('hubReview').onclick=()=>practiceCards.open(()=>dashboard(adult))
   if($('hubAward'))$('hubAward').onclick=certificate
   if(adult){
    $('hubHelp').onclick=parentGuide
@@ -148,14 +153,37 @@ window.homeHub=(()=>{
  pop.addEventListener('close',()=>{if(!pop.open&&homePage.hidden&&!document.hidden)session=Date.now()})
  refresh()
  function worlds(){openIslands()}
- return {remember,refresh,leave,worlds,last}
+ function firstStar(ready){
+  if(data.firstStar||data.last||saved()||total()||prayer().wudu||currentName())return false
+  const scene=document.createElement('section')
+  scene.id='firstSky';scene.dir=english?'ltr':'rtl'
+  scene.innerHTML='<img class="skyBrand" src="'+$('fitraLogo').src+'" alt="'+text('brand')+'">'+
+   '<button id="starSkip">'+text('skipStar')+'</button><div class="skyPlay">'+
+   '<img class="skyBird" src="'+originalBird+'" alt=""><button id="firstStar" aria-label="'+text('touchStar')+'">'+
+   '<svg viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="starSun" x1="0" y1="0" x2="0.3" y2="1"><stop stop-color="#fff8a8"/><stop offset=".53" stop-color="#ffdb47"/><stop offset="1" stop-color="#ffab18"/></linearGradient></defs><path fill="url(#starSun)" stroke="#fffbe1" stroke-width="6" stroke-linejoin="round" d="M60 9 76 41 112 46 86 72 92 108 60 91 28 108 34 72 8 46 44 41Z"/><path d="M48 55 59 33" stroke="#fffbe1" stroke-width="6" stroke-linecap="round"/></svg></button></div>'+
+   '<p role="status">'+text('touchStar')+'</p>'
+  document.body.append(scene)
+  const star=$('firstStar'),skip=$('starSkip')
+  const leave=()=>{scene.remove();ready()}
+  skip.onclick=leave
+  star.onclick=()=>{
+   if(star.disabled)return
+   star.disabled=skip.disabled=true;data.firstStar=true;write()
+   scene.classList.add('found');scene.querySelector('p').textContent=text('firstWin')
+   burstFrom(star,26);chime([523,659,784,1047])
+   speak(L(C.greeting[4]),false,welcome[english?'en':'ar'][4])
+   setTimeout(leave,1200)
+  }
+  return true
+ }
+ return {remember,refresh,leave,worlds,last,firstStar}
 })()
 
 // Miniature islets drawn here keep the map available offline without loading Three.js.
 function openIslands(){
  const names=hubCopy.worldsList,ids=['umrah','prayer','prophets','madinah','aqsa','seerah','hijra','akhlaq']
  const runs=ids.map(id=>worldEnabled(id)?playableWorlds[id]:null),sizes=[umrahWorld.levels.length,prayerWorld.levels.length,prophetsWorld.levels.length,0,0,seerahWorld.levels.length,hijraWorld.levels.length]
- const label=k=>L(hubCopy[k]),num=n=>english?String(n):digits(n)
+ const label=k=>L(hubCopy[k])
  const activeId=homeHub.last().id
  const places=[
   '<path fill="#26374b" d="M61 46l38-11 41 11v45l-41 12-38-12Z"/><path fill="#101e32" d="M99 57l41-11v45l-41 12Z"/><path fill="#53657b" d="M61 46l38-11 41 11-41 12Z"/><path fill="#ffc954" d="M61 55l38 12 41-12v7L99 74 61 62Zm49 22 12-4v19l-12 4Z"/>',
@@ -174,14 +202,17 @@ function openIslands(){
  const y=i=>1130-i*144,x=i=>[37,63,37,63][i%4]
  const line=ids.map((_,i)=>i?'C'+x(i-1)+' '+(y(i)+72)+' '+x(i)+' '+(y(i)+72)+' '+x(i)+' '+y(i):'M'+x(0)+' '+y(0)).join(' ')
  const route='<svg class="hubTrail" viewBox="0 0 100 1260" preserveAspectRatio="none"><path d="'+line+'"/><path d="'+line+'"/></svg>'
- const buttons=ids.map((id,i)=>{
+ // Keep the stable indexes for names, progress and artwork. Only the route changes.
+ const routeOrder=ids.map((_,i)=>i).sort((a,b)=>Number(!!runs[b])-Number(!!runs[a]))
+ const buttons=routeOrder.map((i,slot)=>{
+  const id=ids[i]
   const r=runs[i],count=r?Array.from({length:sizes[i]},(_,j)=>r.flags(j)&1).reduce((a,b)=>a+b,0):0
-  const progress=r?'<small dir="ltr">'+num(count)+'&lrm; / &lrm;'+num(sizes[i])+'</small>':'<small>'+label('soon')+'</small>'
-  return '<button data-island="'+i+'" data-world="'+id+'" class="isle" style="left:'+x(i)+'%;top:'+y(i)+'px" '+(r?'':'data-soon aria-describedby="islandIntro"')+'>'+island(i)+'<span>'+L(names[i])+progress+'</span>'+(activeId===id?'<img src="'+originalBird+'" alt="">':'')+'</button>'
+  const progress=r?'<small dir="auto">'+progressText(count,sizes[i])+'</small>':'<small>'+label('soon')+'</small>'
+  return '<button data-island="'+i+'" data-world="'+id+'" class="isle" style="left:'+x(slot)+'%;top:'+y(slot)+'px" '+(r?'':'data-soon aria-describedby="islandIntro"')+'>'+island(i)+'<span>'+L(names[i])+progress+'</span>'+(activeId===id?'<img src="'+originalBird+'" alt="">':'')+'</button>'
  }).join('')
  modal(label('all'),'<p id="islandIntro" role="status" aria-live="polite">'+label('pick')+'</p><div id="islandScroll"><div id="seaPath">'+route+buttons+'</div></div>','islandPanel')
  const sc=$('islandScroll')
- sc.scrollTop=y(Math.max(0,ids.indexOf(activeId)))-sc.clientHeight*.66
+ sc.scrollTop=y(Math.max(0,routeOrder.indexOf(ids.indexOf(activeId))))-sc.clientHeight*.66
  const intro=$('islandIntro')
  let resetMessage
  for(const b of sc.querySelectorAll('button[data-island]'))b.onclick=()=>{

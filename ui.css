@@ -98,3 +98,35 @@ body.umrahPlaying #game #map.tightMap{font-size:0!important;gap:0;width:44px;pad
 @font-face{font-family:quran;src:url(vendor/amiri-quran-arabic-400-normal.woff2) format('woff2');font-display:swap}
 /* Verse words in the stories read in the mushaf face. */
 #choices .s-verse,#choices .s-words button,#choices .versePreview{font-family:quran,body,serif;font-weight:400;line-height:1.9}
+
+/* Accessibility settings (Claude, a11y.js) */
+#tools #a11y{font:900 17px/1 "Segoe UI",Arial,sans-serif}
+.a11yList{display:grid;gap:10px;margin:4px 0 14px}
+.a11yRow{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:var(--ui-tap,56px);padding:10px 14px;border-radius:16px;border:2px solid #d9e7df;background:#fff;text-align:start;font:inherit;color:#113c59;cursor:pointer}
+.a11yRow span{display:grid;gap:2px}
+.a11yRow b{font-size:18px}
+.a11yRow small{font-size:14px;color:#4c6a78;font-weight:600}
+.a11yRow i{font-style:normal;font-weight:800;min-width:64px;text-align:center;padding:6px 10px;border-radius:999px;background:#eef2f4;color:#5b6f7a}
+.a11yRow[aria-checked=true]{border-color:#2fa36b;background:#f1fff6}
+.a11yRow[aria-checked=true] i{background:#2fa36b;color:#fff}
+/* Bigger text: scale the reading surfaces, not the 3D view. */
+html.a11yBig #guideCopy,html.a11yBig #choices,html.a11yBig #popup #content,html.a11yBig #wCoach,html.a11yBig .ui-card,html.a11yBig #hubCore{zoom:1.15}
+/* Calmer motion: no bounce, flash or slide. */
+html.a11yCalm *,html.a11yCalm *:before,html.a11yCalm *:after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+/* Only in the home settings panel: the in-game toolbar is already full. */
+#home[hidden]~#tools #a11y{display:none}
+
+/* «علّم أهلك» (Claude, teach.js) */
+.j-nextrow .teachOpen{background:#fff6df;border:2px solid #efb237;color:#7a5200;font-weight:800}
+.teachCard .ui-card{max-width:min(92vw,460px);text-align:start}
+.teachHead{display:flex;gap:12px;align-items:center;margin-bottom:10px}
+.teachHead img{width:58px;height:58px;flex:none}
+.teachFact{background:#f1fff6;border:2px solid #2fa36b;border-radius:16px;padding:10px 14px;margin:6px 0 10px}
+.teachFact b{display:block;color:#056A4A;font-size:18px;margin-bottom:4px}
+.teachFact p{margin:0;font-size:17px;line-height:1.6;color:#113c59}
+.teachTips{margin:0 0 12px;padding-inline-start:22px;color:#4c6a78;font-weight:700;line-height:1.8}
+.teachCard .ui-btn{width:100%;margin-top:8px}
+.teachWin{text-align:center}
+.teachMedal{font-size:64px;line-height:1.1;margin:6px 0}
+.teachCard[lang=ar] .teachTips{list-style:arabic-indic}
+.teachWin .ui-title,.teachWin .ui-small{text-align:center}

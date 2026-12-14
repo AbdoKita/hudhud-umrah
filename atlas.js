@@ -203,7 +203,7 @@ function tours(which=3,approved=false){
    box.selectedIndex=(box.selectedIndex+dir+box.length)%box.length
    const [name,link,player]=scenes[box.value]
    $('pano').title=name;$('out').href=link;$('pano').src=player
-   $('counter').textContent=digits(box.selectedIndex+1)+' / '+digits(box.length)
+   $('counter').textContent=progressText(box.selectedIndex+1,box.length)
  }
  $('scene').value=which;$('scene').onchange=()=>load();load()
  $('next').onclick=()=>load(1);$('previous').onclick=()=>load(-1)
@@ -249,7 +249,7 @@ function photoBook(city=0,i=0){
  const lic=license==='PD'?'ملك عام':'<a target="_blank" rel="noopener" href="https://creativecommons.org/'+(license.startsWith('zero')?'publicdomain':'licenses')+'/'+license+'/">CC '+license.toUpperCase()+'</a>'
  modal('ألبوم الصور',`<div class="row">${cities.map(([n],j)=>'<button data-album="'+j+'" class="'+(city===j?'aqua':'')+'">'+n+'</button>').join('')}</div>
  <img id="photo" src="${photoPath(idx)}" alt="${label}">
- <div class="row"><button id="older" aria-label="السابق">→</button><strong>${label} · ${digits(i+1)} / ${digits(indexes.length)}</strong><button id="newer" aria-label="التالي">←</button></div>
+ <div class="row"><button id="older" aria-label="السابق">→</button><strong>${label} · <bdi>${progressText(i+1,indexes.length)}</bdi></strong><button id="newer" aria-label="التالي">←</button></div>
  <small dir="ltr">${author} · <a target="_blank" rel="noopener" href="https://commons.wikimedia.org/wiki/File:${encodeURIComponent(name.replaceAll(' ','_'))}">Wikimedia Commons</a> · ${lic}</small>
  <div class="row"><button id="bookHome">كل الجولات</button><button id="book3d" class="sunrise">تجوّل هنا</button></div>`,'book')
  $('older').onclick=()=>photoBook(city,(i+indexes.length-1)%indexes.length)

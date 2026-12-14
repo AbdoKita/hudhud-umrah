@@ -80,7 +80,7 @@ window.prayerWorld=(()=>{
   if(!worldEnabled('prayer')||!journey.unlocked(levels.findIndex(l=>l.id===id))||!storyScenes[id])return
   stop();snapshot=load();picking=false;pop.close();active=false;clearInputs();cancelPraise()
   const index=levels.findIndex(l=>l.id===id)
-  let missed=!!(step&&snapshot[id]?.missed)
+  let missed=!!(snapshot[id]?.missed&&(step||id!=='wudu'))
   try{world??=createWorld();world.set('scene:'+id)}catch(e){
    console.error(e);modal(t('house'),'<p>'+tr('تحتاج اللعبة إلى WebGL. جرّب متصفحًا حديثًا مع تشغيل تسريع الرسومات. يمكنك استكشاف الصور من القائمة الرئيسية.')+'</p>');return
   }
@@ -104,9 +104,9 @@ window.prayerWorld=(()=>{
    patch({completed:{...load().completed,[id]:true}})
    journey.award(index,!missed);homeHub.remember('prayer',index,true)
   }
-  scene.start({root,canvas,input,en,say,mark,miss:()=>{missed=true;saveStep(snapshot[id]?.step||0)},finish(){
+  scene.start({root,canvas,input,en,say,mark,miss:()=>{if(!missed){missed=true;saveStep(snapshot[id]?.step||0,snapshot[id]?.washes||0)}},finish(){
    if(finished||current!==id)return
-   finished=true;mark();saveStep(0);stop();journey.complete(index,!missed)
+   finished=true;mark();patch({[id]:{id:child,step:0,missed:false}});stop();journey.complete(index,!missed)
   },t:labelFor,L,line,child,step,read,drop,save:saveStep,washes:step&&snapshot[id]?.step===step?snapshot[id].washes:0})
  }
  function stop(){

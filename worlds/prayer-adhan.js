@@ -51,7 +51,7 @@ storyScenes.adhan=(T)=>{
   if(step>=7){
    const c=K.el('div','pa-card',`<div class="pa-small">${tx.duaTitle}</div><div class="pa-big" style="font-size:1em;line-height:1.9">${tx.dua}</div><span class="pa-ref">${tx.duaRef}</span>`)
    const row=K.el('div','pa-row'),b=K.el('button','pa-btn go',tx.done)
-   b.onclick=()=>{if(done)return;done=true;ui.cheer(tx.good[1]);timer=setTimeout(()=>api.finish(),700)}
+   b.onclick=()=>{if(done)return;done=true;speak('');ui.cheer(tx.good[1]);timer=setTimeout(()=>api.finish(),700)}
    row.append(b);ui.box.append(c,row);return
   }
   const said=tx.phrases[step],right=hawlaStep(step)?tx.hawla:said,wrong=hawlaStep(step)?said:tx.hawla
@@ -69,6 +69,7 @@ storyScenes.adhan=(T)=>{
   if(chosen)return
   const tx=T_()
   if(!ok){
+   practiceCards.add('prayer','adhan',step)
    api.miss();api.say(hawlaStep(step)?'hawla':'same')
    b.classList.remove('no');void b.offsetWidth;b.classList.add('no')
    let h=ui.box.querySelector('.pa-hint')
@@ -76,7 +77,7 @@ storyScenes.adhan=(T)=>{
    h.innerHTML=`${hawlaStep(step)?tx.hawlaHint:tx.same}${hawlaStep(step)?` <span class="pa-ref">${tx.ruleRef}</span>`:''}`
    return
   }
-  chosen=true;b.classList.add('yes');lamps[step].on=true
+  speak('');chosen=true;b.classList.add('yes');lamps[step].on=true
   ui.cheer(tx.good[step%tx.good.length])
   clearTimeout(timer);timer=setTimeout(()=>{step++;show()},950)
  }

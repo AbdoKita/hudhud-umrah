@@ -1,4 +1,5 @@
 'use strict'
+function calmJourney(){return document.documentElement.classList.contains('a11yCalm')||matchMedia('(prefers-reduced-motion: reduce)').matches}
 const journeyLines={
  ...Object.fromEntries(journeyText.story.map(([line],i)=>[journeyText.storyTitles[i][0]+'. '+line,'story'+i])),
  [journeyText.storyHint[0]]:'storyHint',
@@ -11,7 +12,7 @@ function journeyClip(text){
 }
 // A short burst of stars and confetti from a point on screen. Purely decorative.
 function burst(x,y,count=18){
- if(matchMedia('(prefers-reduced-motion: reduce)').matches)return
+ if(calmJourney())return
  const layer=document.createElement('div')
  layer.className='j-burst';layer.setAttribute('aria-hidden','true')
  if(layer.showPopover){layer.popover='manual';document.body.append(layer);layer.showPopover()}
@@ -149,20 +150,22 @@ function createJourney(config){
  <use href="#j-palm" x="69" y="256"/><use href="#j-palm" x="605" y="390"/><use href="#j-palm" x="62" y="518"/><use href="#j-palm" x="605" y="686"/><use href="#j-palm" x="56" y="892"/><use href="#j-palm" x="586" y="1074"/>
  <use href="#j-rock" x="56" y="390"/><use href="#j-rock" x="550" y="279"/><use href="#j-rock" x="58" y="564"/><use href="#j-rock" x="570" y="755"/><use href="#j-rock" x="60" y="780"/><use href="#j-rock" x="55" y="1043"/>
  </svg>`
- function showMap(from){
+ function showMap(from,destination){
   if(!worldEnabled(id))return
   if(praiseNext){finishPraise();if(run.pending)return}
-  const here=current(),xs=levels.map((_,i)=>[50,65,50,35][i%4])
+  const travelling=Number.isInteger(destination)&&destination===from+1&&done(from)&&unlocked(destination)
+  const here=travelling?destination:current(),xs=levels.map((_,i)=>[50,65,50,35][i%4])
   const height=308+final*99,y=i=>i===final?191:height-100-i*99
   const path=xs.map((x,i)=>i?'C'+xs[i-1]+' '+(y(i)+49)+' '+x+' '+(y(i)+49)+' '+x+' '+y(i):'M'+x+' '+y(i)).join(' ')
   const nodes=levels.map((l,i)=>{
    const status=!unlocked(i)?'locked':done(i)?'again':'ready'
-   return '<button data-level="'+i+'" class="j-node '+status+(i===final?' j-full':'')+'" style="left:'+xs[i]+'%;top:'+y(i)+'px" '+(status==='locked'?'disabled':'')+' aria-label="'+T('levels',i)+' · '+T(status)+' · '+num(count(i))+'/3">'+
+   return '<button data-level="'+i+'" class="j-node '+status+(i===final?' j-full':'')+'" style="left:'+xs[i]+'%;top:'+y(i)+'px" '+(status==='locked'?'disabled':'')+' aria-label="'+T('levels',i)+' · '+T(status)+' · '+progressText(count(i),3)+'">'+
     '<span class="j-coin">'+glyph(status==='locked'?'lock':l.icon)+'<small>'+num(i+1)+'</small></span>'+
     '<span class="j-name">'+T('levels',i)+(l.soon?' · '+T('soon'):'')+'</span>'+(done(i)?stars(i):'')+'</button>'
   }).join('')
-  const nav=btn('help',icon('book'))+btn('resume',active?T('resume'):T('back'),'aqua')
-  view('j-map',T('world'),`<div class="j-stats"><span title="${T('stars')}">⭐ <b dir="ltr">${num(total())} / ${num(3*levels.length)}</b></span><span title="${T('days')}">${glyph('calendar')} ${num(streak())}</span>${btn('passport',icon('book')+T('passport'))}</div>
+  const nav=travelling?'<strong role="status">'+T('nextStage')+' · '+T('levels',here)+'</strong>'+btn('browse',icon('map')+T('map')):
+   btn('help',icon('book'))+btn('resume',active?T('resume'):T('back'),'aqua')
+  view('j-map',T('world'),`<div class="j-stats"><span title="${T('stars')}">⭐ <b dir="auto">${progressText(total(),3*levels.length)}</b></span><span title="${T('days')}">${glyph('calendar')} ${num(streak())}</span>${btn('passport',icon('book')+T('passport'))}</div>
    <div class="j-scroll"><div class="j-atlas" style="height:${height}px">${landscape}
    <svg class="j-road" viewBox="0 0 100 ${height}" preserveAspectRatio="none"><path d="${path}"/><path d="${path}"/></svg>
    <div class="j-gate">${glyph('gate')}<strong>${T('nextWorld')}</strong><span>${done(final)?'✓':'🔒'} ${T('soon')}</span></div>
@@ -171,18 +174,57 @@ function createJourney(config){
   const sc=pop.querySelector('.j-scroll'),guide=$('j-bird')
   guide.classList.toggle('j-left-side',xs[here]>50||xs[here]===50&&xs[here+1]>50)
   sc.scrollTop=y(here)-sc.clientHeight*.58
+  if(travelling){
+   const stop=$('j-browse')
+   stop.onclick=()=>showMap()
+   // Fly around the labels in the wider margin, including stars on replayed stages.
+   const side=xs[from]+xs[here]>100?-1:1
+   guide.style.translate='-50% -50%'
+   sc.inert=true
+   $('j-passport').disabled=true
+   const node=sc.querySelector('[data-level="'+here+'"]')
+   node.classList.add('j-arrival')
+   const still=calmJourney()
+   const duration=still?0:1200
+   const start=performance.now()
+   // Follow just this leg of the path. Replays may be far behind the first unfinished stage.
+   function fly(now){
+    if(!pop.open||!guide.isConnected||pop.dataset.world!==id)return
+    const elapsed=Math.max(0,now-start)
+    const t=still?1:Math.min(1,elapsed/duration),u=t*t*(3-2*t)
+    const lift=Math.sin(t*Math.PI)
+    const y0=y(from),y1=y(here)
+    const cy=y0+(y1-y0)*(t*.55+u*.45)
+    sc.scrollTop=cy-sc.clientHeight*.52
+    guide.style.top=(cy-lift*13)+'px'
+    const width=guide.parentElement.clientWidth,pad=guide.offsetWidth*.6
+    const center=(xs[from]+(xs[here]-xs[from])*u)*width/100
+    const margin=(side<0?132:98)+lift*20-(done(here)?0:26*u)
+    guide.style.left=clamp(center+side*margin,pad,width-pad)+'px'
+    guide.style.transform='rotate('+(xs[here]>xs[from]?1:-1)*lift*13+'deg) scale('+(1+lift*.13)+')'
+    if(t===1&&!node.classList.contains('j-landed')){
+     node.classList.add('j-landed')
+     if(!still){chime([659,784]);burstFrom(node,12)}
+    }
+    if(elapsed<duration+(still?550:370)||document.hidden){requestAnimationFrame(fly);return}
+    stop.disabled=true
+    launch(here,true)
+   }
+   requestAnimationFrame(fly)
+   return
+  }
   const fresh=Number.isInteger(from)&&from!==here&&done(from)&&!done(here)&&unlocked(here)
   if(fresh){
    const node=pop.querySelector('[data-level="'+here+'"]')
    node.classList.add('j-new')
-   setTimeout(()=>{chime([659,784,1047]);burstFrom(node,16)},820)
+   setTimeout(()=>{if(pop.open&&node.isConnected){chime([659,784,1047]);burstFrom(node,16)}},820)
   }
-  if(Number.isInteger(from)&&from!==here&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
-   guide.animate([{transform:'translate('+((xs[from]-xs[here])*sc.clientWidth/100)+'px,'+(y(from)-y(here))+'px) rotate(-14deg)'},{transform:'translateY(-12px) rotate(7deg)'},{transform:'none'}],{duration:850,easing:'ease-out'})
+  if(Number.isInteger(from)&&from!==here&&!calmJourney()){
+   guide.animate([{transform:'translate('+((xs[from]-xs[here])*guide.parentElement.clientWidth/100)+'px,'+(y(from)-y(here))+'px) rotate(-14deg)'},{transform:'translateY(-12px) rotate(7deg)'},{transform:'none'}],{duration:850,easing:'ease-out'})
   }
   $('j-help').setAttribute('aria-label',T('help'))
   on('resume',()=>active&&run.pending&&stage!=='done'?results():pop.close());on('help',about)
-  on('bird',()=>{say('fly');guide.animate([{transform:'translateY(-12px)'},{transform:'none'}],400)})
+  on('bird',()=>{say('fly');if(!calmJourney())guide.animate([{transform:'translateY(-12px)'},{transform:'none'}],400)})
   on('passport',passport)
   for(const node of pop.querySelectorAll('[data-level]'))node.onclick=()=>launch(Number(node.dataset.level))
   say('mapCue')
@@ -241,7 +283,7 @@ function createJourney(config){
  }
  // Clouds sweep across with Hudhud; the screen changes while it is covered.
  function transition(done){
-  if(matchMedia('(prefers-reduced-motion: reduce)').matches){done();return}
+  if(calmJourney()){done();return}
   const veil=document.createElement('div')
   veil.className='j-veil';veil.setAttribute('aria-hidden','true')
   veil.innerHTML='<i></i><i></i><i></i><i></i><i></i><img src="'+bird()+'" alt="">'
@@ -252,27 +294,19 @@ function createJourney(config){
   setTimeout(done,560)
   setTimeout(()=>veil.remove(),1250)
  }
- // Next stage straight from the summary screen (one tap, same clouds as the map).
+ // The same launch path handles a manual map tap and the one-tap guided trip.
  function playNext(i){
-  const n=i+1,panel=$('content').firstElementChild
-  if(!unlocked(n)||!pop.open||!panel||panel.dataset.launching)return
-  panel.dataset.launching='1'
-  for(const b of $('content').querySelectorAll('button'))b.disabled=true
-  unlockVoice();speak('')
-  transition(()=>{
-   if(!pop.open||!panel.isConnected||pop.dataset.world!==id)return
-   if(config.play){run={i:n,pending:false};pop.close();config.play(n);return}
-   if(active)save()
-   pop.close();start(false,n)
-  })
+  if(!pop.open||pop.dataset.world!==id||!pop.classList.contains('j-summary')||!done(i)||!hasNext(i))return
+  showMap(i,i+1)
+  unlockVoice()
  }
  const hasNext=i=>i<final&&unlocked(i+1)
- function launch(i){
+ function launch(i,primed=false){
   if(!worldEnabled(id)||!unlocked(i))return
   const mapPanel=$('content').firstElementChild
   if(!pop.open||!mapPanel||mapPanel.dataset.launching)return
   mapPanel.dataset.launching='1'
-  unlockVoice()
+  speak('');if(!primed)unlockVoice()
   if(active&&!run.pending&&run.i===i&&stage!=='done'){pop.close();return}
   transition(()=>{
    if(!pop.open||!mapPanel.isConnected||pop.dataset.world!==id)return
@@ -285,13 +319,17 @@ function createJourney(config){
    pop.close();start(false,i)
   })
  }
+ function completedStage(i,perfect){
+  if(!award(i,perfect))return
+  window.dispatchEvent(new CustomEvent('fitra:stage-complete',{detail:{world:id,level:levels[i].id,index:i}}))
+ }
  function advance(next){
   if(next==='choose'||next==='family'){go(next);return}
   const here=indexOf(stage)
   if(next!=='done'&&indexOf(next)===here){go(next);return}
   if(run.i===final&&next!=='done'){go(next);return}
   if(run.i!==final)run.i=here
-  award(run.i,!run.missed)
+  completedStage(run.i,!run.missed)
   // Keep the two parts of starting Tawaf continuous. The album retains each optional quiz.
   if(id==='umrah'&&((stage==='arrival'&&next==='stone')||(stage==='direction'&&next==='tawaf'))){
    run={i:indexOf(next)};go(next);return
@@ -332,7 +370,7 @@ function createJourney(config){
   const i=run.i
   const portrait=i===final?friendImages.present:bird()
   const missing=!(flags(i)&4)
-  const scores=journeyText.starLabels.map((_,j)=>'<div class="'+(flags(i)&(1<<j)?'won':'')+'"><b>★</b>'+T('starLabels',j)+'</div>').join('')
+  const scores='<small class="j-best">'+T('bestStars')+'</small>'+journeyText.starLabels.map((_,j)=>'<div class="'+(flags(i)&(1<<j)?'won':'')+'"><b>★</b>'+T('starLabels',j)+'</div>').join('')
   if(storyChallenge)return storyResults(i,scores)
   view('j-detail j-summary',T('levels',i),`<div class="j-congrats"><img src="${portrait}" alt="">${T(i===final?'victory':'reward')}</div>
    <div class="j-score">${scores}</div>${fact(i)}<div class="j-nextrow">
@@ -340,7 +378,7 @@ function createJourney(config){
   if(missing)on('quiz',()=>{run.quiz={at:0,wrong:[]};save();challenge()})
   if(hasNext(i))on('stage',()=>playNext(i))
   // The child chooses the next circle on the map; nothing starts by itself.
-  on('next',()=>transition(()=>showMap(i)))
+  on('next',()=>{const next=$('j-next');speak('');transition(()=>{if(pop.open&&next.isConnected)showMap(i)})})
   on('read',()=>say('facts'+i))
   say(i===final?'victory':'reward')
   setTimeout(()=>burstFrom(pop.querySelector('.j-score .won:last-of-type')||pop.querySelector('.j-score'),24),420)
@@ -348,9 +386,10 @@ function createJourney(config){
  function challenge(){
   const i=run.i,q=run.quiz,items=config.quizzes[i]
   if(q.at===items.length){
-   award(i,false,true)
+   // Corrections let the child finish, but only a clean challenge adds Noor’s star.
+   if(!q.wrong.length)award(i,false,true)
    delete run.quiz;save();chime([523,659,784])
-   if(storyChallenge){storyMap(i);return}
+   if(storyChallenge){if(albumRun)finishAlbumQuiz();else storyMap(i);return}
    if(!q.wrong.length){if(!finishAlbumQuiz())results();return}
    const corrections=q.wrong.map(n=>{
     const key=config.corrections[n]||'quiz'+n
@@ -364,8 +403,8 @@ function createJourney(config){
   }
   const n=items[q.at]
   view('j-detail j-quiz',T('challenge'),`<div class="j-prompt"><img src="${friendImages.noor}" alt=""><span>${T('noorIntro')}</span></div>
-   <button id="j-swipe" aria-label="${T('listen')}"><small dir="ltr">${num(q.at+1)} / ${num(items.length)}</small>${T('quiz',n)}${icon('sound')}</button>
-   <div class="j-options" dir="ltr">${btn('no','← '+T('no'))}${btn('yes',T('yes')+' →','aqua')}</div>${btn('skip',T('skip'))}`)
+   <button id="j-swipe" aria-label="${T('listen')}"><small dir="auto">${progressText(q.at+1,items.length)}</small>${T('quiz',n)}${icon('sound')}</button>
+   <div class="j-options" dir="ltr">${btn('no','← '+T('no'))}${btn('yes',T('yes')+' →')}</div>${btn('skip',T('skip'))}`)
   const card=$('j-swipe')
   const correct=!Object.hasOwn(config.corrections,n)
   function explain(){
@@ -387,10 +426,7 @@ function createJourney(config){
    }
    function replay(){
     say(key)
-    const token=voiceId
-    if(sound&&factKey)narrationAudio.addEventListener('ended',()=>{
-     if(card.isConnected&&pop.open&&voiceId===token)say(factKey)
-    },{once:true})
+    if(factKey)afterNarration(()=>{if(card.isConnected&&pop.open)say(factKey)})
    }
    on('swipe',replay)
    replay()
@@ -398,8 +434,9 @@ function createJourney(config){
   function submit(value){
    if(!card.isConnected||run.quiz!==q)return
    if(value!==correct){
+    practiceCards.add(id,'quiz',n)
     if(storyChallenge){
-     if(!q.wrong.includes(n)){q.wrong.push(n);explain()}
+     if(!q.wrong.includes(n)){q.wrong.push(n);save();explain()}
      return
     }
     q.wrong.push(n)
@@ -418,7 +455,7 @@ function createJourney(config){
    if(Math.abs(dx)>36)submit(dx>0)
   }
   on('yes',()=>submit(true));on('no',()=>submit(false))
-  on('skip',()=>{delete run.quiz;save();if(storyChallenge)storyMap(i);else if(!finishAlbumQuiz())results()})
+  on('skip',()=>{delete run.quiz;save();if(finishAlbumQuiz())return;if(storyChallenge)storyMap(i);else results()})
   on('swipe',()=>say('quiz'+n))
   if(storyChallenge){
    card.setAttribute('aria-label',T('quiz',n)+' · '+T('listen'))
@@ -427,12 +464,11 @@ function createJourney(config){
   // Only wait for an ended event if the intro uses the audio element.
   if(!q.at&&clip('noorIntro')){
    say('noorIntro')
-   const token=voiceId
-   narrationAudio.addEventListener('ended',()=>{if(voiceId===token&&card.isConnected)say('quiz'+n)},{once:true})
+   afterNarration(()=>{if(card.isConnected&&pop.open)say('quiz'+n)})
   }else say('quiz'+n)
  }
  function restorePanel(){if(run.quiz)challenge();else if(run.pending)results()}
- function miss(){run.missed=true;save()}
+ function miss(){if(!run.missed&&!run.pending){run.missed=true;save()}}
  let albumRun=null
  function snapshot(){return {...(albumRun||run)}}
  function finishAlbumQuiz(){if(!albumRun)return false;run=albumRun;albumRun=null;passport();return true}
@@ -443,7 +479,7 @@ function createJourney(config){
   for(const tile of pop.querySelectorAll('[data-card]'))tile.onclick=()=>{
    const i=Number(tile.dataset.card)
    if(!done(i))return
-   const test=id==='umrah'&&!(flags(i)&4)
+   const test=!(flags(i)&4)
    view('j-detail j-card',T('album'),fact(i)+(test?btn('quiz',T('challenge'),'sunrise'):'')+btn('back',T('back'),'aqua'))
    if(test)on('quiz',()=>{albumRun=run;run={i,quiz:{at:0,wrong:[]}};challenge()})
    on('back',passport);on('read',()=>say('facts'+i));say('facts'+i)
@@ -458,10 +494,120 @@ function createJourney(config){
   if(active&&run.pending&&stage!=='done')home()
   else if(active&&run.pending&&stage==='done'){run.pending=false;delete run.quiz;save()}
  })
+ function reviewQuiz(n){
+  if(!Number.isInteger(n)||!config.quizzes.some(items=>items.includes(n)))return
+  const correction=config.corrections[n],line=T('quiz',n)
+  const parts=correction?.match(/^([a-z]+)(\d+)$/)
+  return {prompt:line,answer:T(correction?'no':'yes'),other:T(correction?'yes':'no'),
+   hint:parts?T(parts[1],+parts[2]):line,voice:clip('quiz'+n),explain:clip(correction||'quiz'+n)}
+ }
  function complete(i,perfect){
-  award(i,perfect)
+  completedStage(i,perfect)
   run={i,pending:true,missed:!perfect}
   results()
  }
- return {showMap,complete,award,flags,current,unlocked,total,streak,advance,begin,snapshot,results,miss,restorePanel,migrate}
+ return {showMap,reviewQuiz,complete,award,flags,current,unlocked,total,streak,advance,begin,snapshot,results,miss,restorePanel,migrate}
 }
+
+// Local practice is independent of stage checkpoints and best scores.
+// Store only question references (and fixed Umrah script labels), never player data or audio.
+const practiceCards=(()=>{
+ const key='fitra.practice.1'
+ let cards=[]
+ try{
+  const list=JSON.parse(localStorage.getItem(key))
+  if(Array.isArray(list))cards=list.filter(c=>c&&typeof c.key==='string').slice(-60)
+ }catch{}
+ function saveList(){try{localStorage.setItem(key,JSON.stringify(cards))}catch{}}
+ function add(world,kind,id,labels){
+  const k=[world,kind,id].join('/')
+  cards=cards.filter(c=>c.key!==k).slice(-59)
+  cards.push({key:k,world,kind,id,labels});saveList()
+ }
+ function resolve(c){
+  if(!worldEnabled(c.world))return
+  const lang=english?'en':'ar'
+  if(c.kind==='quiz')return playableWorlds[c.world].reviewQuiz(c.id)
+  if(c.kind==='choice'){
+   const v=c.labels
+   if(!v||!['prompt','answer','other','hint'].every(k=>typeof v[k]==='string'&&v[k].length<600))return
+   const translate=s=>english?tr(s):s
+   return {prompt:translate(v.prompt),answer:translate(v.answer),other:translate(v.other),hint:translate(v.hint),
+    voice:typeof v.cue==='string'&&(journeyClip(v.cue)||hajar.clip(v.cue)||guideClips[v.cue]),
+    explain:hajar.clip(v.hint)||journeyClip(v.hint)||guideClips[v.hint]}
+  }
+  if(c.kind==='adhan'){
+   const a=prayerText.adhan[lang],said=a.phrases[c.id],swap=c.id===3||c.id===4
+   if(!said||!Number.isInteger(c.id))return
+   return {prompt:a.says+' '+said+' · '+a.you,answer:swap?a.hawla:said,other:swap?said:a.hawla,hint:swap?a.hawlaHint:a.same,
+    voice:prayerAudio[lang]['call'+(c.id===5?0:c.id)],explain:prayerAudio[lang][swap?'hawla':'same']}
+  }
+  const cfg={prophets:prophetsWorld,seerah:seerahWorld,hijra:hijraWorld}[c.world]
+  const [level,at,n]=String(c.id).split(':'),s=cfg?.stories?.[level]?.[at]
+  if(c.kind==='story'&&s?.type==='choice'){
+   const line=L(s.q),hint=L(s.hint)
+   const recording=x=>cfg.lines?.[lang]?.[x]||window.storyRecordings?.[lang]?.[x]
+   return {prompt:line,answer:L(s.options[0]),other:L(s.options[1]),hint,voice:recording(line),explain:recording(hint)}
+  }
+  if(c.kind==='word'&&s?.type==='order'&&s.words[n]){
+   const answer=s.words[n],other=s.words.slice(+n+1).find(w=>w!==answer)
+   if(!other)return
+   return {prompt:L(+n?hubCopy.nextWord:hubCopy.firstWord),prefix:s.words.slice(0,+n).join(level==='elephant'?' ۝ ':' '),answer,other,hint:s.ref?L(s.ref):'',verse:true}
+  }
+ }
+ const valid=()=>cards.filter(c=>resolve(c))
+ function open(back){
+  const batch=valid().slice(0,3)
+  let at=0,again=false
+  function page(){
+   const item=batch[at],q=item&&resolve(item)
+   if(!q){
+    modal(L(hubCopy.reviewDone),'<img class="practiceBird" alt="" src="'+originalBird+'"><p></p><button id="practiceBack" class="ui-btn ui-primary"></button>','hubPanel')
+    $('content').querySelector('p').textContent=L(again?hubCopy.reviewAgain:hubCopy.goodPick)
+    $('practiceBack').textContent=jt('back');$('practiceBack').onclick=back
+    chime([523,659,784]);return
+   }
+   modal(L(hubCopy.practice),'<div class="reviewHead"><img src="'+originalBird+'" alt=""><b></b><button id="practiceReplay" class="ui-btn ui-icon">'+icon('sound')+'</button></div>'+
+    '<p id="practiceQuestion"></p><div id="wordStart" dir="rtl" lang="ar" hidden></div><div id="practiceChoices"></div><p id="practiceHint" role="status"></p><button id="practiceNext" class="ui-btn ui-primary" hidden></button>','hubPanel')
+   const box=$('practiceChoices'),msg=$('practiceHint'),next=$('practiceNext'),replay=$('practiceReplay')
+   $('content').querySelector('.reviewHead b').textContent=progressText(at+1,batch.length)
+   $('practiceQuestion').textContent=q.prompt
+   if(q.prefix){$('wordStart').hidden=false;$('wordStart').textContent=q.prefix}
+   const read=()=>speak(q.prompt,false,q.voice)
+   replay.title=replay.ariaLabel=jt('listen')
+   replay.onclick=()=>{if(!sound)setSound(true);read()}
+   let missed=false,answered=false
+   const options=[q.answer,q.other]
+   if(Math.random()<.5)options.reverse()
+   for(const label of options){
+    const b=document.createElement('button')
+    b.textContent=label;b.className='ui-btn ui-secondary'
+    if(q.verse){b.lang='ar';b.dir='rtl'}
+    box.append(b)
+    b.onclick=()=>{
+     if(answered||!box.isConnected)return
+     speak('')
+     if(label!==q.answer){
+      again=missed=true
+      b.disabled=true;b.classList.add('retryChoice')
+      msg.textContent=L(hubCopy.correctPick)+' · '+q.answer+' — '+q.hint
+      if(!q.verse)speak(q.hint,false,q.explain)
+      return
+     }
+     answered=true;b.classList.add('gotIt');chime([523,784]);burstFrom(b,10)
+     for(const btn of box.children)btn.disabled=true
+     cards=cards.filter(c=>c.key!==item.key)
+     if(missed)cards.push(item)
+     saveList()
+     msg.textContent=L(missed?hubCopy.reviewAgain:hubCopy.goodPick)
+     next.textContent=L(storyCopy.next);next.hidden=false
+     next.onclick=()=>{if(next.isConnected){at++;page()}}
+    }
+   }
+   read()
+  }
+  page()
+ }
+ return {add,open,count:()=>valid().length}
+})()
+
