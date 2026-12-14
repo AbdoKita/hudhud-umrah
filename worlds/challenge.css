@@ -1,4 +1,14 @@
 /* The Prophets world uses an invitation and immediate spoken hints. */
+#game.story #choices .versePreview{
+ display:block;text-align:center;font-size:clamp(22px,4.8vw,31px);
+ line-height:1.85;padding:12px 18px;text-wrap:balance
+}
+#game.story #choices .versePreview+.s-ref{flex-basis:100%;background:#f1fff6;color:#065b41}
+#game.story #choices .verseReplay,#game.story #choices .versePlay{min-height:46px}
+@media(max-height:450px) and (orientation:landscape){
+ #game.story #choices .versePreview{padding:6px 10px;font-size:21px;line-height:1.5}
+ #game.story #choices .versePreview+.s-ref{padding:1px 6px}
+}
 #game.story #speak.needsTap{outline:4px solid #ffce41;outline-offset:2px;box-shadow:0 0 0 7px #056a4a}
 #popup.j-invite #content{gap:12px}
 #popup.j-invite #j-quiz{

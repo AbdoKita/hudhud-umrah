@@ -532,6 +532,9 @@ function applyLanguage(){
 
 // World UI and recorded lines. Each pair is [Arabic, English].
 const journeyText={
+ verseListen:['اسمع الكلمات وردّدها معي، ثم رتّبها بنفسك.','Listen and repeat the words with me, then put them in order.'],
+ versePlay:['ابدأ الترتيب','Start ordering'],
+ verseReplay:['اسمع الكلمات مرة أخرى','Hear the words again'],
  updating:['نُجهّز لك أحدث نسخة من اللعبة…','Getting the latest version of the game…'],
  updateRetry:['تعذّر التحديث. اضغط للمحاولة من جديد.','Update failed. Tap to try again.'],
  grandpaReplay:['اضغط على جدّو لسماع الحكاية','Tap Grandpa to hear the story'],

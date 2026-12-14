@@ -3,9 +3,14 @@
 const root=new URL(self.registration.scope)
 // Pages may serve multiple apps under one origin. Retire only our own scope's cache.
 const prefix=root.pathname==='/'?'umrah-v':'umrah@'+root.pathname+'-v'
-const CACHE=prefix+'15'
+const CACHE=prefix+'16'
 const files=[
  "update.html",
+ "voice/ar341.mp3",
+ "voice/ar342.mp3",
+ "voice/ar343.mp3",
+ "voice/ar344.mp3",
+ "voice/ar345.mp3",
  "index.html",
  "manifest.json",
  "manifest.en.json",

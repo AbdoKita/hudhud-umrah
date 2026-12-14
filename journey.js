@@ -250,10 +250,18 @@ function createJourney(config){
  }
  function launch(i){
   if(!unlocked(i))return
+  const mapPanel=$('content').firstElementChild
+  if(!pop.open||!mapPanel||mapPanel.dataset.launching)return
+  mapPanel.dataset.launching='1'
   unlockVoice()
   if(active&&!run.pending&&run.i===i&&stage!=='done'){pop.close();return}
   transition(()=>{
-   if(config.play){pop.close();config.play(i);return}
+   if(!pop.open||!mapPanel.isConnected||pop.dataset.world!==id)return
+   if(config.play){
+    // close is dispatched later. It must not exit a newly selected story.
+    run={i,pending:false}
+    pop.close();config.play(i);return
+   }
    if(active)save()
    pop.close();start(false,i)
   })

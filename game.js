@@ -44,7 +44,8 @@ function speak(text,backup=false,override=''){
  // stage belongs to Umrah and may still be "choose" throughout another world.
  const introducing=active&&!story&&stage==='choose'&&text===intro.title+'. '+intro.text
  const line=story&&text===normalCue?guideText:text
- const storyClip=story&&window.storyRecordings?.[lang]?.[line]
+ const verse=story&&globalThis.storyPlayer?.verseClip?.(line)
+ const storyClip=story&&(verse||window.storyRecordings?.[lang]?.[line])
  const clip=override||(introducing?guideClips.choose:storyClip||journeyClip(text)||guideClips[text])
  if(!backup&&clip){
    narrationAudio.src=clip
@@ -52,10 +53,10 @@ function speak(text,backup=false,override=''){
    narrationAudio.muted=false
    narrationAudio.play().then(()=>{if(id===voiceId)voiceMissing=false}).catch(error=>{
     if(voiceId!==id)return
-    if(storyClip&&error.name==='NotAllowedError'){
+    if(verse||(storyClip&&error.name==='NotAllowedError')){
      voiceMissing=false
      $('speak').classList.add('needsTap')
-     note(jt('grandpaReplay'))
+     note(jt(verse?'verseReplay':'grandpaReplay'))
      return
     }
     speak(text,true)

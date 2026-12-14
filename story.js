@@ -70,6 +70,7 @@ function createStoryPlayer(config){
  function forward(){cur.at++;step()}
  function step(){
   if(!cur)return
+  cur.tap=null
   $('speak').title=jt('grandpaReplay');$('speak').setAttribute('aria-label',jt('grandpaReplay'))
   const s=cur.steps[cur.at]
   $('choices').replaceChildren();$('choices').hidden=false;$('choices').className=''
@@ -124,8 +125,41 @@ function createStoryPlayer(config){
    if(id&&id.startsWith(s.target)&&got<s.count)collect(x,y)
   }
  }
+ // REVIEW: Spoken teaching samples only. Have a qualified reader check pronunciation.
+ // REVIEW: Hold Hud 11:41 for an expert check of imalah in مَجْر۪ىٰهَا.
+ const passages={ibrahim:'voice/ar341.mp3',yusuf:'voice/ar342.mp3',
+  yunus:'voice/ar343.mp3',musa:'voice/ar344.mp3',sulayman:'voice/ar345.mp3'}
+ function verseClip(line){
+  const s=cur?.steps[cur.at]
+  if(s?.type!=='order'||(line!==jt('verseListen')&&line!==s.words.join(' ')))return ''
+  return passages[cur.level.id]||''
+ }
  function order(s){
-  ask(title(),L(s.intro))
+  const recorded=!!passages[cur.level.id]
+  if(recorded){
+   $('speak').title=jt('verseReplay');$('speak').setAttribute('aria-label',jt('verseReplay'))
+  }
+  const verse=document.createElement('div')
+  verse.className='s-verse whole versePreview'
+  verse.dir='rtl';verse.lang='ar';verse.textContent=s.words.join(' ')
+  $('choices').append(verse)
+  reference(s.ref)
+  if(recorded){
+   const replay=button(jt('listen'),'verseReplay',()=>$('speak').click())
+   replay.insertAdjacentHTML('afterbegin',icon('sound'))
+  }
+  const start=button(jt('versePlay'),'sunrise versePlay',()=>{
+   $('choices').replaceChildren()
+   assemble(s)
+  })
+  start.insertAdjacentHTML('afterbegin',icon('play'))
+  ask(title(),recorded?jt('verseListen'):L(s.intro))
+ }
+ function assemble(s){
+  if(passages[cur.level.id])ask(title(),L(s.intro))
+  else speak('')
+  // While the child is working, a tap on Grandpa repeats the same Arabic excerpt.
+  if(passages[cur.level.id])currentCue=s.words.join(' ')
   const line=document.createElement('div');line.className='s-verse';line.dir='rtl';line.lang='ar'
   const pool=document.createElement('div');pool.className='s-words';pool.dir='rtl';pool.lang='ar'
   $('choices').append(line,pool)
@@ -146,7 +180,8 @@ function createStoryPlayer(config){
      pool.remove();line.classList.add('whole')
      reference(s.ref)
      if(english&&s.meaning){const m=document.createElement('p');m.className='s-meaning';m.textContent=s.meaning[0];$('choices').append(m)}
-     speak(s.words.join(' '))
+     if(passages[cur.level.id])speak(s.words.join(' '))
+     else speak('')
      button(L(storyCopy.next),'sunrise',forward)
     }
    }
@@ -164,7 +199,7 @@ function createStoryPlayer(config){
   return true
  }
  function refresh(){if(cur)step()}
- return {journey,begin,stop,tapAt,refresh,playing:()=>!!cur,showMap:()=>journey.showMap(cur?.i)}
+ return {journey,begin,stop,tapAt,refresh,verseClip,playing:()=>!!cur,showMap:()=>journey.showMap(cur?.i)}
 }
 
 const prophets=createStoryPlayer(prophetsWorld)
