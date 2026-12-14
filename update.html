@@ -34,6 +34,7 @@ async function refresh(){
    const worker=reg.installing||reg.waiting
    await new Promise((resolve,reject)=>{
     const check=()=>{
+     if(worker.state==='installed')worker.postMessage({type:'APPLY_RELEASE'})
      if(sw.controller!==previous||worker.state==='activated')resolve()
      else if(worker.state==='redundant')reject()
     }

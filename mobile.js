@@ -74,22 +74,109 @@ const mobile=(()=>{
    byId('retryModels').onclick=()=>whenReady(fn)
   })
  }
- function showState(name){
-  const el=byId('offlineStatus')
-  el.hidden=false;el.dataset.state=name;el.textContent=mobileCopy[name]
+ const version=Number(document.querySelector('meta[name="game-version"]')?.content)
+ const newsKey='fitra.news.'+location.pathname.replace(/index\.html$/,'')
+ const sw=hosted&&window.isSecureContext&&navigator.serviceWorker
+ let registration,checking=false,lastCheck=0,state='',pending=null,newer=false,applying=false
+ const watched=new WeakSet()
+ function atHome(){return !byId('home').hidden&&!pop.open&&!document.hidden}
+ function renderRelease(){
+  const button=byId('releaseButton'),el=byId('offlineStatus')
+  const available=!!pending||newer
+  button.hidden=false
+  button.classList.toggle('hasRelease',available)
+  button.disabled=applying
+  button.querySelector('span').textContent=jt(available?'newsReady':'newsTitle')
+  const status=applying?'newsLoading':available?'newsLater':state
+  el.hidden=!status
+  el.dataset.state=status
+  el.textContent=!status?'':status.startsWith('news')?jt(status):tr(mobileCopy[status])
  }
- async function register(){
-  if(!hosted||!window.isSecureContext||!('serviceWorker' in navigator))return
-  showState('wait')
+ function showState(name){state=name;renderRelease()}
+ function releaseNotes(){
+  if(!atHome())return
+  const rows=[[originalBird,'newsUpdates'],['fitra/characters/series/grandpa-reda-portrait.webp','newsVoice'],['','newsMap']]
+  const body=rows.map(([src,key])=>'<li>'+(src?'<img src="'+src+'" alt="">':icon('map'))+'<span>'+jt(key)+'</span></li>').join('')
+  modal(jt('newsTitle'),'<div class="releaseNum">'+jt('newsVersion')+' '+(english?version:digits(version))+'</div><ul>'+body+'</ul><div class="releaseActions"><button id="readNews">'+icon('sound')+jt('newsListen')+'</button><button class="sunrise" id="doneNews">'+icon('play')+jt('newsPlay')+'</button></div>','releaseNotes')
+  byId('doneNews').onclick=()=>pop.close()
+  byId('readNews').onclick=()=>{
+   if(!sound)setSound(true)
+   speak(rows.map(([,key])=>jt(key)).join(' '),false,english?'voice/en346.mp3':'voice/ar346.mp3')
+   activeVoice=voiceId
+  }
+ }
+ function activateRelease(){
+  if(!atHome()||applying)return
+  if(!pending&&!newer){releaseNotes();return}
+  try{sessionStorage.setItem(newsKey,String(version))}catch{}
+  if(newer){location.reload();return}
+  applying=true;renderRelease()
+  pending.postMessage({type:'APPLY_RELEASE'})
+  setTimeout(()=>{if(applying){applying=false;renderRelease()}},10000)
+ }
+ function identifyController(){
+  const worker=sw.controller
+  if(!worker)return
+  const channel=new MessageChannel()
+  channel.port1.onmessage=event=>{
+   channel.port1.close()
+   if(worker!==sw.controller||!(event.data>version))return
+   newer=true;pending=null
+   if(applying&&atHome())location.reload()
+   else{applying=false;renderRelease()}
+  }
+  worker.postMessage({type:'RELEASE_VERSION'},[channel.port2])
+  setTimeout(()=>channel.port1.close(),5000)
+ }
+ function watch(worker){
+  if(!worker||watched.has(worker))return
+  watched.add(worker)
+  const changed=()=>{
+   if(worker.state==='installing')showState(sw.controller?'newsLoading':'wait')
+   if(worker.state==='installed'&&sw.controller&&sw.controller!==worker){
+    pending=worker;renderRelease()
+   }
+   if(worker.state==='redundant'){
+    if(pending===worker)pending=null
+    if(!registration.waiting&&!registration.installing)showState(sw.controller?'newsInterrupted':'nosave')
+   }
+   if(worker.state==='activated'){showState('ready');identifyController()}
+  }
+  worker.addEventListener('statechange',changed);changed()
+ }
+ async function checkRelease(force=false){
+  if(!sw||checking||navigator.onLine===false)return
+  if(!force&&Date.now()-lastCheck<60000)return
+  checking=true;lastCheck=Date.now()
   try{
-   const registration=await navigator.serviceWorker.register('./sw.js',{scope:'./',updateViaCache:'none'})
-   const worker=registration.installing
-   if(worker&&!registration.active)worker.addEventListener('statechange',()=>{
-    if(worker.state==='redundant'&&!registration.active)showState('nosave')
-   })
-   await navigator.serviceWorker.ready
-   showState('ready')
-  }catch{showState('nosave')}
+   if(!registration){
+    registration=await sw.register('./sw.js',{scope:'./',updateViaCache:'none'})
+    registration.addEventListener('updatefound',()=>watch(registration.installing))
+   }
+   if(registration.active&&!registration.installing&&!registration.waiting)await registration.update()
+   watch(registration.waiting);watch(registration.installing)
+   if(registration.active&&!registration.installing&&!registration.waiting)showState('ready')
+   identifyController()
+  }catch{showState(sw.controller?'newsInterrupted':'nosave')}
+  finally{checking=false}
+ }
+ function register(){
+  if(!sw)return
+  sw.addEventListener('controllerchange',identifyController)
+  window.addEventListener('online',()=>checkRelease(true))
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkRelease()})
+  window.addEventListener('pageshow',()=>checkRelease())
+  setInterval(()=>{if(!document.hidden)checkRelease()},30*60*1000)
+  showState(sw.controller?'ready':'wait')
+  if(navigator.onLine===false&&!sw.controller)showState('nosave')
+  checkRelease(true)
+  try{
+   const old=Number(sessionStorage.getItem(newsKey))
+   if(old&&version>old&&atHome()){
+    sessionStorage.removeItem(newsKey)
+    releaseNotes()
+   }
+  }catch{}
  }
  // Unlock the same element used for later, automatically timed narration on phones.
  function prime(){
@@ -106,6 +193,9 @@ const mobile=(()=>{
   narrationAudio.play().catch(()=>{})
  }
  function init(){
+  byId('releaseButton').onclick=activateRelease
+  new MutationObserver(renderRelease).observe(document.documentElement,{attributes:true,attributeFilter:['lang']})
+  renderRelease()
   byId('installGame').querySelector('span').textContent=mobileCopy.install
   byId('installGame').onclick=install;showInstall()
   document.addEventListener('touchend',prime,{capture:true,once:true,passive:true})

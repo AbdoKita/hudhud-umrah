@@ -532,6 +532,17 @@ function applyLanguage(){
 
 // World UI and recorded lines. Each pair is [Arabic, English].
 const journeyText={
+ newsTitle:['إيه الجديد؟','What’s new?'],
+ newsVersion:['الإصدار','Version'],
+ newsMap:['اختَر قصتك من الخريطة. بعد التحدّي، ارجع واختر القصة اللي بعدها.','Choose a story on the map. After the challenge, come back and pick the next one.'],
+ newsVoice:['اسمع حكايات جدّو رضا. اضغط على صورته لو حابب تسمع الجملة تاني.','Listen to Grandpa Reda’s stories. Tap his picture to hear a line again.'],
+ newsUpdates:['التحديثات بتنزل وإنت بتلعب. لما تخلص، افتحها من الرئيسية. نجومك محفوظة!','Updates download while you play. Open them from Home when you’re ready. Your stars are safe!'],
+ newsPlay:['يلا نلعب','Let’s play'],
+ newsReady:['التحديث جاهز! اضغط هنا','Tap to update!'],
+ newsLater:['تقدر تكمّل اللعب وتحدّث بعدين','Keep playing or update now'],
+ newsLoading:['بنجهّز التحديث…','Getting the update ready…'],
+ newsInterrupted:['هنحاول تاني. تقدر تكمّل اللعب.','We’ll try again. You can keep playing.'],
+ newsListen:['اسمع هُدهُد','Listen to Hudhud'],
  verseListen:['اسمع الكلمات وردّدها معي، ثم رتّبها بنفسك.','Listen and repeat the words with me, then put them in order.'],
  versePlay:['ابدأ الترتيب','Start ordering'],
  verseReplay:['اسمع الكلمات مرة أخرى','Hear the words again'],
