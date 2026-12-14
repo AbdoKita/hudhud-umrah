@@ -532,6 +532,7 @@ function applyLanguage(){
 
 // World UI and recorded lines. Each pair is [Arabic, English].
 const journeyText={
+ nextStage:['الْمَرْحَلَةُ التَّالِيَةُ','Next stage'],
  newsTitle:['إيه الجديد؟','What’s new?'],
  newsVersion:['الإصدار','Version'],
  newsMap:['اختَر قصتك من الخريطة. بعد التحدّي، ارجع واختر القصة اللي بعدها.','Choose a story on the map. After the challenge, come back and pick the next one.'],
@@ -627,3 +628,248 @@ for(const value of Object.values(journeyText)){
  else for(const [ar,en] of value)enText[ar]=en
 }
 
+
+// Grandpa's home. Each spoken pair is also used verbatim by the offline voice build.
+// Wudu practice references: Qur'an 5:6, Bukhari 157, 159, 185 and Nasai 102.
+// One complete wash per side in this exercise. The controls are not acts of worship.
+const prayerCopy={
+ open:['الوضوء','Wudu'],
+ house:['بيت جدّو رضا','Grandpa Reda’s home'],
+ choose:['مين هيتوضّى النهارده؟','Who’s practising wudu today?'],
+ resume:['كمّل التدريب','Continue practice'],again:['من البداية','Start over'],
+ go:['يلا نتوضّى','Let’s make wudu'],ready:['جاهز','Ready'],name:['بِسْمِ اللهِ','Bismillah'],
+ tap:['المس الصنبور','Tap the handle'],slide:['اتبع القطرة بإصبعك','Follow the drop with your finger'],
+ walk:['امشِ نحو الحوض','Walk to the basin'],listen:['اسمع هُدهُد','Listen to Hudhud'],
+ win:['أتممت تدريب الوضوء!','Wudu practice complete!'],repeat:['نتدرّب تاني','Practise again'],
+ home:['الرئيسية','Home'],count:['خطوة','Step'],more:['اقترب من الحوض أولًا','Move closer to the basin first'],
+ titles:[
+ ['بيت جدّو رضا','Grandpa Reda’s home'],['النيّة','Intention'],['التسمية','Bismillah'],['الصنبور','The tap'],
+ ['الكفّان','Hands'],['المضمضة','Mouth'],['الاستنشاق والاستنثار','Nose'],['الوجه','Face'],
+ ['اليد اليمنى','Right arm'],['اليد اليسرى','Left arm'],['مسح الرأس','Wipe the head'],['مسح الأذنين','Wipe the ears'],
+ ['القَدَم اليمنى','Right foot'],['القَدَم اليسرى','Left foot'],['نحافظ على الماء','Save water'],['أحسنت!','Well done!']
+ ],
+ lines:[
+ ['أهلًا بك في بيت جدّو رضا! حرّك العصا وامشِ على السجّادة نحو الحوض.','Welcome to Grandpa Reda’s home! Use the stick to walk along the rug to the basin.'],
+ ['النيّة في القلب. ننوي الوضوء لله، من غير ما ننطق بالنيّة.','We intend in our hearts to make wudu for Allah. We don’t say the intention out loud.'],
+ ['نبدأ بقول بِسْمِ اللهِ. ردّد معي، بِسْمِ اللهِ.','We begin by saying Bismillah. Say it with me. Bismillah.'],
+ ['المس مقبض الصنبور لنفتح قليلًا من الماء.','Tap the handle to turn on a little water.'],
+ ['نغسل الكفّين وبين الأصابع. حرّك القطرة من كفّ إلى كفّ.','Wash both hands and between the fingers. Slide the drop from hand to hand.'],
+ ['نأخذ ماءً باليد اليمنى، ونحرّكه في الفم، ثم نخرجه.','Use the right hand to bring water to the mouth. Swish it around, then spit it out.'],
+ ['نسحب قليلًا من الماء إلى الأنف برفق، ثم نُخرجه باليد اليسرى.','Gently draw a little water into the nose. Then blow it out using the left hand.'],
+ ['نغسل الوجه كلّه، من منبت الشعر إلى الذقن، ومن الأذن إلى الأذن.','Wash the whole face, from the hairline to the chin and from ear to ear.'],
+ ['نغسل اليد اليمنى من أطراف الأصابع حتى المِرْفَق، ونغسل المِرْفَق أيضًا.','Wash the right arm from the fingertips up to and including the elbow.'],
+ ['والآن نغسل اليد اليسرى من أطراف الأصابع مع المِرْفَق.','Now wash the left arm from the fingertips up to and including the elbow.'],
+ ['بيدين مبلولتين نمسح الرأس من الأمام إلى الخلف، ثم نعود إلى الأمام.','With wet hands, wipe from the front of the head to the back, then return to the front.'],
+ ['نمسح باطن الأذنين بالسّبّابتين، وخلفهما بالإبهامين.','Wipe inside both ears with the index fingers and behind them with the thumbs.'],
+ ['نغسل القَدَم اليمنى مع الكعبين، وبين الأصابع، ولا ننسى العَقِب.','Wash the right foot, including both ankle bones, between the toes and around the heel.'],
+ ['والآن نغسل القَدَم اليسرى مع الكعبين، وبين الأصابع والعَقِب.','Now wash the left foot, including the ankles, between the toes and around the heel.'],
+ ['انتهينا! المس المقبض لنُغلق الصنبور ونحافظ على الماء.','All done! Tap the handle to turn off the water and save it.'],
+ ['أحسنت! أتممت تدريب الوضوء. جرّب الآن مع أهلك عند الحوض الحقيقي.','Well done! You finished wudu practice. Now try it with your family at a real basin.'],
+ ['وصلنا للحوض! اضغط لنبدأ تدريب الوضوء.','We’re here! Tap to start practising wudu.'],
+ ['حاول تاني. ابدأ من القطرة المضيئة واتبع الخطّ.','Try again. Start at the glowing drop and follow the line.'],
+ ['اختَر شخصيّتك لنزور بيت جدّو رضا ونتعلّم الوضوء.','Choose your character. Let’s visit Grandpa Reda and learn to make wudu.']
+ ]
+}
+
+// REVIEW — Hajar's search and Zamzam. Sahih al-Bukhari 3364, Ibn Abbas.
+// A starting point at Safa is not a crossing. Each arrival counts once.
+const hajarCopy={
+ ref:['صحيح البخاري ٣٣٦٤','Sahih al-Bukhari 3364'],
+ safa:['الصفا','Safa'],marwa:['المروة','Marwah'],spring:['موضع زمزم','Site of Zamzam'],
+ right:['السيدة هاجر','Hajar'],wrong:['السيدة مريم','Maryam'],
+ source:['موضع النبع في القصة','The spring in the story'],
+ lines:[
+ ['نبدأ من الصفا. المس المروة، ثمّ الصفا، حتى نُكمل سبعة أشواط.','We start at Safa. Tap Marwah, then Safa, until we finish seven crossings.'],
+ ['المس موضع النبع لنرى ماذا حدث.','Tap the spot on the ground to see what happened.'],
+ ['السعي بيفكّرنا بمين؟','Who does Sa’i remind us of?'],
+ ['نتذكّر السيدة هاجر، أمّ إسماعيل عليه السلام. اختَر هاجر.','We remember Hajar, the mother of Ismail, peace be upon him. Choose Hajar.'],
+ ['اتبع النور إلى المروة.','Follow the light to Marwah.'],
+ ['اتبع النور إلى الصفا.','Follow the light to Safa.'],
+ ['سبعة أشواط! وصلنا إلى المروة.','Seven crossings! We reached Marwah.']
+ ]
+}
+
+// Home, world picker and parent dashboard. All labels are local.
+const parentGateCopy={
+  ar:{title:'لِلْأَهْلِ فَقَطْ',ask:'اِخْتَرْ نَاتِجَ:',wrong:'حَاوِلْ مَرَّةً أُخْرَى',cancel:'رُجُوع'},
+  en:{title:'Grown-ups only',ask:'Choose the answer to:',wrong:'Try again',cancel:'Back'}
+ }
+const hubCopy={
+ play:['العب','Play'],welcome:['أهلًا','Hello'],friend:['يا بطل','friend'],options:['الإعدادات','Settings'],
+ worlds:['العوالم','Worlds'],discover:['استكشف','Explore'],passport:['جوازي','Passport'],adult:['الأهل','Parents'],
+ header:['مغامرات','Adventures'],bird:['هُدهُد','Hudhud’s'],brand:['من أكاديمية فِطْرَة','From FITRA ACADEMY'],
+ stars:['نجوم التعلّم','Learning stars'],days:['أيام متتالية','Day streak'],minutes:['دقيقة لعب','Minutes played'],
+ again:['رحلة عمرة جديدة','New Umrah journey'],guide:['دليل الأهل','Parent guide'],help:['مراحل للمراجعة','Stages to revisit'],
+ albums:['ألبوم الكروت','Discovery cards'],award:['بطاقة إنجاز العمرة','Umrah certificate'],level:['مرحلة','stage'],
+ all:['خريطة العوالم','World map'],done:['مكتمل','Completed'],soon:['قريبًا','Coming soon'],
+ building:['بنجهّز الجزيرة دي ليك، استنّاها قريب!','We’re getting this island ready for you. Come back soon!'],
+ pick:['اختَر جزيرة لتبدأ مغامرتك','Choose an island to start your adventure'],
+ fly:['الجولات والطيران','Tours and flying'],pano:['استكشف ٣٦٠°','Explore 360°'],photo:['ألبوم الصور','Photo album'],
+ worldsList:[['رحلتي للعمرة','My Umrah journey'],['الطهارة والصلاة','Purity and prayer'],['قصص الأنبياء','Prophets’ stories'],['المدينة المنوّرة','Madinah'],['القدس والأقصى','Jerusalem and Al-Aqsa'],['السيرة في مكة','Seerah in Makkah'],['الهجرة','The Hijrah'],['أخلاقي','My manners']],
+ prayer:[['الوضوء','Wudu'],['الأذان','Adhan'],['القبلة','Qibla']],
+ greeting:[['أهلًا يا آدم!','Hello, Adam!'],['أهلًا يا مريم!','Hello, Maryam!'],['أهلًا يا زين!','Hello, Zain!'],['أهلًا يا جنى!','Hello, Jana!'],['يلا نبدأ المغامرة!','Let’s start our adventure!']],
+ unlock:['أكمل مرحلة لفتح كارتها','Complete a stage to unlock its card'],
+ continue:['آخر مغامرة','Last adventure'],first:['أول مغامرة','First adventure'],settingsVoice:['تغيير الصوت','Change sound'],later:['الرجوع إلى العوالم','Back to worlds']
+}
+
+// Integrated lesson text from the prayer scenes.
+var prayerText={}
+// Adhan stage: the muezzin calls, the child replies the way the Prophet ﷺ taught. Owner: Claude.
+// Sources: replying to the adhan and «لا حول ولا قوة إلا بالله» at the two «حيّ على» — Sahih Muslim 385 (hadith of Umar).
+// Dua after the adhan — Sahih al-Bukhari 614 (hadith of Jabir).
+// REVIEW: scholar to confirm wording and diacritics before public release.
+prayerText.adhan={
+ ar:{
+  title:'الْأَذَانُ',
+  intro:'اِسْمَعِ الْمُؤَذِّنَ، وَقُلْ مِثْلَ مَا يَقُولُ.',
+  says:'الْمُؤَذِّنُ يَقُولُ:',
+  you:'وَأَنْتَ تَقُولُ؟',
+  same:'نَقُولُ مِثْلَ مَا يَقُولُ الْمُؤَذِّنُ.',
+  hawlaHint:'عِنْدَ «حَيَّ عَلَى» نَقُولُ: لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ.',
+  ruleRef:'صحيح مسلم',
+  good:['أَحْسَنْتَ!','مَا شَاءَ اللَّهُ!','رَائِعٌ!','بَارَكَ اللَّهُ فِيكَ!'],
+  duaTitle:'وَبَعْدَ الْأَذَانِ نَدْعُو:',
+  dua:'اللَّهُمَّ رَبَّ هَذِهِ الدَّعْوَةِ التَّامَّةِ، وَالصَّلَاةِ الْقَائِمَةِ، آتِ مُحَمَّدًا الْوَسِيلَةَ وَالْفَضِيلَةَ، وَابْعَثْهُ مَقَامًا مَحْمُودًا الَّذِي وَعَدْتَهُ',
+  duaRef:'صحيح البخاري',
+  done:'آمِين ✓',
+  phrases:['اللَّهُ أَكْبَرُ، اللَّهُ أَكْبَرُ','أَشْهَدُ أَنْ لَا إِلَهَ إِلَّا اللَّهُ','أَشْهَدُ أَنَّ مُحَمَّدًا رَسُولُ اللَّهِ','حَيَّ عَلَى الصَّلَاةِ','حَيَّ عَلَى الْفَلَاحِ','اللَّهُ أَكْبَرُ، اللَّهُ أَكْبَرُ','لَا إِلَهَ إِلَّا اللَّهُ'],
+  hawla:'لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ'
+ },
+ en:{
+  title:'The Adhan',
+  intro:'Listen to the muezzin and say what he says.',
+  says:'The muezzin says:',
+  you:'And you say?',
+  same:'We say the same words as the muezzin.',
+  hawlaHint:'At “Hayya ʿala…” we say: La hawla wa la quwwata illa billah.',
+  ruleRef:'Sahih Muslim',
+  good:['Well done!','Masha’Allah!','Great!','Barakallahu feek!'],
+  duaTitle:'After the adhan we make this dua:',
+  dua:'Allahumma rabba hadhihid-daʿwatit-tammah, was-salatil-qa’imah, ati Muhammadan al-wasilata wal-fadilah, wabʿath-hu maqaman mahmudan alladhi waʿadtah',
+  duaRef:'Sahih al-Bukhari',
+  done:'Ameen ✓',
+  phrases:['Allahu Akbar, Allahu Akbar','Ashhadu an la ilaha illallah','Ashhadu anna Muhammadan rasulullah','Hayya ʿalas-salah','Hayya ʿalal-falah','Allahu Akbar, Allahu Akbar','La ilaha illallah'],
+  hawla:'La hawla wa la quwwata illa billah'
+ }
+}
+
+// Qibla stage: the child turns around on a rooftop until facing the Kaaba. Owner: Claude.
+// Verse: Al-Baqarah 2:144. Bearings are great-circle directions to Makkah (approx.): Cairo 136°, London 119°, Jakarta 295°.
+// REVIEW: scholar to confirm the verse text (Uthmani spelling) before public release.
+prayerText.qibla={
+ ar:{
+  title:'الْقِبْلَةُ',
+  intro:'الْقِبْلَةُ هِيَ الْكَعْبَةُ الْمُشَرَّفَةُ فِي مَكَّةَ، نَتَّجِهُ إِلَيْهَا فِي كُلِّ صَلَاةٍ.',
+  verse:'﴿فَوَلِّ وَجْهَكَ شَطْرَ الْمَسْجِدِ الْحَرَامِ﴾',
+  verseRef:'البقرة: ١٤٤',
+  turn:'اِسْحَبْ أَوِ اضْغَطِ الْأَسْهُمَ لِتَدُورَ حَتَّى تُوَاجِهَ الْقِبْلَةَ.',
+  cities:[
+   {name:'مِنْ بَيْتِ جَدِّو فِي الْقَاهِرَةِ',hint:'تَرَى نُورَ الْكَعْبَةِ؟ دُرْ حَتَّى يَكُونَ أَمَامَكَ!'},
+   {name:'مِنْ لَنْدَن',hint:'الْقِبْلَةُ نَاحِيَةَ الْجَنُوبِ الشَّرْقِيِّ، اِتْبَعِ الْعَلَامَةَ اللَّامِعَةَ عَلَى الْبُوصْلَةِ.'},
+   {name:'مِنْ جَاكَرْتَا',hint:'الْقِبْلَةُ نَاحِيَةَ الْغَرْبِ، اِتْبَعِ الْعَلَامَةَ اللَّامِعَةَ عَلَى الْبُوصْلَةِ.'}
+  ],
+  found:'وَجَدْتَ الْقِبْلَةَ!',
+  next:'التَّالِي',
+  end:'فِي كُلِّ مَكَانٍ فِي الدُّنْيَا، الْمُسْلِمُونَ يُصَلُّونَ نَاحِيَةَ الْكَعْبَةِ.',
+  done:'هَيَّا نُصَلِّي ✓',
+  left:'دُرْ يَسَارًا',right:'دُرْ يَمِينًا',
+  dirs:['ش','ق','ج','غ']
+ },
+ en:{
+  title:'The Qibla',
+  intro:'The qibla is the Kaaba in Makkah. We face it in every prayer.',
+  verse:'“So turn your face toward al-Masjid al-Haram.”',
+  verseRef:'Al-Baqarah 2:144',
+  turn:'Drag or tap the arrows to turn until you face the qibla.',
+  cities:[
+   {name:'From Grandpa’s house in Cairo',hint:'Can you see the Kaaba’s light? Turn until it is in front of you!'},
+   {name:'From London',hint:'The qibla is to the south-east. Follow the shining mark on the compass.'},
+   {name:'From Jakarta',hint:'The qibla is to the west. Follow the shining mark on the compass.'}
+  ],
+  found:'You found the qibla!',
+  next:'Next',
+  end:'Everywhere in the world, Muslims pray facing the Kaaba.',
+  done:'Let’s pray ✓',
+  left:'Turn left',right:'Turn right',
+  dirs:['N','E','S','W']
+ }
+}
+
+// Facts + Noor's true/false challenge for the adhan and qibla stages. Owner: Claude.
+// Format matches worlds/prophets.js: facts[i], quiz[n] are [ar, en]; an item listed in
+// corrections is FALSE and is corrected by the named fact. Indices below are local to this
+// file: Codex maps them into prayer.js (wudu = level 0, adhan = level 1, qibla = level 2).
+// REVIEW (scholar): wording, diacritics, and sources before public release.
+// Sources: replying to the adhan and «لا حول ولا قوة إلا بالله» at «حيّ على» — Sahih Muslim 385.
+// Dua after the adhan — Sahih al-Bukhari 614. Facing the Masjid al-Haram — Al-Baqarah 2:144.
+const prayerQuiz={
+ facts:{
+  adhan:['عِنْدَمَا نَسْمَعُ الْأَذَانَ نَقُولُ مِثْلَ مَا يَقُولُ الْمُؤَذِّنُ، وَعِنْدَ «حَيَّ عَلَى الصَّلَاةِ» وَ«حَيَّ عَلَى الْفَلَاحِ» نَقُولُ: لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ، ثُمَّ نَدْعُو بَعْدَ الْأَذَانِ.',
+   'When we hear the adhan, we say what the muezzin says. At “Hayya ʿalas-salah” and “Hayya ʿalal-falah” we say: La hawla wa la quwwata illa billah. Then we make dua after the adhan.'],
+  qibla:['الْقِبْلَةُ هِيَ الْكَعْبَةُ الْمُشَرَّفَةُ فِي مَكَّةَ، وَالْمُسْلِمُونَ فِي كُلِّ مَكَانٍ يَتَّجِهُونَ إِلَيْهَا فِي الصَّلَاةِ.',
+   'The qibla is the Kaaba in Makkah. Muslims everywhere face it when they pray.'],
+  // Correction-only lines (not shown as album cards)
+  adhanEnd:['يَنْتَهِي الْأَذَانُ بِـ«لَا إِلَهَ إِلَّا اللَّهُ».','The adhan ends with “La ilaha illallah”.'],
+  qiblaCities:['اتِّجَاهُ الْقِبْلَةِ يَخْتَلِفُ مِنْ مَدِينَةٍ لِأُخْرَى، لَكِنَّنَا جَمِيعًا نَتَّجِهُ إِلَى الْكَعْبَةِ نَفْسِهَا.','The direction changes from city to city, but we all face the same Kaaba.']
+ },
+ quiz:{
+  adhan:[
+   ['الْأَذَانُ يُخْبِرُنَا أَنَّ وَقْتَ الصَّلَاةِ قَدْ دَخَلَ.','The adhan tells us that prayer time has begun.'],
+   ['عِنْدَمَا نَسْمَعُ الْأَذَانَ نَسْكُتُ وَلَا نَقُولُ شَيْئًا.','When we hear the adhan, we stay silent and say nothing.'],
+   ['عِنْدَ «حَيَّ عَلَى الصَّلَاةِ» نَقُولُ: لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ.','At “Hayya ʿalas-salah” we say: La hawla wa la quwwata illa billah.'],
+   ['عِنْدَ «اللَّهُ أَكْبَرُ» نَقُولُ: اللَّهُ أَكْبَرُ.','At “Allahu Akbar” we say: Allahu Akbar.'],
+   ['يَنْتَهِي الْأَذَانُ بِـ«حَيَّ عَلَى الْفَلَاحِ».','The adhan ends with “Hayya ʿalal-falah”.']
+  ],
+  qibla:[
+   ['الْقِبْلَةُ هِيَ الْكَعْبَةُ فِي مَكَّةَ.','The qibla is the Kaaba in Makkah.'],
+   ['كُلُّ الْمُسْلِمِينَ فِي الدُّنْيَا يُصَلُّونَ نَاحِيَةَ الشَّمَالِ.','All Muslims in the world pray facing north.'],
+   ['الْبُوصْلَةُ تُسَاعِدُنَا لِنَعْرِفَ اتِّجَاهَ الْقِبْلَةِ.','A compass helps us find the direction of the qibla.'],
+   ['نَتَّجِهُ إِلَى الْقِبْلَةِ فِي كُلِّ صَلَاةٍ.','We face the qibla in every prayer.'],
+   ['اتِّجَاهُ الْقِبْلَةِ وَاحِدٌ فِي كُلِّ الْمُدُنِ.','The qibla is in the same direction from every city.']
+  ]
+ },
+ // FALSE items → the fact that corrects them
+ corrections:{adhan:{1:'adhan',4:'adhanEnd'},qibla:{1:'qibla',4:'qiblaCities'}},
+ // Extra Noor items for the final «صلاة كاملة» stage (indices into quiz above)
+ final:{adhan:[2,4],qibla:[1,4]}
+}
+
+// REVIEW: Al-Ma'idah 5:6, Bukhari 159 and 185, Nasai 102. Muslim 385, Bukhari 614. Al-Baqarah 2:144.
+prayerText.adhan.ar.ruleRef='صحيح مسلم ٣٨٥'
+prayerText.adhan.en.ruleRef='Sahih Muslim 385'
+prayerText.adhan.ar.duaRef='صحيح البخاري ٦١٤'
+prayerText.adhan.en.duaRef='Sahih al-Bukhari 614'
+prayerText.adhan.ar.intro='تدرّب على الردّ على جُمَل الأذان.'
+prayerText.adhan.en.intro='Practise responding to phrases from the adhan.'
+prayerText.qibla.ar.cities[2].hint='اتّجه نحو الغرب مع ميلٍ إلى الشمال. اتبع العلامة المضيئة.'
+prayerText.qibla.en.cities[2].hint='Face west and turn a little north. Follow the bright mark.'
+prayerText.qibla.ar.done='أتممت التحدّي'
+prayerText.qibla.en.done='Finish challenge'
+const prayerLesson={
+ levels:hubCopy.prayer,world:hubCopy.worldsList[1],
+ facts:[
+ ['نغسل الوجه واليدين مع المِرفَقين، ونمسح الرأس والأذنين، ونغسل القدمين مع الكعبين.','We wash the face and arms including the elbows, wipe the head and ears, and wash the feet including the ankles.'],
+ prayerQuiz.facts.adhan,prayerQuiz.facts.qibla,prayerQuiz.facts.adhanEnd,prayerQuiz.facts.qiblaCities],
+ quiz:[
+ ['نغسل الوجه في الوضوء.','We wash the face in wudu.'],
+ ['نترك المِرفَقين من غير غسل.','We leave the elbows unwashed.'],
+ ['نمسح الرأس بيدين مبلولتين.','We wipe the head with wet hands.'],
+ ['نغسل القدمين مع الكعبين.','We wash the feet including the ankles.'],
+ ['نغسل القدمين قبل غسل الوجه في الترتيب الذي تعلّمناه.','In the order we learned, we wash the feet before the face.'],
+ ...prayerQuiz.quiz.adhan,...prayerQuiz.quiz.qibla],
+ victory:['أحسنت! تعلّمت الوضوء والردّ على الأذان واتجاه القبلة.','Well done! You practised wudu, answering the adhan and finding the qibla.']
+}
+const prayerSpeech={
+ ...Object.fromEntries(prayerLesson.facts.map((line,i)=>['facts'+i,line])),
+ ...Object.fromEntries(prayerLesson.quiz.map((line,i)=>['quiz'+i,line])),
+ victory:prayerLesson.victory,
+ ...Object.fromEntries([0,1,2,3,4,6].map(i=>['call'+i,[prayerText.adhan.ar.phrases[i],prayerText.adhan.ar.phrases[i]]])),
+ dua:[prayerText.adhan.ar.dua,prayerText.adhan.ar.dua],
+ same:[prayerText.adhan.ar.same,prayerText.adhan.en.same],
+ hawla:[prayerText.adhan.ar.hawlaHint,prayerText.adhan.en.hawlaHint],
+ found:[prayerText.qibla.ar.found,prayerText.qibla.en.found],
+ end:[prayerText.qibla.ar.end,prayerText.qibla.en.end],
+ ...Object.fromEntries([0,1,2].map(i=>['city'+i,['ar','en'].map(lang=>{
+  const s=prayerText.qibla[lang];return (i===0?s.intro+' ':'')+s.cities[i].name+'. '+s.cities[i].hint+' '+s.turn
+ })]))
+}

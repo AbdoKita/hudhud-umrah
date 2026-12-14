@@ -150,7 +150,8 @@ function createJourney(config){
  </svg>`
  function showMap(from){
   if(praiseNext){finishPraise();if(run.pending)return}
-  const here=current(),xs=[50,65,50,35,50,65,50,35,50],y=i=>i===final?191:1000-i*99
+  const here=current(),xs=levels.map((_,i)=>[50,65,50,35][i%4])
+  const height=308+final*99,y=i=>i===final?191:height-100-i*99
   const path=xs.map((x,i)=>i?'C'+xs[i-1]+' '+(y(i)+49)+' '+x+' '+(y(i)+49)+' '+x+' '+y(i):'M'+x+' '+y(i)).join(' ')
   const nodes=levels.map((l,i)=>{
    const status=!unlocked(i)?'locked':done(i)?'again':'ready'
@@ -160,12 +161,13 @@ function createJourney(config){
   }).join('')
   const nav=btn('help',icon('book'))+btn('resume',active?T('resume'):T('back'),'aqua')
   view('j-map',T('world'),`<div class="j-stats"><span title="${T('stars')}">⭐ <b dir="ltr">${num(total())} / ${num(3*levels.length)}</b></span><span title="${T('days')}">${glyph('calendar')} ${num(streak())}</span>${btn('passport',icon('book')+T('passport'))}</div>
-   <div class="j-scroll"><div class="j-atlas">${landscape}
-   <svg class="j-road" viewBox="0 0 100 1100" preserveAspectRatio="none"><path d="${path}"/><path d="${path}"/></svg>
+   <div class="j-scroll"><div class="j-atlas" style="height:${height}px">${landscape}
+   <svg class="j-road" viewBox="0 0 100 ${height}" preserveAspectRatio="none"><path d="${path}"/><path d="${path}"/></svg>
    <div class="j-gate">${glyph('gate')}<strong>${T('nextWorld')}</strong><span>${done(final)?'✓':'🔒'} ${T('soon')}</span></div>
    ${nodes}<button id="j-bird" aria-label="${T('fly')}" style="left:${xs[here]}%;top:${y(here)}px"><img src="${bird()}" alt=""></button></div></div>
    <div class="j-nav">${nav}</div>`)
   const sc=pop.querySelector('.j-scroll'),guide=$('j-bird')
+  guide.classList.toggle('j-left-side',xs[here]>50||xs[here]===50&&xs[here+1]>50)
   sc.scrollTop=y(here)-sc.clientHeight*.58
   const fresh=Number.isInteger(from)&&from!==here&&done(from)&&!done(here)&&unlocked(here)
   if(fresh){
@@ -248,6 +250,21 @@ function createJourney(config){
   setTimeout(done,560)
   setTimeout(()=>veil.remove(),1250)
  }
+ // Next stage straight from the summary screen (one tap, same clouds as the map).
+ function playNext(i){
+  const n=i+1,panel=$('content').firstElementChild
+  if(!unlocked(n)||!pop.open||!panel||panel.dataset.launching)return
+  panel.dataset.launching='1'
+  for(const b of $('content').querySelectorAll('button'))b.disabled=true
+  unlockVoice();speak('')
+  transition(()=>{
+   if(!pop.open||!panel.isConnected||pop.dataset.world!==id)return
+   if(config.play){run={i:n,pending:false};pop.close();config.play(n);return}
+   if(active)save()
+   pop.close();start(false,n)
+  })
+ }
+ const hasNext=i=>i<final&&unlocked(i+1)
  function launch(i){
   if(!unlocked(i))return
   const mapPanel=$('content').firstElementChild
@@ -294,8 +311,10 @@ function createJourney(config){
   view('j-detail j-summary j-invite',T('levels',i),
    '<div class="j-score">'+scores+'</div>'+
    btn('quiz','<img src="'+friendImages.noor+'" alt=""><span>'+T('storyPlay')+'</span>'+icon('play'),'j-play')+
+   (hasNext(i)?btn('stage',T('nextStage')+icon('play'),'aqua j-stage'):'')+
    btn('next',icon('map')+T('storyMap'))+fact(i))
   on('quiz',()=>{run.quiz={at:0,wrong:[]};challenge()})
+  if(hasNext(i))on('stage',()=>playNext(i))
   on('next',()=>storyMap(i))
   on('read',()=>say('facts'+i))
   say('storyInvite')
@@ -310,8 +329,9 @@ function createJourney(config){
   if(storyChallenge)return storyResults(i,scores)
   view('j-detail j-summary',T('levels',i),`<div class="j-congrats"><img src="${portrait}" alt="">${T(i===final?'victory':'reward')}</div>
    <div class="j-score">${scores}</div>${fact(i)}<div class="j-nextrow">
-    ${missing?btn('quiz',T('challenge')):''}${btn('next',icon('map')+T('map'),'aqua')}</div>`)
+    ${missing?btn('quiz',T('challenge')):''}${hasNext(i)?btn('stage',T('nextStage')+icon('play'),'sunrise j-stage'):''}${btn('next',icon('map')+T('map'),hasNext(i)?'':'aqua')}</div>`)
   if(missing)on('quiz',()=>{run.quiz={at:0,wrong:[]};save();challenge()})
+  if(hasNext(i))on('stage',()=>playNext(i))
   // The child chooses the next circle on the map; nothing starts by itself.
   on('next',()=>transition(()=>showMap(i)))
   on('read',()=>say('facts'+i))

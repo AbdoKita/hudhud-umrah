@@ -1,0 +1,109 @@
+#home .prayerPair{display:grid;grid-template-columns:1.1fr 1fr;gap:8px;grid-column:1/-1;width:100%}
+#home .prayerPair button{font-size:clamp(15px,2vw,21px);line-height:1.12;padding:6px 4px;gap:5px;border:2px solid #fff;min-height:46px}
+#home #prayerStart{color:white;background:linear-gradient(#13b1cb,#0a75bb);box-shadow:0 5px #08508b}
+#home .prayerPair svg{width:20px}
+#popup.prayerChoose{max-width:min(94vw,600px);width:94vw;background:#fff8e3;border:3px solid #08765b}
+.prayerChoose .head{background:#07644d;color:#fff}
+#popup.prayerChoose #content{padding:15px;gap:14px;text-align:center}
+#prayerCast{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
+#prayerCast .portraitCard{border-radius:20px;display:flex;flex-direction:column;gap:4px;padding:4px;font-size:18px;color:#075442;background:white;border-color:#c8efe2}
+#prayerCast .portrait{border-radius:15px;overflow:hidden;width:100%;aspect-ratio:1;height:auto;background:#dceded}
+#prayerCast .portrait img{object-fit:cover;object-position:50% 42%;width:100%;height:100%;mix-blend-mode:normal}
+#prayerCast .portrait:after,#prayerCast .portrait:before{display:none}
+@media(orientation:portrait) and (max-width:520px){
+ #prayerCast{grid-template-columns:1fr 1fr;max-width:min(72vw,42dvh);margin:auto}
+ #home .prayerPair button{font-size:15px}
+}
+@media(orientation:landscape) and (max-height:430px){
+ #popup.prayerChoose #content{gap:6px;padding:7px}
+ #popup.prayerChoose .head{padding:4px 13px}
+ #prayerCast{max-width:440px;margin:auto}
+ #prayerCast .portraitCard{font-size:15px}
+ #home .prayerPair button{font-size:14px}
+ #home .menu:has(#restart:not([hidden])) .actions{grid-template-columns:1fr 1fr}
+ #home .menu:has(#restart:not([hidden])) #showToursHome{grid-column:2;grid-row:1}
+ #home .menu:has(#restart:not([hidden])) .routePair{grid-column:1/-1;grid-row:3}
+ #home .menu:has(#restart:not([hidden])) #restart{grid-column:1/-1}
+}
+#game.prayerActive>:not(#prayerUI,#controls),#game.prayerActive #walkers{display:none!important}
+#game.prayerActive #stick{z-index:4;bottom:var(--bottom);left:var(--left);width:clamp(86px,23vmin,135px)}
+#prayerUI{position:absolute;inset:0;touch-action:none;pointer-events:none;--wGold:#ffc53c;--wGreen:#056a4a}
+#wCoach{position:absolute;right:var(--right);top:var(--top);display:flex;align-items:center;gap:12px;
+ background:#fff9ebf7;border:3px solid #ffffff;border-radius:26px;box-shadow:0 5px 0 #11775a,0 10px 26px #54341444;
+ width:min(33vw,435px);padding:11px 14px;line-height:1.25;text-align:start;color:#18423e}
+#wCoach>div{flex:1;min-width:0}
+#wLine{display:flex;align-items:center;gap:6px;justify-content:space-between}
+#wTitle{text-shadow:none;font:400 clamp(19px,2vw,26px)/1.18 show;color:#056a4a}
+#wGauge{unicode-bidi:isolate;background:#d9efe4;color:#075238;font-size:15px;padding:1px 9px;border-radius:15px;white-space:nowrap}
+#wGuide{font-size:clamp(16px,1.5vw,19px);margin-top:4px;line-height:1.25}
+#wListen{position:relative;flex:none;background:#ffec99;border-radius:50%;padding:0;width:64px;height:64px;box-shadow:0 3px #e89a3a}
+#wListen img{width:100%;height:100%;object-fit:contain}
+#wListen svg{position:absolute;bottom:-3px;left:-2px;background:#067351;color:white;width:23px;height:23px;padding:3px;border-radius:50%}
+#wBar{display:flex;gap:3px;margin-top:6px}
+#wBar i{flex:1;background:#d5e3da;height:6px;border-radius:7px}
+#wBar .past{background:#109e78}
+#wBar .current{background:#ffaf14}
+#wFooter{position:absolute;bottom:calc(var(--bottom) + 5px);left:var(--left);right:var(--right);display:grid;justify-items:center;gap:9px}
+#wFooter button{margin-inline:4px}
+#prayerUI[data-step="0"] #wFooter{left:calc(var(--left) + clamp(92px,24vmin,142px));justify-items:end}
+#wTip,#wMedal{padding:8px 18px;border-radius:30px;background:#064a42ed;color:white;border:2px solid #bae4ca;box-shadow:0 5px 16px #31252055}
+#wMedal{background:#fff5c9;border:3px solid #ffcd5c;color:#744014}
+#wMedal b{color:#ffbd08;font-size:28px;text-shadow:0 2px #dc7200;margin-inline-end:10px}
+#wLever,#wDot,#wArrow,#wGhost{position:absolute;top:0;left:0;display:grid;place-items:center;border-radius:50%;will-change:transform}
+#wLever{background:#ffdd461c;width:61px;height:61px;border:4px solid #ffde50;box-shadow:0 0 0 3px white,inset 0 0 12px #fff7a6,0 4px 12px #1a2c3275}
+#wLever:after,#wDot:after{content:'';position:absolute;inset:-3px;border:3px solid #fff5a6;border-radius:50%;animation:wPulse 1.55s infinite}
+#wPath{position:absolute;inset:0;width:100%;height:100%;overflow:visible;margin:0;filter:drop-shadow(0 2px 2px #153e4f66)}
+#wPath path{fill:none;stroke-linecap:round;stroke:#0a48645e;stroke-width:12px}
+#wPath path:nth-child(2){stroke:white;stroke-width:5px;stroke-dasharray:2 11}
+#wPath #wWet{stroke:#66eafa;stroke-width:9px;stroke-dasharray:1}
+#wArrow{background:#fff6b4;color:#a75704;width:28px;height:28px;box-shadow:0 3px #e69b19}
+#wArrow svg{width:18px;height:18px}
+#wDot{background:linear-gradient(#57e6ff,#0f93d3);width:41px;height:41px;color:white;border:3px solid white;box-shadow:0 3px 10px #14455c70}
+#wGhost{margin:18px 0 0 5px}
+#wGhost svg{width:39px;height:45px}
+#prayerUI.success #wDot{background:#08af79}
+#prayerUI.hint #wCoach{border-color:var(--wGold)}
+@keyframes wPulse{to{transform:scale(1.68);opacity:0}}
+@media(prefers-reduced-motion:reduce){#wLever:after,#wDot:after{animation:none}}
+@media(max-aspect-ratio:23/20){
+ #wCoach{top:calc(var(--top) + 58px);left:var(--left);right:var(--right);width:auto;max-width:530px;margin:auto;padding:8px 11px;gap:8px}
+ #wListen{width:53px;height:53px}
+ #wTitle{font-size:21px}
+ #wGuide{font-size:16px}
+ #wFooter button{padding:8px 13px;font-size:16px}
+}
+@media(min-aspect-ratio:23/20) and (max-height:560px){
+ #wCoach{padding:7px;width:32vw;gap:5px;border-radius:18px}
+ #wTitle{font-size:17px}
+ #wGuide{font-size:14px;line-height:1.19}
+ #wGauge{font-size:12px;padding-inline:5px}
+ #wListen{width:44px;height:44px}
+ #wBar{gap:2px}
+ #wFooter{justify-items:end}
+ #wFooter button,#wTip,#wMedal{font-size:15px;padding:7px 14px}
+ #wLever{width:48px;height:48px}
+ #wDot{width:32px;height:32px}
+ #wDot svg{width:18px;height:18px}
+ #wArrow{width:22px;height:22px}
+}
+
+#prayerListen{position:absolute;top:var(--top);right:var(--right);width:56px;height:56px;z-index:45;color:#056a4a}
+#prayerUI .pa-card{line-height:1.35}
+#prayerUI .pa.split{padding-top:calc(var(--top) + 68px)}
+#prayerUI .pa-btn{min-height:56px}
+#prayerUI .pa-hint{background:#fff0b2}
+#prayerUI .pa-row:not(.turn){width:min(96%,600px);display:grid;grid-auto-flow:column;grid-auto-columns:1fr}
+#prayerUI .pa-row:not(.turn) .pa-btn{min-width:0;padding:7px 10px;line-height:1.36}
+#prayerUI .pa-card .pa-big{line-height:1.55!important}
+@media(orientation:landscape) and (max-height:560px){
+ #prayerUI .pa{padding:4px max(10px,var(--right)) var(--bottom) var(--left);gap:6px}
+ #prayerUI .pa .pa-card{width:min(60%,480px);line-height:1.18;font-size:15px;padding:6px 12px}
+ #prayerUI .pa.split{padding-top:var(--top)}
+ #prayerUI .pa .pa-big{font-size:18px}
+ #prayerUI .pa-row:not(.turn) .pa-btn{font-size:16px}
+ #prayerUI .pa .pa-row.turn{padding:0}
+ #prayerUI .pa .pa-small{font-size:13px}
+ #prayerUI .pa:not(.split) .pa-card{width:min(65%,500px)}
+ #prayerUI .pa.split .pa-card{max-width:calc(100vw - 260px)}
+}
+

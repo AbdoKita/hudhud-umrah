@@ -46,7 +46,7 @@ function speak(text,backup=false,override=''){
  const line=story&&text===normalCue?guideText:text
  const verse=story&&globalThis.storyPlayer?.verseClip?.(line)
  const storyClip=story&&(verse||window.storyRecordings?.[lang]?.[line])
- const clip=override||(introducing?guideClips.choose:storyClip||journeyClip(text)||guideClips[text])
+ const clip=override||(introducing?guideClips.choose:storyClip||hajar.clip(text)||journeyClip(text)||guideClips[text])
  if(!backup&&clip){
    narrationAudio.src=clip
    // A delayed mobile unlock must not leave the actual narrator muted.
@@ -95,6 +95,7 @@ function chime(notes=[660,880]){
 function setSound(enabled){
  sound=enabled;$('sound').innerHTML=icon(sound?'sound':'mute');$('sound').setAttribute('aria-label',sound?'كتم الصوت':'تشغيل الصوت')
  if(!sound)speak('')
+ else if(globalThis.prayerWorld?.playing())prayerWorld.refresh()
  else {chime();if((active&&!free)||globalThis.storyPlayer?.playing())speak(praiseNext?friendsCopy.praise:currentCue)}
  if(praiseNext)waitForNoor()
 }
@@ -116,7 +117,8 @@ pop.addEventListener('close',()=>{
  $('content').replaceChildren();if(active)save()
 })
 bindExplorer()
-function about(){
+function about(){parentGate(parentGuide)}
+function parentGuide(){
  modal('دليل الأهل',`<p class="fitraLead">رحلتي للعمرة لعبة تعليمية من أكاديمية فِطْرَة</p><p>تجربة تعليمية للطفل مع أسرته. نتخيّل أننا قادمون من خارج المواقيت، ونبدأ قبل دخول مكة. المسافات والأزمنة والمباني تقريبية، ولا تُعدّ المحاكاة أداءً للعبادة.</p>
  <h3>كيف نلعب؟</h3><p>اختر شخصية واتبع هُدهُد. اضغط مطوّلًا للمشي، أو حرّك العصا، أو استخدم الأسهم أو W A S D. يضبط «امشِ معي» الاتجاه تلقائيًا. اسحب المشهد لتلتفت واضغط العين لتغيير الكاميرا. اضغط الخريطة لإيقاف الرحلة.</p>
  <p>اضغط هُدهُد لإعادة الشرح. التعليق الصوتي مولّد آليًا بالعربية والإنجليزية، وقد يختلف نطق بعض الكلمات. استمعوا للتلبية والأذكار من معلّم أيضًا. يُحفظ التقدّم في هذا المتصفح إن سمح بذلك. لا حاجة لاسم الطفل أو حساب.</p>
@@ -161,9 +163,12 @@ function saved(){
 }
 function save(){
  if(!active||free)return
- try{localStorage.setItem(key,JSON.stringify({stage,gender,playerId,companions,lap,f,run:journey.snapshot()}))}catch{}
+ try{localStorage.setItem(key,JSON.stringify({stage,gender,playerId,companions,lap,f,hajar:stage==='hajar'?hajar.snapshot():undefined,run:journey.snapshot()}))}catch{}
 }
 function home(){
+ globalThis.homeHub?.leave()
+ globalThis.prayerWorld?.stop()
+ hajar.hide()
  globalThis.storyPlayer?.stop()
  cancelPraise()
  save();clearInputs();active=false;speak('')
@@ -196,7 +201,7 @@ function start(fresh=false,selection=null){
   return
  }
  active=true;$('home').hidden=true;$('game').hidden=$('tour').hidden=homeButton.hidden=false;chime()
- if(d){playerId=d.playerId;companions=d.companions;gender=d.gender;go(d.stage,d.lap,d.f);journey.restorePanel()}
+ if(d){playerId=d.playerId;companions=d.companions;gender=d.gender;go(d.stage,d.lap,d.f,d.hajar);journey.restorePanel()}
  else {companions=[];go('choose')}
 }
 $('start').onclick=()=>start()
@@ -341,6 +346,7 @@ function toggleLanguage(){
  guideClips=english?narrationEn:narration
  refresh()
  world?.relabel()
+ if(globalThis.prayerWorld?.playing()){prayerWorld.refresh();return}
  if(globalThis.storyPlayer?.playing()){storyPlayer.refresh();return}
  if(!active||free)return
  if(stage==='choose')showIntro()
@@ -350,7 +356,9 @@ function toggleLanguage(){
  }else speak(currentCue)
 }
 $('lang').onclick=toggleLanguage
-function go(next,round=0,progress=0){
+function go(next,round=0,progress=0,valleySave){
+ globalThis.homeHub?.remember('umrah')
+ hajar.prepare(next,round,valleySave)
  cancelPraise()
  clearInputs();$('note').hidden=true
  $('choices').hidden=false;stage=next;lap=round;f=progress;lane=0;inGreen=false;turn=0
@@ -442,14 +450,7 @@ function go(next,round=0,progress=0){
    answer(journeyText.toStory[0],'hajar','sunrise')
    break
  case 'hajar':
-   ask(journeyText.storyTitles[lap][0],journeyText.story[lap][0])
-   if(lap===4){
-    retry(journeyText.storyWrong[0],journeyText.storyHint[0])
-    answer(journeyText.storyRight[0],'safa')
-   }else{
-    answer((lap===3?journeyText.storyAsk:journeyText.storyNext)[0],()=>go('hajar',lap+1),'sunrise')
-    if(lap)answer(journeyText.back[0],()=>go('hajar',lap-1))
-   }
+   hajar.show()
    break
  case 'safa':
    ask('بين الصفا والمروة','نقرأ عند الاقتراب من الصفا «إِنَّ الصَّفَا وَالْمَرْوَةَ مِن شَعَائِرِ اللَّهِ». من أين نبدأ السعي؟')
@@ -658,7 +659,7 @@ function frame(now){
  if(document.hidden){frameId=0;return}
  frameId=requestAnimationFrame(frame)
  const dt=Math.min((now-last)/1000,.1);last=now
- if(globalThis.storyPlayer?.playing()){if(!pop.open)world.draw(dt,0,0,0,false);return}
+ if(globalThis.prayerWorld?.playing()||globalThis.storyPlayer?.playing()){if(!pop.open)world.draw(dt,0,0,0,false);return}
  if(!active||pop.open||document.hidden)return
  if(free){tickTour(dt);return}
  const moving=walking()&&update(dt)

@@ -1,0 +1,37 @@
+#hj{position:absolute;inset:0;pointer-events:none}
+#hj button{position:absolute;transform:translate(-50%,-120%);min-height:56px;min-width:86px;border:3px solid white;padding:5px 13px;color:#60330a;background:#fff8e1;box-shadow:0 4px #9c602c,0 6px 14px #80372040}
+#hj button:after{content:"";position:absolute;top:100%;left:50%;transform:translateX(-50%);border:9px solid transparent;border-top-color:#fff}
+#hj button.here,#hj button.hHere{color:white;background:#047755;box-shadow:0 4px #044e3b}
+#hj button.hGoal{color:#653802;background:linear-gradient(#fff488,#ffb91a);box-shadow:0 4px #b1560a,0 0 18px #ffdf4f}
+#hj button.hGoal:before{content:"";position:absolute;inset:-6px;border:4px solid #fff568;border-radius:48px;animation:hjGlow 1.25s ease-out infinite}
+#hj button#hjSource{transform:translate(-50%,-50%);color:white;background:#0884a2;box-shadow:0 5px #075477,0 0 14px #fff}
+#hj button#hjSource:after{display:none}
+#hjCount{position:absolute;top:65%;left:50%;transform:translate(-50%,-50%);min-width:min(86%,310px);width:max-content;max-width:94%;text-align:center;color:#fff;background:#123f43ed;border:2px solid #fff9d8;border-radius:24px;padding:8px 16px;box-shadow:0 4px #18333370;line-height:1.25}
+#hjNumber{display:inline-block;font-size:16px;direction:ltr;margin-inline:7px;color:#ffdd65}
+#hjDots{display:flex;justify-content:center;gap:6px;margin-top:7px}
+#hjDots i{width:22px;height:10px;border-radius:20px;background:#fff5;border:1px solid white}
+#hjDots i.lit{background:#ffca37;box-shadow:0 0 6px #ffcb39}
+.hjRef{position:absolute;bottom:calc(var(--bottom) + 103px);left:50%;transform:translateX(-50%);padding:3px 13px;background:#633a22d9;color:#fff;border-radius:18px;font-size:14px;white-space:nowrap}
+#hj[data-page="4"] .hjRef{bottom:auto;top:calc(var(--guide-bottom) + 17px)}
+@keyframes hjGlow{to{inset:-16px;opacity:0}}
+@media(max-width:600px){
+ #game.valley #guide{max-width:94%;width:94%;padding:7px 9px}
+ #game.valley #msg{font-size:15px;line-height:1.32}
+ #game.valley #choices button{min-height:56px;padding:6px 12px;font-size:16px}
+ #hjCount{top:66%;font-size:15px}
+}
+@media(orientation:landscape) and (max-height:560px){
+ #game.valley #guide{width:54%;max-width:54%;padding:4px 8px;gap:5px}
+ #game.valley #guide h2{font-size:16px}
+ #game.valley #guide #msg{font-size:13px;line-height:1.22}
+ #game.valley #choices{bottom:var(--bottom);gap:7px}
+ #game.valley #choices button{min-height:56px;font-size:15px;padding:4px 11px}
+ #hjCount{top:71%;font-size:14px;padding:5px 10px;min-width:245px}
+ #hjDots{margin-top:4px}
+ #hjDots i{height:7px}
+ #hj .hjRef,#hj[data-page="4"] .hjRef{top:auto;left:var(--left);transform:none;bottom:var(--bottom);font-size:12px;padding:4px 7px}
+ #hj button{font-size:16px;transform:translate(-50%,-99%)}
+ #hj[data-page="4"] .hjRef{top:calc(var(--guide-bottom) + 12px);bottom:auto;left:50%;transform:translateX(-50%)}
+ #game.valley #choices{bottom:calc(var(--bottom) + 3px)}
+}
+@media(prefers-reduced-motion:reduce){#hj button.hGoal:before{animation:none}}

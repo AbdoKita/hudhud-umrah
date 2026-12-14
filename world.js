@@ -643,15 +643,16 @@ function createWorld() {
    const pin=shape(head,new T.ExtrudeGeometry(outline,{depth:.017,bevelSize:.008,bevelThickness:.006,bevelSegments:2}),basic('#ffcf38'),x,y,z)
    pin.rotation.set(-.34,-.69,.17)
  }
- function child(id,profile=players[id],casual=false){
+ function child(id,profile=players[id],casual=false,indoor=false){
    const {skin,hair,veil,dress,shoes}=profile,girl=profile.gender==='girl'
-   const looseHair=casual&&id==='jana'
+   const looseHair=casual&&(id==='jana'||(indoor&&girl))
+   const shirt=girl?dress:id==='adam'?'#079270':id==='zain'?'#177fc2':'#945037'
    const root=group(scene),body=group(root),head=group(body,0,1.58,0),arms=[],legs=[]
    flat(root,shadow,0,.026,0,1.43,.74)
    flat(root,soft,-.21,.024,-.37,1.43,1.8)
    ball(head,skin,0,0,.054,.406,.424,.411)
    for(let d of [-1,1]){
-    if(!girl)ball(head,skin,d*.4,-.035,0,.077,.098,.067)
+    if(!girl||indoor&&casual)ball(head,skin,d*.4,-.035,0,.077,.098,.067)
     let eye=group(head,d*.151,-.02,.411);eye.rotation.y=d*.34
     ball(eye,white,0,0,0,.072,.101,.028)
     ball(eye,'#412427',0,0,.026,.061,.09,.027)
@@ -660,24 +661,27 @@ function createWorld() {
     ball(eye,hair,0,.139,-.012,.08,.02,.019).rotation.z=-d*.13
     ball(head,'#da7852',d*.215,-.114,.371,.063,.026,.02).rotation.y=d*.51
     let leg=group(body,d*.119,.59,0);legs.push(leg)
-    cyl(leg,girl?shoes:skin,0,-.262,0,.092,.48,.079)
-    ball(leg,girl?shoes:skin,0,-.49,.04,.097,.093,.149)
+    cyl(leg,indoor?skin:girl?shoes:skin,0,-.262,0,.092,.48,.079)
+    if(indoor)cyl(leg,'#26466a',0,-.128,0,.108,.34,.104)
+    ball(leg,indoor?skin:girl?shoes:skin,0,-.49,.04,.097,.093,.149)
     let arm=group(body,d*.275,1.09,0);arms.push(arm)
     arm.rotation.z=d*.15
-    ball(arm,girl?dress:skin,0,-.197,0,.088,.267,.1)
+    if(indoor)ball(arm,shirt,0,-.084,0,.108,.151,.113)
+    ball(arm,indoor?skin:girl?dress:skin,0,-.197,0,.088,.267,.1)
     ball(arm,skin,0,-.446,.014,.085,.11,.092)
-    if(girl)cyl(arm,gold,0,-.35,0,.088,.035,.09)
+    if(girl&&!indoor)cyl(arm,gold,0,-.35,0,.088,.035,.09)
    }
    ball(head,skin,0,-.088,.444,.038,.032,.036)
    const smile=new T.CatmullRomCurve3([new V(-.073,-.164,.403),new V(0,-.188,.412),new V(.073,-.164,.403)])
    shape(head,new T.TubeGeometry(smile,12,.011,6),hair,0,0,0)
-   cyl(body,girl?dress:white,0,girl?.663:.733,0,.248,girl?.98:.82,girl?.396:.334).scale.z*=.79
+   const outfit=cyl(body,indoor?shirt:girl?dress:white,0,girl?.663:.733,0,.248,girl?.98:.82,girl?.396:.334);outfit.scale.z*=.79
+   const trim=[]
    if(girl){
     if(looseHair){
      ball(head,hair,0,.045,-.18,.505,.524,.443)
      for(const d of [-1,1]){
-      ball(head,hair,d*.411,-.053,-.055,.123,.398,.314).rotation.z=d*.12
-      ball(head,hair,d*.443,-.316,-.03,.133,.081,.211).rotation.z=d*.45
+      ball(head,hair,d*.411,-.053,indoor?-.18:-.055,.123,.398,.314).rotation.z=d*.12
+      ball(head,hair,d*.443,-.316,indoor?-.179:-.03,.133,.081,.211).rotation.z=d*.45
      }
      ball(head,hair,.12,.329,.258,.346,.127,.133).rotation.z=.33
     }else{
@@ -688,8 +692,8 @@ function createWorld() {
     }
     if(id==='jana')starPin(head,-.354,.239,.272)
     ball(body,gold,0,.968,.27,.037)
-    cyl(body,gold,0,.24,0,.39,.028,.39).scale.z*=.8
-    for(let i=0;i<20;i++)ball(body,id==='maryam'?white:gold,.39*sin(tau*i/20),.295,.305*cos(tau*i/20),.014,.022,.014,low)
+    const band=cyl(body,gold,0,.24,0,.39,.028,.39);band.scale.z*=.8;trim.push(band)
+    for(let i=0;i<20;i++)trim.push(ball(body,id==='maryam'?white:gold,.39*sin(tau*i/20),.295,.305*cos(tau*i/20),.014,.022,.014,low))
    }else{
     ball(head,hair,0,.156,-.071,.461,.385,.444)
     for(let i=0;i<24;i++){
@@ -719,14 +723,22 @@ function createWorld() {
      for(let i=0;i<8;i++)ball(head,i%2?hair:'#5e3224',rand()*.49-.245,.406+rand()*.036,rand()*.35-.16,.171,.125,.18,low)
     }
     ball(head,hair,0,.024,-.189,.407,.33,.297)
-    for(let i=0;i<4;i++)ball(body,i%2?white:'#e8e5de',0,.887+i*.081,0,.365,.148,.273).rotation.z=.32
+    if(indoor){
+      for(let i=0;i<3;i++)ball(body,gold,0,1.07-i*.078,.218,.018)
+      cyl(body,'#ffe5a3',0,1.118,0,.257,.038,.257).scale.z*=.81
+    }else for(let i=0;i<4;i++)ball(body,i%2?white:'#e8e5de',0,.887+i*.081,0,.365,.148,.273).rotation.z=.32
     cyl(body,'#e6e1d7',0,.42,0,.335,.028,.332).scale.z*=.81
    }
    batch(head)
-   const wrap=girl?null:ball(body,white,0,1.072,0,.396,.192,.282)
+   const wrap=girl||indoor?null:ball(body,white,0,1.072,0,.396,.192,.282)
    root.visible=false
    root.scale.setScalar(profile.height||1)
-   return {id,root,body,head,arms,legs,wrap}
+   return {id,root,body,head,arms,legs,wrap,ankles(visible){
+    if(!girl||!indoor)return
+    const lift=visible?.18:0
+    outfit.position.y=.663+lift*.5;outfit.scale.y=.98-lift
+    trim.forEach((a,i)=>{a.position.y=(i?.295:.24)+lift})
+   }}
  }
  const kids=new Map()
  function hero(id,casual){
@@ -838,7 +850,7 @@ function createWorld() {
  function set(next,gender,freeArea,id=gender==='girl'?'maryam':'adam',family=[]){
    mode=next
    if(mode==='hajar'){valley??=makeValley(T);return}
-   if(mode.startsWith('scene:')){const key=mode.slice(6);stories[key]??=storyScenes[key](T);return}
+   if(mode.startsWith('scene:')){const key=mode.slice(6);stories[key]??=storyScenes[key](T,{child,batch,paint,shade});return}
    const which=freeArea||(mode==='choose'||mode==='family'||mode==='miqat'?'miqat':mode==='approach'||mode==='enter'?'entrance':mode==='sai'||mode==='safa'||mode==='finish'?'gallery':'haram')
    if(!groups[which])groups[which]=({miqat:()=>gate(true),entrance:()=>gate(false),gallery,haram,market,aqsa:()=>holyCity(true),madina:()=>holyCity(false),pillars,qibli:()=>pillars(true)})[which]()
    if(area!==which){

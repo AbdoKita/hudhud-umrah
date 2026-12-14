@@ -15,7 +15,7 @@ window.storyWalk=(()=>{
  const homePose=()=>{x=z=yaw=tilt=stride=0;returning=false;gesture=null;held.clear()}
  function layout(){
   const story=game.classList.contains('story')&&!game.hidden
-  const show=story&&choices.querySelectorAll('button').length===1&&!choices.querySelector('.s-verse,.s-words,.noor')
+  const show=story&&!game.classList.contains('valley')&&choices.querySelectorAll('button').length===1&&!choices.querySelector('.s-verse,.s-words,.noor')
   if(shown!==show){homePose();if(story||!active)controls.hidden=!show}
   shown=show
   game.classList.toggle('canExplore',show)

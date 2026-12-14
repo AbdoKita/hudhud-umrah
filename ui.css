@@ -1,0 +1,74 @@
+/* Design system for «مغامرات هُدهُد». Owner: Claude. Load LAST so tokens win.
+   Additive only: new classes (.ui-*) + tap-target floors. Existing screens keep working. */
+:root{
+ /* Brand */
+ --ui-brand:#056A4A;--ui-brand-deep:#034930;--ui-cream:#FFF9EC;--ui-ink:#113c59;--ui-muted:#5d6f80;
+ --ui-gold:#ffba17;--ui-gold-light:#ffed80;--ui-gold-edge:#d6790c;--ui-gold-ink:#5b3404;
+ --ui-ok:#22a447;--ui-ok-edge:#16762f;--ui-soft-red:#e2614a;
+ /* One colour per world: set data-world on any container */
+ --w-umrah:#e2a11c;--w-prayer:#0f9c8c;--w-prophets:#7b4fe0;--w-madinah:#1f9d55;--w-aqsa:#2a78d6;--w-seerah:#c9672b;--w-hijra:#b8862f;--w-akhlaq:#e0518a;
+ --world:var(--ui-brand);
+ /* Shape, depth, spacing */
+ --ui-r-s:14px;--ui-r:22px;--ui-r-l:30px;--ui-pill:999px;
+ --ui-shadow:0 10px 28px rgba(20,40,70,.18);--ui-shadow-s:0 4px 12px rgba(20,40,70,.14);
+ --ui-gap:12px;--ui-pad:16px;
+ /* Type: three sizes only */
+ --ui-title:clamp(24px,5.6vw,38px);--ui-text:clamp(16px,4.2vw,21px);--ui-small:clamp(13px,3.4vw,16px);
+ /* Touch: kid-sized */
+ --ui-tap:56px;--ui-tap-icon:48px;
+ /* Motion: one spring, one ease */
+ --ui-spring:cubic-bezier(.2,1.4,.4,1);--ui-ease:cubic-bezier(.3,.7,.2,1);--ui-fast:.18s;--ui-mid:.38s;
+}
+[data-world=umrah]{--world:var(--w-umrah)}[data-world=prayer]{--world:var(--w-prayer)}
+[data-world=prophets]{--world:var(--w-prophets)}[data-world=madinah]{--world:var(--w-madinah)}
+[data-world=aqsa]{--world:var(--w-aqsa)}[data-world=seerah]{--world:var(--w-seerah)}
+[data-world=hijra]{--world:var(--w-hijra)}[data-world=akhlaq]{--world:var(--w-akhlaq)}
+
+/* ---------- Buttons: three kinds only ---------- */
+.ui-btn{display:inline-flex;align-items:center;justify-content:center;gap:.45em;min-height:var(--ui-tap);min-width:var(--ui-tap);
+ padding:.5em 1.3em .4em;border-radius:var(--ui-pill);border:2px solid #fff;font:800 var(--ui-text)/1.2 body,system-ui,sans-serif;
+ cursor:pointer;touch-action:manipulation;user-select:none;-webkit-tap-highlight-color:transparent;
+ transition:transform var(--ui-fast) var(--ui-ease),filter var(--ui-fast)}
+.ui-btn:active{transform:translateY(3px) scale(.97)}
+.ui-btn:focus-visible{outline:4px solid var(--ui-gold-edge);outline-offset:4px}
+.ui-btn[disabled]{opacity:.5;cursor:default;transform:none}
+/* Primary: the one action on a screen */
+.ui-primary{color:var(--ui-gold-ink);border-color:#fff2b1;background:linear-gradient(var(--ui-gold-light),var(--ui-gold) 89%);
+ box-shadow:inset 0 -3px 0 #ffad08,0 5px 0 var(--ui-gold-edge),0 9px 21px #73390e42}
+.ui-primary.ui-big{min-height:72px;font-size:clamp(22px,6vw,30px);padding:.45em 1.8em .35em}
+/* Secondary: white with a world-coloured edge */
+.ui-secondary{color:var(--ui-ink);background:#fffefa;border-color:var(--world);box-shadow:0 4px 0 var(--world),var(--ui-shadow-s);box-shadow:0 4px 0 color-mix(in srgb,var(--world) 55%,#000 10%),var(--ui-shadow-s)}
+/* Icon: round */
+.ui-icon{width:var(--ui-tap-icon);height:var(--ui-tap-icon);min-width:0;min-height:0;padding:0;border-radius:50%;
+ color:var(--ui-ink);background:#fffefa;box-shadow:var(--ui-shadow-s)}
+.ui-icon svg{width:58%;height:58%}
+
+/* ---------- Cards & screens ---------- */
+.ui-card{background:var(--ui-cream);color:var(--ui-ink);border-radius:var(--ui-r);box-shadow:var(--ui-shadow);padding:var(--ui-pad);font-size:var(--ui-text);line-height:1.6}
+.ui-title{font:400 var(--ui-title)/1.15 show,body,sans-serif;color:var(--ui-ink)}
+.ui-small{font-size:var(--ui-small);color:var(--ui-muted)}
+.ui-enter{animation:ui-enter var(--ui-mid) var(--ui-spring) both}
+.ui-pop{animation:ui-pop var(--ui-mid) var(--ui-spring) both}
+@keyframes ui-enter{from{opacity:0;transform:translateY(18px)}}
+@keyframes ui-pop{from{opacity:0;transform:scale(.85)}}
+
+/* ---------- Tap-target floors for existing controls (kids' fingers) ---------- */
+@media (pointer:coarse){
+ #tools button,#close,#freeUI #leave,#freeUI #height button,#freeUI #lens button{min-width:44px;min-height:44px}
+ #choices button,#walk{min-height:48px}
+}
+
+/* ---------- Parent gate ---------- */
+dialog.ui-gate{border:0;padding:0;background:transparent;max-width:min(420px,92vw)}
+dialog.ui-gate::backdrop{background:rgba(10,30,50,.55);backdrop-filter:blur(3px)}
+.ui-gate .ui-card{text-align:center;display:grid;gap:14px}
+.ui-gate .ui-q{font:800 clamp(26px,7vw,36px)/1.2 body,system-ui,sans-serif;color:var(--ui-brand);direction:ltr}
+.ui-gate .ui-opts{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.ui-gate .ui-opts .ui-btn{font-size:clamp(20px,5.5vw,26px)}
+.ui-gate .ui-no{animation:ui-shake .4s}
+@keyframes ui-shake{25%{transform:translateX(-8px)}50%{transform:translateX(8px)}75%{transform:translateX(-4px)}}
+
+@media (prefers-reduced-motion:reduce){
+ .ui-enter,.ui-pop,.ui-gate .ui-no{animation:none}
+ .ui-btn{transition:none}
+}
