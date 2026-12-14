@@ -46,6 +46,7 @@ const familyCopy={title:'مَن يُرافقك؟',invite:'اختر مَن تحب
  wait:'لنتمهّل قليلًا وننتظر جدّو رضا. من الجميل أن نراعي الكبار.',limit:'على هذا الجهاز، يمكنك اختيار شخصين فقط. اضغط على شخص لإلغاء اختياره.',next:'نُكمل معًا',skip:'تخطّي',back:'تغيير الشخصية',label:'عائلتي'}
 const friendsCopy={noor:'نور',prompt:'فكّر مع نور',praise:'ما شاء الله! إجابة صحيحة!',hakim:'حكيم',award:'أنا حكيم. ما شاء الله، أتممنا رحلة التعلّم معًا، وهذه بطاقة الإنجاز!'}
 const enText={
+ "هيا نمشي مع أهلنا نحو باب المسجد الحرام.":"Let’s walk to the Sacred Mosque with our family.",
  "إعادة الكاميرا إلى البداية":"Reset camera view",
  [friendsCopy.noor]:"Noor",[friendsCopy.prompt]:"Think with Noor",[friendsCopy.praise]:"Masha’Allah! That’s right!",
  [friendsCopy.hakim]:"Hakim",[friendsCopy.award]:"I’m Hakim. Masha’Allah, we finished our learning journey together. Here is your certificate!",
@@ -506,7 +507,7 @@ const playHelp={
  hold:['اضغط مطوّلًا للمشي','Press and hold to walk'],
  holdGirl:['اضغطي مطوّلًا للمشي','Press and hold to walk'],
  brisk:['أشواط سريعة للتعلّم','Quick practice rounds'],
- joystick:['عصا التحكّم','Joystick'],
+ joystick:['حركة حرّة ٣٦٠°','Free movement 360°'],
  companion:['امشِ معي','Walk with me'],
  repeat:['ردّد معي ثم المس الكلمات','Repeat after me, then tap the words'],
  next:['التالي','Next'], gear:['إعدادات اللعب','Game settings'],
@@ -581,9 +582,9 @@ const journeyText={
  newsUpdated:['تم تحديث اللعبة!','Game updated!'],newsRetry:['إعادة المحاولة','Retry update'],
  newsTitle:['إيه الجديد؟','What’s new?'],
  newsVersion:['الإصدار','Version'],
- newsMap:['اختَر قصتك من الخريطة. بعد التحدّي، ارجع واختر القصة اللي بعدها.','Choose a story on the map. After the challenge, come back and pick the next one.'],
- newsVoice:['اسمع حكايات جدّو رضا. اضغط على صورته لو حابب تسمع الجملة تاني.','Listen to Grandpa Reda’s stories. Tap his picture to hear a line again.'],
- newsUpdates:['التحديثات بتنزل وإنت بتلعب. لما تخلص، افتحها من الرئيسية. نجومك محفوظة!','Updates download while you play. Open them from Home when you’re ready. Your stars are safe!'],
+ newsMap:['افتح خريطة الطهارة والصلاة واختر الصلوات الخمس لتتدرّب على الحركات مع أهلك.','Choose Five prayers on the Purity and prayer map to practise the movements with your family.'],
+ newsVoice:['من خريطة العوالم، جرّب جولة المدينة مع بابا.','Explore Madinah with Dad from the world map.'],
+ newsUpdates:['المس سهمًا لخطوة، أو استمرّ بالضغط للمشي. واسحب الدائرة لتختار أي اتجاه.','Tap an arrow to step, hold to walk, or drag the pad in any direction.'],
  newsPlay:['يلا نلعب','Let’s play'],
  newsReady:['التحديث جاهز! اضغط هنا','Tap to update!'],
  newsLater:['تقدر تكمّل اللعب وتحدّث بعدين','Keep playing or update now'],
@@ -1200,3 +1201,64 @@ const progressLabels={
  prophets:['نجوم القصص','Story stars'],seerah:['نجوم السيرة','Seerah stars'],hijra:['نجوم الهجرة','Hijra stars']
 }
 
+
+const moveCopy={
+ tip:['المس سهمًا لخطوة، أو اسحب الدائرة للمشي','Tap for a step or drag the pad to walk'],
+ directions:[['للأمام','Forward'],['للأمام يمينًا','Forward right'],['يمينًا','Right'],['للخلف يمينًا','Back right'],['للخلف','Back'],['للخلف يسارًا','Back left'],['يسارًا','Left'],['للأمام يسارًا','Forward left']],
+ path:['اتّبع النور','Follow the light'],
+ turn:['الطريق خلفك','Look behind you'],
+ close:['اقترب من الحلقة الذهبية','Reach the golden ring'],
+ reset:['وجّه الكاميرا نحو الطريق','Face the path'],
+ left:['خلّي الكعبة على يسارك','Keep the Kaaba on your left']
+}
+
+// REVIEW الصلاة والطهارة: مسلم 224، إسلام ويب 13947، دار الإفتاء المصرية 15434.
+// REVIEW الصلوات وعدد الركعات للمقيم: binbaz.org.sa/fatwas/17464، أذان الفجر 20403.
+const cityCopy={
+ visit:['جولة المدينة مع بابا','Madinah with Dad'],
+ preview:['جولة تجريبية','Preview walk'],
+ title:['يوم في المسجد النبوي','A day at the Prophet’s Mosque'],
+ sim:['اختار صلاة نعيش وقتها سوا. دي جولة تعليمية، مش مواقيت حقيقية.','Pick a prayer to explore together. This is a simulation, not local prayer times.'],
+ names:[['الفجر','Fajr'],['الظهر','Dhuhr'],['العصر','Asr'],['المغرب','Maghrib'],['العشاء','Isha']],
+ welcome:['حمدلله ع السلامة يا بطل. إحنا وصلنا المدينة. تعالى نمشي سوا على مهلنا.','We’re in Madinah. Let’s walk together, nice and slowly.'],
+ welcomeGirl:['وصلنا المدينة. يلا نتمشّى سوا على مهلنا.','We’re in Madinah. Let’s walk together, nice and slowly.'],
+ plaza:['شايفين القبة الخضرا؟ نمشي ناحية الباب أو نلفّ تحت المظلّات.','See the green dome? Walk to the door or explore the shaded courtyard.'],
+ door:['ندخل بهدوء','Go inside quietly'],doorTarget:['باب المسجد','Mosque entrance'],
+ sit:['نفتح المصحف','Open the Mushaf'],book:['حامل المصحف','Quran stand'],
+ verse:['سورة الفاتحة','Surah Al-Fatihah'],next:['الآية التالية','Next verse'],previous:['الآية السابقة','Previous verse'],
+ wudu:['نتوضّى سوا','Make wudu together'],ready:['أنا على وضوء','I have wudu'],
+ pure:['قبل ما نمسك المصحف أو نصلّي، نتأكد إننا على وضوء.','Before handling the Mushaf or praying, let’s make sure we have wudu.'],
+ back:['نرجع للجولة','Back to the walk'],pray:['نستعدّ للصلاة','Prepare for prayer'],row:['صفّ الصلاة','Prayer row'],
+ start:['نقف في الصفّ','Stand in the row'],call:['الأذان','Adhan'],fajr:['مقطع من الأذان','Adhan excerpt'],
+ listen:['نسمع الأذان بهدوء.','Let’s listen quietly.'],
+ fajrNote:['دي بداية الأذان بس. في أذان الفجر بنسمع كمان «الصلاة خير من النوم».','Only the opening is played here. The dawn call also includes “Prayer is better than sleep.”'],
+ count:['عدد ركعات الفرض للمقيم','Obligatory units for a resident'],
+ learn:['نتعرّف على عدد الركعات مع بابا. تعلّم الصلاة عمليًا مع أهلك.','Count the units with Dad. Practise the prayer itself with your family.'],
+ again:['إعادة الاستماع','Listen again'],turn:['وجّه الكاميرا للهدف','Face the destination'],out:['الساحات','Courtyard'],
+ home:['الرئيسية','Home'],watch:['نستكشف المسجد ونقرب من المصحف.','Explore the prayer hall and find the Quran stand.'],
+ // REVIEW سورة الفاتحة ١–٧، https://quran.com/al-fatihah — قراءة بصرية فقط، لا نطق آلي.
+ verses:['بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ','ٱلْحَمْدُ لِلَّهِ رَبِّ ٱلْعَٰلَمِينَ','ٱلرَّحْمَٰنِ ٱلرَّحِيمِ','مَٰلِكِ يَوْمِ ٱلدِّينِ','إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ','ٱهْدِنَا ٱلصِّرَٰطَ ٱلْمُسْتَقِيمَ','صِرَٰطَ ٱلَّذِينَ أَنْعَمْتَ عَلَيْهِمْ غَيْرِ ٱلْمَغْضُوبِ عَلَيْهِمْ وَلَا ٱلضَّآلِّينَ']
+}
+
+// REVIEW تدريب ترتيب الحركات للمقيم، وليس شرحًا كاملًا لأحكام الصلاة.
+// البخاري ٧٥٧ و٨٢٨ ومسلم ٤٩٨. لا يستعمل صوت الجهاز لتلاوة القرآن أو الأذكار.
+const salahSteps={
+ map:['الصلوات الخمس','Five prayers'],
+ pick:['نختار صلاة ونراجع الحركات معًا. هذا تدريب، وتعلّم الصلاة يكون مع أهلنا.','Choose a prayer and review the movements. This is practice. Learn to pray with your family.'],
+ try:['نتعلّم الحركات','Practise the movements'],
+ back:['السابق','Back'],next:['التالي','Next'],close:['العودة للجولة','Back to the walk'],
+ unit:['الركعة','Unit'],of:['من','of'],again:['استمع','Listen'],choose:['صلاة أخرى','Another prayer'],
+ end:['انتهى التدريب. نراجع الصلاة مع أهلنا.','Practice complete. Review the prayer with your family.'],
+ steps:{
+  open:['نقف ونبدأ بتكبيرة الإحرام.','Stand and begin with the opening takbir.'],
+  stand:['نقرأ الفاتحة ونحن قائمون.','Recite Al-Fatihah while standing.'],
+  bow:['نركع ونطمئنّ في الركوع.','Bow and pause calmly.'],
+  rise:['نرفع من الركوع ونقف باستقامة.','Rise from bowing and stand upright.'],
+  down:['نسجد السجدة الأولى بهدوء.','Make the first prostration calmly.'],
+  sit:['نجلس بين السجدتين بطمأنينة.','Sit calmly between the two prostrations.'],
+  second:['نسجد السجدة الثانية.','Make the second prostration.'],
+  first:['نجلس للتشهّد الأول.','Sit for the first tashahhud.'],
+  last:['نجلس للتشهّد الأخير والصلاة على النبي ﷺ.','Sit for the final tashahhud and send blessings upon the Prophet.'],
+  peace:['نختم الصلاة بالتسليم.','Finish the prayer with the taslim.']
+ }
+}

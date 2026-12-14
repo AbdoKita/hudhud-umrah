@@ -76,7 +76,7 @@ window.prayerWorld=(()=>{
    e.preventDefault();keys.add(e.code)
   }
  })
- function begin(id,child,step){
+ function begin(id,child,step,practiceDone=null){
   if(!worldEnabled('prayer')||!journey.unlocked(levels.findIndex(l=>l.id===id))||!storyScenes[id])return
   stop();snapshot=load();picking=false;pop.close();active=false;clearInputs();cancelPraise()
   const index=levels.findIndex(l=>l.id===id)
@@ -84,7 +84,7 @@ window.prayerWorld=(()=>{
   try{world??=createWorld();world.set('scene:'+id)}catch(e){
    console.error(e);modal(t('house'),'<p>'+tr('تحتاج اللعبة إلى WebGL. جرّب متصفحًا حديثًا مع تشغيل تسريع الرسومات. يمكنك استكشاف الصور من القائمة الرئيسية.')+'</p>');return
   }
-  playerChoice.select(child);current=id;scene=world.story();globalThis.homeHub?.remember('prayer',levels.findIndex(l=>l.id===id))
+  playerChoice.select(child);current=id;scene=world.story();if(!practiceDone)globalThis.homeHub?.remember('prayer',levels.findIndex(l=>l.id===id))
   $('home').hidden=true;homeButton.hidden=$('game').hidden=root.hidden=false
   $('game').classList.add('prayerActive')
   $('tour').hidden=$('view').hidden=$('controls').hidden=true
@@ -99,14 +99,15 @@ window.prayerWorld=(()=>{
    spoken=k
    speak(L(prayerSpeech[k]),false,prayerAudio[english?'en':'ar'][k])
   }
-  const saveStep=(n,washes=0)=>patch({[id]:{id:child,step:n,missed,...(id==='wudu'?{washes}:{})}})
+  const saveStep=(n,washes=0)=>!practiceDone&&patch({[id]:{id:child,step:n,missed,...(id==='wudu'?{washes}:{})}})
   function mark(){
+   if(practiceDone)return
    patch({completed:{...load().completed,[id]:true}})
    journey.award(index,!missed);homeHub.remember('prayer',index,true)
   }
   scene.start({root,canvas,input,en,say,mark,miss:()=>{if(!missed){missed=true;saveStep(snapshot[id]?.step||0,snapshot[id]?.washes||0)}},finish(){
    if(finished||current!==id)return
-   finished=true;mark();patch({[id]:{id:child,step:0,missed:false}});stop();journey.complete(index,!missed)
+   finished=true;if(practiceDone){stop();practiceDone();return}mark();patch({[id]:{id:child,step:0,missed:false}});stop();journey.complete(index,!missed)
   },t:labelFor,L,line,child,step,read,drop,save:saveStep,washes:step&&snapshot[id]?.step===step?snapshot[id].washes:0})
  }
  function stop(){
@@ -115,5 +116,5 @@ window.prayerWorld=(()=>{
   root.replaceChildren();root.hidden=true;$('controls').hidden=true
   $('game').classList.remove('prayerActive');clearInputs()
  }
- return {levels,journey,resume,open:()=>enter.click(),playing:()=>!!current,refresh:()=>scene?.refresh(),stop}
+ return {practice:(id,done)=>begin('wudu',id,0,done),levels,journey,resume,open:()=>enter.click(),playing:()=>!!current,refresh:()=>scene?.refresh(),stop}
 })()

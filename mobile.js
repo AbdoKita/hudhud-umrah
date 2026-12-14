@@ -101,13 +101,13 @@ const mobile=(()=>{
  function showState(name){state=name;renderRelease()}
  function releaseNotes(upgraded=false){
   if(!atHome())return
-  const rows=[[originalBird,'newsUpdates'],['fitra/characters/series/grandpa-reda-portrait.webp','newsVoice'],['','newsMap']]
+  const rows=[[originalBird,'newsUpdates'],['','newsVoice'],['','newsMap']]
   const body=rows.map(([src,key])=>'<li>'+(src?'<img src="'+src+'" alt="">':icon('map'))+'<span>'+jt(key)+'</span></li>').join('')
   modal(jt(upgraded?'newsUpdated':'newsTitle'),'<div class="releaseNum">'+jt('newsVersion')+' '+(english?version:digits(version))+'</div><ul>'+body+'</ul><div class="releaseActions"><button id="readNews">'+icon('sound')+jt('newsListen')+'</button><button class="sunrise" id="doneNews">'+icon('play')+jt('newsPlay')+'</button></div>','releaseNotes')
   byId('doneNews').onclick=()=>pop.close()
   byId('readNews').onclick=()=>{
    if(!sound)setSound(true)
-   speak(rows.map(([,key])=>jt(key)).join(' '),false,english?'voice/en346.mp3':'voice/ar346.mp3')
+   speak(rows.map(([,key])=>jt(key)).join(' '),true)
    activeVoice=voiceId
   }
  }

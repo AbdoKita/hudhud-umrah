@@ -261,23 +261,29 @@ function openIslands(){
  const buttons=routeOrder.map((i,slot)=>{
   const id=ids[i]
   const r=runs[i],count=r?Array.from({length:sizes[i]},(_,j)=>r.flags(j)&1).reduce((a,b)=>a+b,0):0
-  const progress=r?'<small dir="auto">'+progressText(count,sizes[i])+'</small>':'<small>'+label('soon')+'</small>'
-  return '<button data-island="'+i+'" data-world="'+id+'" class="isle" style="left:'+x(slot)+'%;top:'+y(slot)+'px" '+(r?'':'data-soon aria-describedby="islandIntro"')+'>'+island(i)+'<span>'+L(names[i])+progress+'</span>'+(activeId===id?'<img src="'+originalBird+'" alt="">':'')+'</button>'
+  const progress=r?'<small dir="auto">'+progressText(count,sizes[i])+'</small>':'<small>'+(id==='madinah'?L(cityCopy.preview):label('soon'))+'</small>'
+  return '<button data-island="'+i+'" data-world="'+id+'" class="isle" style="left:'+x(slot)+'%;top:'+y(slot)+'px" '+(r||id==='madinah'?'':'data-soon aria-describedby="islandIntro"')+'>'+island(i)+'<span>'+L(names[i])+progress+'</span>'+(activeId===id?'<img src="'+originalBird+'" alt="">':'')+'</button>'
  }).join('')
  modal(label('all'),'<p id="islandIntro" role="status" aria-live="polite">'+label('pick')+'</p><div id="islandScroll"><div id="seaPath">'+route+buttons+'</div></div>','islandPanel')
  const sc=$('islandScroll')
+ const demo=document.createElement('button')
+ demo.id='visitDemo';demo.className='ui-btn ui-secondary'
+ demo.textContent=L(cityCopy.visit)
+ demo.onclick=()=>madinahTrip.choose()
+ $('islandIntro').replaceChildren(demo)
  sc.scrollTop=y(Math.max(0,routeOrder.indexOf(ids.indexOf(activeId))))-sc.clientHeight*.66
  const intro=$('islandIntro')
  let resetMessage
  for(const b of sc.querySelectorAll('button[data-island]'))b.onclick=()=>{
   if(!b.isConnected||!pop.open||!pop.classList.contains('islandPanel'))return
   const k=Number(b.dataset.island)
+  if(ids[k]==='madinah'){madinahTrip.choose();return}
   const r=worldEnabled(ids[k])&&ids[k]===b.dataset.world?runs[k]:null
   clearTimeout(resetMessage)
   if(!r){
    intro.textContent=label('building')
    speak(intro.textContent)
-   resetMessage=setTimeout(()=>{intro.textContent=label('pick')},3600)
+   resetMessage=setTimeout(()=>intro.replaceChildren(demo),3600)
    return
   }
   chime()

@@ -218,9 +218,10 @@ const playerChoice=(()=>{
 })()
 function save(){
  if(!active||free)return
- try{localStorage.setItem(key,JSON.stringify({stage,gender,playerId,companions,lap,f,echoStep:stage==='talbiya'?echoStep:undefined,hajar:stage==='hajar'?hajar.snapshot():undefined,run:journey.snapshot()}))}catch{}
+ try{localStorage.setItem(key,JSON.stringify({stage,gender,playerId,companions,lap,f,position:walking()?{lane,behind}:undefined,echoStep:stage==='talbiya'?echoStep:undefined,hajar:stage==='hajar'?hajar.snapshot():undefined,run:journey.snapshot()}))}catch{}
 }
 function home(){
+ window.madinahTrip?.stop()
  clearEntry();clearTimeout(restore);document.body.classList.remove('umrahPlaying')
  $('map').classList.remove('tightMap');if($('stepBack'))$('stepBack').hidden=true
  globalThis.homeHub?.leave()
@@ -259,7 +260,7 @@ function start(fresh=false,selection=null){
   return
  }
  active=true;document.body.classList.add('umrahPlaying');$('home').hidden=true;$('game').hidden=$('tour').hidden=homeButton.hidden=false;chime()
- if(d){playerChoice.select(playerChoice.current()||d.playerId);companions=d.companions;go(d.stage,d.lap,d.f,d.hajar,d.echoStep);journey.restorePanel()}
+ if(d){playerChoice.select(playerChoice.current()||d.playerId);companions=d.companions;go(d.stage,d.lap,d.f,d.hajar,d.echoStep,d.position);journey.restorePanel()}
  else {companions=[];go(window.childName?.chosen()?'family':'choose')}
 }
 $('start').onclick=()=>start()
@@ -431,12 +432,12 @@ function toggleLanguage(){
 }
 $('lang').onclick=toggleLanguage
 // The primary walking action stays visible. Other input modes are opt-in.
-let inputMode='hold',cameraHint,entryTime=0,echoStep=0,stoneTap=null
+let inputMode='joystick',cameraHint,entryTime=0,echoStep=0,stoneTap=null
 const touchDevice=matchMedia('(any-pointer: coarse)').matches||navigator.maxTouchPoints>0||innerWidth<=640
-const walkPreference=touchDevice?'fitra.touchWalk.1':'fitra.walkMode'
-const walkModes=['arrows','hold','joystick','companion']
-if(touchDevice)inputMode='arrows'
-try{const m=localStorage.getItem(walkPreference);if(walkModes.includes(m))inputMode=m}catch{}
+const walkPreference=touchDevice?'fitra.preview360.touch':'fitra.preview360.keyboard'
+const walkModes=['joystick','hold','companion']
+
+try{const m=localStorage.getItem(walkPreference);if(walkModes.includes(m)&&m!=='arrows')inputMode=m}catch{}
 const options=document.createElement('button'),hint=document.createElement('span')
 options.id='playTools';options.type='button'
 options.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h4m4 0h10M3 12h10m4 0h4M3 18h6m4 0h8"/><circle cx="9" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="11" cy="18" r="2"/></svg>'
@@ -447,7 +448,48 @@ const pad=document.createElement('div')
 pad.id='touchArrows';pad.dir='ltr'
 pad.innerHTML='<button id="walkLeft">'+icon('up')+'</button><button id="walkForward" class="sunrise"></button><button id="walkRight">'+icon('up')+'</button>'
 $('controls').append(pad)
-let arrowLane=0
+let arrowLane=0,behind=0,heading=null
+const routeDial=document.createElement('button')
+routeDial.id='routeDial';routeDial.type='button'
+routeDial.innerHTML='<i aria-hidden="true"><b></b></i><span></span>'
+$('controls').append(routeDial)
+routeDial.onpointerdown=routeDial.onclick=()=>{world.center();showRoute()}
+function widthLimit(){return {approach:5.5,align:4.4,tawaf:2.48,sai:2.6}[stage]||0}
+function backLimit(){return {approach:-.65,align:-.45,tawaf:-1,sai:-.053}[stage]||0}
+function showRoute(){
+ if(!walking()||inputMode!=='joystick'||free)return
+ const yaw=world.pan(),across=stage==='tawaf'?lane:-lane
+ const near=(stage==='approach'||stage==='align')&&f>.85&&Math.abs(lane)>1.25
+ const steer=Math.atan2(-across,near?.1:3.8)+yaw
+ const msg=near?'close':reversing&&stage==='tawaf'?'left':Math.cos(steer)<-.25?'turn':'path'
+ const label=moveCopy[msg][+english]
+ if(routeDial.lastChild.textContent!==label)routeDial.lastChild.textContent=label
+ routeDial.firstChild.style.transform='rotate('+steer+'rad)'
+ routeDial.classList.toggle('correct',near||reversing||Math.cos(steer)<.35)
+}
+function headingAt(u){
+ if(stage==='tawaf')return Math.atan2(5.4,5.8)+Math.PI/2+2*Math.PI*u
+ if(stage==='align')return Math.PI+Math.atan2(5.4,5.8)
+ return lap%2?0:Math.PI
+}
+function freeVector(dt,forward,side){
+ // Rotate the full analogue vector into the local ground plane. The camera orbits
+ // the child independently. Lateral displacement remains when the pad is released.
+ const v=forward?1:keys.has('KeyS')||keys.has('ArrowDown')?-1:joyY
+ const magnitude=Math.hypot(side,v),yaw=world.pan()
+ if(magnitude<.09){reversing=false;return {speed:0,strafe:false}}
+ const scale=Math.min(1,(magnitude-.09)/.91)/magnitude
+ const along=(v*Math.cos(yaw)+side*Math.sin(yaw))*scale
+ const right=(side*Math.cos(yaw)-v*Math.sin(yaw))*scale
+ const target=headingAt(f+behind)-Math.atan2(right,along)
+ const delta=target-(heading??target)
+ heading=target-delta+Math.atan2(Math.sin(delta),Math.cos(delta))*(calmJourney()?1:1-Math.exp(-dt*18))
+ const last=lane,limit=widthLimit()
+ const lateral=stage==='tawaf'?7:stage==='sai'?5.4:3.9
+ lane=clamp(lane+dt*lateral*right*(stage==='tawaf'?1:-1),-limit,limit)
+ reversing=along<-.12
+ return {speed:Math.abs(along)<.001?0:along,strafe:Math.abs(last-lane)>.00001}
+}
 function padLabels(){
  $('walkLeft').ariaLabel=playHelp.stepLeft[+english];$('walkRight').ariaLabel=playHelp.stepRight[+english]
  const b=$('walkForward')
@@ -474,7 +516,9 @@ function roundDuration(which,n,audioOn,short){
 function setInputMode(mode){
  inputMode=mode
  $('game').dataset.control=mode
- padLabels();hint.textContent=L(mode==='arrows'?playHelp.arrowHint:playHelp.swipe)
+ routeDial.hidden=mode!=='joystick'||!walking()
+ routeDial.ariaLabel=moveCopy.reset[+english]
+ padLabels();hint.textContent=L(mode==='joystick'?moveCopy.tip:playHelp.swipe)
  $('walk').innerHTML=icon('feet')+L(gender==='girl'?playHelp.holdGirl:playHelp.hold)
  $('game').classList.toggle('walkingNow',walking())
  clearTimeout(cameraHint);hint.hidden=!walking()
@@ -605,7 +649,7 @@ function stepBack(){
  b.innerHTML='<span dir="ltr" aria-hidden="true">'+(english?'‹':'›')+'</span><b>'+label+'</b>'
  requestAnimationFrame(placeStepBack)
 }
-function go(next,round=0,progress=0,valleySave,repetitions=0){
+function go(next,round=0,progress=0,valleySave,repetitions=0,position){
  clearEntry();clearTimeout(restore);stoneTap=null;drag=null
  echoStep=Number.isInteger(repetitions)?clamp(repetitions,0,4):0
  $('game').classList.remove('outfitOn')
@@ -614,6 +658,11 @@ function go(next,round=0,progress=0,valleySave,repetitions=0){
  cancelPraise()
  clearInputs();$('note').hidden=true
  $('choices').hidden=false;stage=next;lap=round;f=progress;lane=0;inGreen=false;turn=0
+ behind=0;heading=null
+ if(walking()&&position){
+  if(Number.isFinite(position.lane))lane=clamp(position.lane,-widthLimit(),widthLimit())
+  if(!f&&Number.isFinite(position.behind))behind=clamp(position.behind,backLimit(),0)
+ }
  $('guide').toggleAttribute('data-intro',stage==='choose')
  if(stage!=='choose'){
    $('speak').title=defaultReplay
@@ -669,7 +718,7 @@ function go(next,round=0,progress=0,valleySave,repetitions=0){
    echoTalbiya()
    break
  case 'approach':
-   ask('وصلنا إلى مكة','هيا نمشي مع أهلنا نحو باب المسجد الحرام. استمرّ بالضغط على زر المشي أو اختر «امشِ معي».')
+   ask('وصلنا إلى مكة','هيا نمشي مع أهلنا نحو باب المسجد الحرام.')
    break
  case 'enter':
    ask('عند باب المسجد','نقول «اللهمّ افتح لي أبواب رحمتك». بأيّ قدم يُستحبّ أن ندخل؟')
@@ -736,7 +785,7 @@ function go(next,round=0,progress=0,valleySave,repetitions=0){
   portrait.src=friendImages.hakim;portrait.alt=friendsCopy.hakim
   $('choices').firstElementChild.prepend(portrait)
  }
- updateBar();save();world.draw(0,f,lane,lap,false)
+ updateBar();save();world.draw(0,f+behind,lane,lap,false,0,null,0,walking()&&inputMode==='joystick'?{heading}:null);showRoute()
 }
 
 // Certificate with the child's own name (Claude). The name stays on this device only.
@@ -843,8 +892,7 @@ function auto(on){
  $('auto').innerHTML=icon(on?'pause':'play')+(on?'توقّف':'امشِ معي')
 }
 function clearInputs(){
- raise=0;arrowLane=0;auto(false);keys.clear();hold=false;joyX=joyY=0;reversing=false
- $('stick').lastElementChild.style.transform=''
+ clearPad();raise=0;arrowLane=0;auto(false);keys.clear();hold=false;reversing=false
 }
 $('auto').onclick=()=>auto(!autowalk)
 $('view').onclick=()=>note(['خلف الشخصية','بعينيك','من أعلى'][world.view()])
@@ -874,20 +922,80 @@ $('world').ondblclick=()=>{if(free){free.zoom=65;free.b=0}else world?.center()}
 $('walk').onpointerdown=e=>{hint.hidden=true;auto(false);hold=true;$('walk').setPointerCapture(e.pointerId)}
 $('walk').onlostpointercapture=$('walk').onpointercancel=$('walk').onpointerup=()=>hold=false
 $('walk').onclick=e=>{if(e.detail===0)auto(!autowalk)}
-const stick=$('stick')
-function joystick(e){
- if(!stick.hasPointerCapture(e.pointerId))return
- const r=stick.getBoundingClientRect(),half=r.width/2,x=e.clientX-r.x-half,y=e.clientY-r.y-half
- const m=Math.max(half*.65,Math.hypot(x,y));joyX=x/m;joyY=-y/m
- stick.lastElementChild.style.transform='translate('+joyX*half*.56+'px,'+(-joyY*half*.56)+'px)'
+// The outer keys and the analogue thumb both drive the existing ground-plane vector.
+const stick=$('stick'),thumb=stick.lastElementChild
+const ringKeys=[],vectors=[[0,1],[1,1],[1,0],[1,-1],[0,-1],[-1,-1],[-1,0],[-1,1]]
+let padPointer=null,pressed=-1,origin=null,stepLeft=0,stepping=false
+stick.firstElementChild.remove()
+stick.classList.add('ringPad')
+thumb.setAttribute('aria-hidden','true')
+vectors.forEach(([x,y],i)=>{
+ const b=document.createElement('button')
+ b.type='button';b.className='padKey';b.dataset.dir=i
+ b.style.setProperty('--col',x+2);b.style.setProperty('--row',2-y)
+ b.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24" style="transform:rotate('+i*45+'deg)"><path d="M5 12 12 5 19 12M12 5V19" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="3.2"/></svg>'
+ b.onclick=e=>{
+  if(e.detail===0&&padPointer===null&&!pop.open){clearPad();pressKey(i);stepLeft=.16;stepping=true}
+ }
+ ringKeys.push(b);stick.insertBefore(b,thumb)
+})
+function labelRing(){
+ stick.setAttribute('aria-label',moveCopy.tip[+english])
+ ringKeys.forEach((b,i)=>b.setAttribute('aria-label',moveCopy.directions[i][+english]))
 }
-stick.onpointerdown=e=>{hint.hidden=true;auto(false);stick.setPointerCapture(e.pointerId);joystick(e)}
+labelRing()
+new MutationObserver(labelRing).observe(document.documentElement,{attributes:true,attributeFilter:['lang']})
+function setAxis(x,y,i=-1){
+ joyX=x;joyY=y
+ if(pressed!==i){
+  ringKeys[pressed]?.classList.remove('pushed');ringKeys[i]?.classList.add('pushed');pressed=i
+ }
+ thumb.style.transform=(x||y)?'translate('+(x*16)+'px,'+(-y*16)+'px)':''
+}
+function pressKey(i){
+ const [x,y]=vectors[i],length=Math.hypot(x,y)
+ setAxis(x/length,y/length,i)
+}
+function clearPad(){
+ padPointer=null;origin=null;stepLeft=0;stepping=false;setAxis(0,0)
+}
+function joystick(e){
+ if(padPointer!==e.pointerId||!origin)return
+ const r=stick.getBoundingClientRect(),x=e.clientX-r.left-r.width/2,y=r.top+r.height/2-e.clientY
+ if(origin.index>=0&&Math.hypot(e.clientX-origin.x,e.clientY-origin.y)<10)return
+ origin.index=-1;stepLeft=0
+ const scale=Math.max(r.width*.32,Math.hypot(x,y))
+ setAxis(x/scale,y/scale,Math.hypot(x,y)<20?-1:(Math.round(Math.atan2(x,y)*4/Math.PI)+8)%8)
+}
+stick.onpointerdown=e=>{
+ if(padPointer!==null||pop.open||e.button!==0)return
+ clearPad();padPointer=e.pointerId;hint.hidden=true;auto(false)
+ const index=ringKeys.indexOf(e.target.closest('.padKey'))
+ origin={index,x:e.clientX,y:e.clientY}
+ stick.setPointerCapture(e.pointerId)
+ if(index<0)joystick(e)
+ else{pressKey(index);stepLeft=.16;stepping=true}
+}
 stick.onpointermove=joystick
-stick.onlostpointercapture=()=>{joyX=joyY=0;stick.lastElementChild.style.transform=''}
+stick.onpointerup=e=>{
+ if(e.pointerId!==padPointer)return
+ padPointer=null;origin=null
+ if(stepLeft<=0)clearPad()
+}
+stick.onlostpointercapture=stick.onpointercancel=e=>{if(e.pointerId===padPointer)clearPad()}
+stick.oncontextmenu=e=>e.preventDefault()
+function tickRing(dt){
+ if(!stepping&&padPointer===null)return
+ if(pop.open||$('controls').hidden||$('game').hidden){clearPad();return}
+ if(stepping&&stepLeft<=0&&padPointer===null){clearPad();return}
+ stepLeft=Math.max(0,stepLeft-dt)
+}
+
 window.addEventListener('keydown',e=>{
+ if(e.target.closest?.('.padKey')&&['Space','Enter'].includes(e.code))return
  if(!active||pop.open)return
  if(free){
-  if(e.code==='Escape'){locations();return}
+  if(e.code==='Escape'){if(free.trip)home();else locations();return}
   if(['KeyW','KeyA','KeyS','KeyD','KeyQ','KeyE','PageUp','PageDown','ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.code)){keys.add(e.code);e.preventDefault()}
   return
  }
@@ -942,6 +1050,11 @@ function update(dt){
  const forward=hold||autowalk||keys.has('ArrowUp')||keys.has('KeyW')||keys.has('Space')
  const back=joyY<-.27||keys.has('ArrowDown')||keys.has('KeyS')
  const side=joyX+Number(keys.has('ArrowRight')||keys.has('KeyD'))-Number(keys.has('ArrowLeft')||keys.has('KeyA'))
+ let speed=forward?1:0,strafe=false
+ if(inputMode==='joystick'){
+  const vector=freeVector(dt,forward,side)
+  speed=vector.speed;strafe=vector.strafe
+ }else{
  if(back&&!reversing)guide(stage==='tawaf'?'انتبه للاتجاه. الكعبة على يسارنا، نتحرّك للأمام مع الطائفين.':'هيا نتبع الأسهم للأمام مع أهلنا.',true)
  reversing=back
  if(back){if(waiting)elderPace(dt,0);return false}
@@ -952,9 +1065,14 @@ function update(dt){
    arrowLane=lane
  }else if(inputMode==='arrows')lane+=(arrowLane-lane)*(1-Math.exp(-dt*10))
  else lane*=Math.exp(-dt*3.1)
- const speed=forward?1:joyY>.18?joyY:0
+ speed=forward?1:joyY>.18?joyY:0
+ }
  const withGrandpa=(stage==='tawaf'||stage==='sai')&&companions.includes('grandpa-reda')
- if(!speed){if(withGrandpa)elderPace(dt,0);return false}
+ if(!speed){
+  if(withGrandpa)elderPace(dt,0)
+  if(strafe&&(sinceSave+=dt)>1){sinceSave=0;save()}
+  return strafe
+ }
  if(!waiting&&$('guide').classList.contains('warn')&&Math.abs(side)<.2)restoreGuide()
  const z=(24-48*f)*(lap%2?-1:1),green=stage==='sai'&&z>10&&z<20
  if(green&&!inGreen)note(gender==='girl'?'نواصل المشي بين العلامتين':'هنا يُسرع الرجال إن تيسّر')
@@ -965,13 +1083,19 @@ function update(dt){
  const remaining=remainingLapVoice()
  const rate=remaining>0?Math.min(natural,(1-f)/(remaining+.04)):natural
  const pace=withGrandpa?elderPace(dt,rate):rate
- if(!pace)return false
- f+=dt*pace
+ if(!pace)return strafe
+ const lastPosition=f+behind
+ const u=Math.max(backLimit(),lastPosition+dt*pace)
+ behind=Math.min(0,u);f=Math.max(0,u)
+ if((stage==='approach'||stage==='align')&&Math.abs(lane)>1.25)f=Math.min(f,.998)
+ if(f+behind===lastPosition){if(strafe&&(sinceSave+=dt)>1){sinceSave=0;save()}return strafe}
  // Only the real audio clock advances the final boundary. Multiple physics steps can
  // run in a single frame on a slow phone, while audio.currentTime remains unchanged.
  if(remaining>0)f=Math.min(f,.99999)
  if(f>=1){
-   f=0;lane=arrowLane=0;world.center()
+   f=0;behind=0;arrowLane=0;heading=null
+   if(inputMode!=='joystick'){lane=0;world.center()}
+   else if(stage==='sai'){lane=-lane;world.center()}
    if(stage==='approach'){go('enter');return false}
    if(stage==='align'){go('direction');return false}
    lap++;elderGap=0;chime([550,825])
@@ -994,8 +1118,10 @@ function frame(now){
  if(document.hidden){frameId=0;return}
  frameId=requestAnimationFrame(frame)
  const elapsed=Math.max(0,(now-last)/1000),dt=Math.min(elapsed,.1);last=now
+ tickRing(dt)
  if(globalThis.prayerWorld?.playing()||globalThis.storyPlayer?.playing()){if(!pop.open)world.draw(dt,0,0,0,false);return}
  if(!active||pop.open||document.hidden||document.body.classList.contains('parentTour'))return
+ if(free?.trip){madinahTrip.tick(dt);return}
  if(free){tickTour(dt);return}
  if(entryTime){
   entryTime=Math.max(0,entryTime-dt)
@@ -1015,7 +1141,8 @@ function frame(now){
   }
  }
  walkingSound(dt,moving)
- world.draw(dt,f,lane,lap,moving,turn,null,elderGap)
+ showRoute()
+ world.draw(dt,f+behind,lane,lap,moving,turn,null,elderGap,inputMode==='joystick'&&walking()?{heading}:null)
 }
 new ResizeObserver(()=>{$('game').style.setProperty('--guide-bottom',$('guide').getBoundingClientRect().bottom+'px')}).observe($('guide'))
 // A local calendar day keeps the skip rule independent of the journey save.

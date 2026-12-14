@@ -16,7 +16,7 @@ window.storyWalk=(()=>{
  function layout(){
   const story=game.classList.contains('story')&&!game.hidden
   const show=story&&!game.classList.contains('valley')&&choices.querySelectorAll('button').length===1&&!choices.querySelector('.s-verse,.s-words,.noor')
-  if(shown!==show){homePose();if(story||!active)controls.hidden=!show}
+  if(shown!==show){homePose();if(story||(!active&&!game.classList.contains("prayerActive")))controls.hidden=!show}
   shown=show
   game.classList.toggle('canExplore',show)
   if(show){

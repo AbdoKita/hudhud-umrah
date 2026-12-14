@@ -750,6 +750,7 @@ function createWorld() {
     body.traverse(a=>{if(a.isMesh&&a.material===mats.get(shirt))cloth.push(a)})
     if(!girl||looseHair)cyl(body,skin,0,1.154,0,.099,.152)
     if(!girl&&!indoor)for(const leg of legs){
+     leg.userData.street=leg.children.length
      ball(leg,'#245474',0,-.491,.048,.106,.094,.161)
      ball(leg,white,0,-.545,.055,.106,.042,.165)
      box(leg,pearl,0,-.44,.159,.111,.025,.066)
@@ -801,6 +802,168 @@ function createWorld() {
    return model
  }
  const relatives=new Map()
+ let parent=null,readingStand=null
+ function setupVisit(){
+  if(!parent){
+   parent=child('dad',{skin:'#cc8c5a',hair:'#352921',height:1.30,gender:'boy'},true)
+   const face=parent.head
+   for(const d of [-1,1]){
+    ball(face,'#3f2d26',d*.275,-.182,.232,.093,.141,.123)
+    ball(face,'#3f2d26',d*.105,-.122,.433,.117,.025,.029).rotation.z=-d*.16
+   }
+   ball(face,'#463128',0,-.31,.216,.296,.156,.17)
+   cyl(face,pearl,0,.347,-.057,.47,.165,.49,32)
+   cyl(face,'#d7bd79',0,.307,-.057,.483,.027,.501,32)
+   ball(face,pearl,0,.415,-.057,.47,.125,.47)
+   readingStand=group(scene,3,.05,1.6)
+   for(const d of [-1,1]){
+    box(readingStand,'#874022',0,.31,0,.12,.98,.62).rotation.z=d*.84
+    const book=group(readingStand,d*.254,.594,0)
+    book.rotation.z=d*.37
+    box(book,'#115540',0,0,0,.57,.062,.75)
+    box(book,pearl,0,.058,0,.532,.08,.728)
+    for(const z of [-.29,.29])box(book,gold,0,.104,z,.422,.01,.022)
+   }
+  }
+  parent.root.visible=true;readingStand.visible=area==='pillars'
+ }
+ // Separate practice rig. The live avatar's materials, clothing and skeleton stay intact.
+ const lessonModels=new Map()
+ let shownLesson=null
+ function practiceModel(){
+  const id=kid.id
+  if(lessonModels.has(id))return lessonModels.get(id)
+  const profile=players[id],girl=profile.gender==='girl',skin=profile.skin
+  const cloth=girl?profile.dress:id==='adam'?'#07856d':'#147eb2'
+  const edge=girl?profile.veil:'#0b5854',pants=girl?cloth:'#284875'
+  const rig=group(scene,-3,.05,4)
+  rig.rotation.y=PI
+  const head=kid.head.clone(true);head.scale.setScalar(.73);rig.add(head)
+  const chest=cyl(rig,cloth,0,0,0,.216,1,.292)
+  const band=cyl(rig,edge,0,0,0,.231,.046,.238)
+  const collar=ball(rig,girl?profile.veil:cloth,0,0,0,.241,.135,.2)
+  const limbs=[-1,1].map(()=>({
+   upper:cyl(rig,cloth,0,0,0,.088,1,.078),lower:cyl(rig,cloth,0,0,0,.079,1,.067),
+   hand:ball(rig,skin,0,0,0,.067,.056,.095),elbow:ball(rig,cloth,0,0,0,.078),
+   thigh:cyl(rig,pants,0,0,0,.132,1,.103),calf:cyl(rig,pants,0,0,0,.102,1,.082),
+   knee:ball(rig,pants,0,0,0,.104),foot:ball(rig,skin,0,0,0,.084,.079,.153)
+  }))
+  const skirt=girl?cyl(rig,cloth,0,0,0,.26,1,.31):null
+  const prayerMat=group(rig,0,0,.56)
+  box(prayerMat,'#dbb36b',0,.004,0,1.46,.015,2.62)
+  box(prayerMat,'#114e54',0,.017,0,1.41,.014,2.57)
+  for(const sign of [-1,1]){
+   box(prayerMat,'#ffdc91',sign*.636,.028,0,.014,.005,2.44)
+   box(prayerMat,'#ffdc91',0,.028,sign*1.21,1.27,.005,.014)
+  }
+  const model={rig,head,chest,band,collar,limbs,skirt,prev:null,at:null,step:''}
+  lessonModels.set(id,model)
+  return model
+ }
+ const upAxis=new V(0,1,0)
+ function link(part,a,b){
+  const v=b.clone().sub(a)
+  part.position.lerpVectors(a,b,.5)
+  part.scale.y=v.length()+.034
+  part.quaternion.setFromUnitVectors(upAxis,v.normalize())
+ }
+ function drawPractice(c,eye,target,dt,portrait){
+  parent.root.visible=kid.root.visible=false
+  const m=shownLesson=practiceModel()
+  m.rig.visible=true
+  const step=c.practice,low=step==='down'||step==='second',bow=step==='bow'
+  const sit=['sit','first','last','peace'].includes(step)
+  // Anchors in local metres, up and forward. A quiet pause is controlled by the child.
+  const base=low?[.585,.375,1.81,.147,.42,.135,.085,.322,.845,.095,1.063]:
+   sit?[.345,.012,.06,.145,.39,.112,.04,.615,.14,.391,.34]:
+   bow?[.745,-.115,1.52,.407,.054,.122,.006,.566,.294,.429,.233]:
+   step==='open'?[.747,0,0,.414,0,.115,0,.979,.164,1.36,.186]:
+   step==='rise'?[.747,0,0,.414,0,.115,0,.89,.03,.622,.06]:
+   [.747,0,0,.414,0,.115,0,.951,.108,1.03,.232]
+  if(m.step!==step){
+   m.prev=m.at||base;m.tween=calmJourney()?1:0;m.step=step
+  }
+  m.tween=Math.min(1,m.tween+dt/.58)
+  const k=m.tween*m.tween*(3-2*m.tween)
+  m.at=base.map((v,i)=>m.prev[i]+(v-m.prev[i])*k)
+  const [hy,hz,angle,ky,kz,ay,az,ey,ez,wy,wz]=m.at
+  const hip=new V(0,hy,hz),axis=new V(0,cos(angle),sin(angle))
+  const spine=h=>hip.clone().addScaledVector(axis,h)
+  const neck=spine(.55)
+  m.head.position.copy(spine(.846))
+  m.head.position.y=Math.max(.37,m.head.position.y)
+  m.head.rotation.set(angle+.068,step==='peace'?-.82:0,0)
+  link(m.chest,spine(-.113),spine(.515))
+  m.band.position.copy(spine(.403));m.band.rotation.x=angle
+  m.collar.position.copy(neck);m.collar.rotation.x=angle
+  if(m.skirt){
+   link(m.skirt,hip,new V(0,ky+(ay-ky)*.65,kz+(az-kz)*.25))
+   m.skirt.scale.z=low||sit?.25:bow?.222:.32
+  }
+  for(const [i,j] of m.limbs.entries()){
+   const d=i?1:-1
+   const side=(v,w)=>v.clone().setX(w*d)
+   const knee=new V(.119*d,ky,kz),ankle=new V(.119*d,ay,az)
+   link(j.thigh,side(hip,.119),knee);link(j.calf,knee,ankle)
+   j.knee.position.copy(knee);j.foot.position.copy(ankle);j.foot.position.z+=.048
+   const fold=step==='stand'
+   const elbow=new V(d*(step==='open'?.385:.268),ey,ez)
+   const hand=new V(fold?-.04*d:d*(low?.328:step==='open'?.322:bow&&m.skirt?.165:bow||sit?.127:.276),wy+(fold&&i?.065:0),bow&&!m.skirt?.176:wz)
+   link(j.upper,side(spine(.45),.22),elbow);link(j.lower,elbow,hand)
+   j.elbow.position.copy(elbow);j.hand.position.copy(hand)
+  }
+  const dist=portrait?3.85:3.45
+  target.set(-3,.65,3.49)
+  eye.set(-3+dist,1.59,2.03);camera.fov=portrait?64:53
+  const w=canvas.clientWidth,h=canvas.clientHeight
+  if(w>h&&h<=520)camera.setViewOffset(w,h,.219*w,-.065*h,w,h)
+  else if(!portrait)camera.setViewOffset(w,h,0,.064*h,w,h)
+ }
+ function clearLesson(){
+  if(shownLesson){shownLesson.rig.visible=false;shownLesson.step='';shownLesson.at=null;shownLesson=null}
+ }
+
+ function drawVisit(c,eye,target,dt,phase,portrait){
+  if(c.practice)return drawPractice(c,eye,target,dt,portrait)
+  clearLesson()
+  const inside=c.key==='pillars',s=sin(c.a),co=cos(c.a)
+  kid.root.visible=true;parent.root.visible=true
+  kid.root.position.set(c.x,.046,c.z)
+  kid.root.rotation.y=c.face
+  const dest=parent.root.position
+  const px=c.x-1.26*co-.31*s,pz=c.z-1.26*s+.31*co
+  const place=(x,z)=>permitted(c.key,x,z,1.6)&&(!inside||Math.hypot(x-3,z-1.6)>.91)
+  let tx=px,tz=pz
+  if(!place(tx,tz)){
+   for(let k=0;k<12;k++){
+    tx=c.x+1.32*sin(c.a+k*PI/6);tz=c.z-1.32*cos(c.a+k*PI/6)
+    if(place(tx,tz))break
+   }
+  }
+  const walk=dt?1-Math.exp(-9*dt):1
+  dest.x+=(tx-dest.x)*walk;dest.z+=(tz-dest.z)*walk;dest.y=.015
+  parent.root.rotation.y=c.face
+  const gait=c.walking?sin(phase):0
+  for(let k=0;k<2;k++){parent.legs[k].rotation.x=(k?1:-1)*gait*.41;parent.arms[k].rotation.x=(k?-1:1)*gait*.34}
+  parent.head.rotation.y=c.walking?0:-.38
+  const distance=inside?(portrait?6.85:4.75):(portrait?6.6:5.7)
+  const pitch=clamp(.24-c.b,-.04,.81)
+  const center=portrait?.64:.45
+  target.set(c.x-center*co,inside?1.34:1.64,c.z-center*s)
+  let d=distance
+  // Don't put the camera through a pillar or the courtyard façade.
+  for(let k=.45;k<distance;k+=.16){
+   const x=target.x-k*s,z=target.z+k*co
+   if(!permitted(c.key,x,z,1.6)){d=Math.max(.62,k-.1);break}
+  }
+  eye.set(target.x-d*s,target.y+d*Math.tan(pitch),target.z+d*co)
+  camera.fov=portrait?(inside?72:66):59
+  if(d<1.38){
+   kid.root.visible=false;parent.root.visible=Math.hypot(eye.x-dest.x,eye.z-dest.z)>1.04
+   eye.set(c.x,1.65,c.z);target.set(c.x+s,1.65-Math.tan(pitch),c.z-co)
+  }
+ }
+
  let groupWalk=[]
  function relative(id){
    if(!relatives.has(id)){
@@ -826,7 +989,7 @@ function createWorld() {
     let segment=lap
     if(mode==='sai'&&u<0&&lap>0){segment--;u+=1}
     const slide=mode==='sai'?(segment%2?-1:1)*offset:offset
-    const [x,z,rot]=path(u,lane*.75+slide,segment)
+    const [x,z,rot]=path(u,lane*(lap===segment?.75:-.75)+slide,segment)
     const before=a.root.position,distance=Math.hypot(x-before.x,z-before.z)
     // Path progress already includes the child's speed, the turn and Grandpa's
     // intentional lag. Limit the stride animation only, never the distance travelled.
@@ -903,6 +1066,7 @@ function createWorld() {
  const halo=shape(scene,new T.RingGeometry(.74,.83,64),basic('#fdbb11'),0,.03,0)
  halo.rotation.x=-PI/2
  let area='',mode='choose',kid=hero('adam'),perspective=0,yaw=0,pitch=0,walkingTime=0,elapsed=0
+ let shoulder=false
  let valley,holdView=false,blend=0,blendDuration=0
  const previousEye=new V(),previousAim=new V(),lastAim=new V()
  // Leave room for the camera near plane, the stone and the base on all sides.
@@ -963,8 +1127,9 @@ function createWorld() {
  }
  const story=()=>mode.startsWith('scene:')?stories[mode.slice(6)]:null
  function set(next,gender,freeArea,id=gender==='girl'?'maryam':'adam',family=[]){
+   clearLesson();if(parent){parent.root.visible=false;readingStand.visible=false}
    const was=mode
-   mode=next
+   mode=next;shoulder=mode==='tawaf'
    blend=0
    if(mode==='hajar'){valley??=makeValley(T);return}
    if(mode.startsWith('scene:')){const key=mode.slice(6);stories[key]??=storyScenes[key](T,{child,batch,paint,shade,drawQiblaView});return}
@@ -985,8 +1150,12 @@ function createWorld() {
    }
    for(let [k,g] of Object.entries(groups))g.visible=k===area
    kid.root.visible=false
-   kid=hero(id,mode==='family'||mode==='clothes'||mode==='choose')
+   kid=hero(id,(mode==='visit'&&gender==='boy')||mode==='family'||mode==='clothes'||mode==='choose')
    kid.root.visible=mode!=='choose'&&mode!=='roam'
+   if(mode==='visit')setupVisit()
+   for(const leg of kid.legs)if(leg.userData.street!=null){
+    for(const shoe of leg.children.slice(leg.userData.street))shoe.visible=mode!=='visit'||area!=='pillars'
+   }
    if(kid.wrap)kid.wrap.visible=!['stone','tawaf'].includes(mode)
    kid.root.position.set(0,0,0);kid.root.rotation.y=0
    for(const a of relatives.values())a.root.visible=false
@@ -1021,7 +1190,8 @@ function createWorld() {
    const dir=lap%2?-1:1
    return [-lane*dir,area==='gallery'?(24-48*f)*dir:mode==='enter'?-5.8-9*f:12-18*f,dir===1?PI:0]
  }
- function draw(dt,f,lane,lap,moving,turn=0,free=null,lag=0){
+ function draw(dt,f,lane,lap,moving,turn=0,free=null,lag=0,motion=null){
+   if(camera.view?.enabled)camera.clearViewOffset()
    if(pendingLandmarks.length&&typeof landmarkData!=='undefined'){
     for(const args of pendingLandmarks.splice(0))landmark(...args)
     if(groups.haram?.userData.maqamShadow)groups.haram.userData.maqamShadow.visible=true
@@ -1103,7 +1273,8 @@ function createWorld() {
     let look=angle+(mode==='align'||mode==='direction'?0:area==='haram'?(inside?.65:portrait?1.48:1.06):0)
     const far=perspective===2&&walking,high=far&&area!=='gallery'
     const dist=inside?0:high?10.6:portrait?(area==='haram'?7.45:6.1):6.25
-    const offset=area==='haram'&&mode!=='align'&&mode!=='direction'&&!inside?(portrait?1.26:.68):0
+    if(motion)look=angle
+    const offset=!motion&&area==='haram'&&mode!=='align'&&mode!=='direction'&&!inside?(portrait?1.26:.68):0
     if(inside){
      eye.set(x,1.61+(moving?.04*sway:0),z)
      target.set(x+sin(look)*7,1.61,z+cos(look)*7)
@@ -1122,8 +1293,19 @@ function createWorld() {
      }
     }
    }
+   if(motion&&!turn){
+    if(motion.heading!=null)kid.root.rotation.y=motion.heading
+    // Keep the child at the orbit pivot, with a little extra space on the Kaaba side.
+    if(!inside){
+      const shift=mode==='tawaf'?(portrait?.52:1.92):0
+      if(mode==='sai'&&groupWalk.length&&portrait){eye.z-=cos(angle)*1.75;eye.y+=.35}
+      eye.x+=cos(angle)*shift;eye.z-=sin(angle)*shift
+      target.x=x+cos(angle)*shift;target.z=z-sin(angle)*shift
+      target.y=perspective===2?.44:portrait?1.68:1.35
+    }
+   }
    if(groupWalk.length&&!follow&&mode!=='family'){
-    const a=kid.root.rotation.y,front=area==='miqat'||mode==='finish'
+    const a=motion?angle:kid.root.rotation.y,front=area==='miqat'||mode==='finish'
     for(const [i,m] of groupWalk.entries()){
      const side=front?(i===2?0:i===0?1.34:-1.34):(i===2?0:i===0?-1.38:1.38)
      const back=i===2?1.93:front?.48:.92
@@ -1139,10 +1321,12 @@ function createWorld() {
     const u=f*f*(3-2*f)
     eye.set(0,2.9-.93*u,z+6.5-5.1*u);target.set(0,2.1,z-5)
    }
-   if(yaw!==0||pitch!==0||inside){
+   // A three-quarter view keeps the Kaaba in sight on a narrow phone.
+   const framing=motion?shoulderAngle():0
+   if(framing||yaw!==0||pitch!==0||inside){
     let v=inside?target.clone().sub(eye):eye.clone().sub(target)
     const s=new T.Spherical().setFromVector3(v)
-    s.theta+=yaw;s.phi=T.MathUtils.clamp(s.phi+pitch,.25,inside?2.6:1.62)
+    s.theta+=yaw+framing;s.phi=T.MathUtils.clamp(s.phi+pitch,.25,inside?2.6:1.62)
     if(area==='gallery'&&!inside){
      // Constrain the orbit itself so an upward swipe cannot collapse the following distance.
      const maxRise=(galleryCameraHeight-target.y)/s.radius
@@ -1156,7 +1340,7 @@ function createWorld() {
      eye.z=T.MathUtils.clamp(eye.z,-30.5,30.5)
      eye.y=Math.min(galleryCameraHeight,eye.y)
     }
-   if(free){
+   if(free?.trip){drawVisit(free,eye,target,dt,phase,portrait)}else if(free){
      kid.root.visible=false
      eye.set(free.x,area==='gallery'?Math.min(free.y,galleryCameraHeight):free.y,free.z)
      camera.fov=free.fov
@@ -1184,14 +1368,14 @@ function createWorld() {
     let u=f+(1.55+2.42*i)/length
     a.visible=walking&&(u<1||mode==='tawaf')
     if(a.visible){
-      const [ax,az,rot]=path(u,lane*Math.max(0,1-i/4),lap)
+      const [ax,az,rot]=path(u,motion?0:lane*Math.max(0,1-i/4),lap)
       a.position.set(ax,.06+.015*sin(t*3-i),az);a.rotation.y=rot
     }
    })
-   halo.visible=mode==='align'||mode==='approach'||mode==='sai'
+   halo.visible=!!free?.trip&&!free.practice||mode==='align'||mode==='approach'||mode==='sai'
    if(halo.visible){
-    const [hx,hz]=path(1,0,lap)
-    halo.position.set(hx,.038,hz);halo.scale.setScalar(1.4+.18*sin(t*3))
+    const [hx,hz]=free?.trip?free.goalPoint:path(1,0,lap)
+    halo.position.set(hx,.073,hz);halo.scale.setScalar(calmJourney()?1.4:1.4+.18*sin(t*3))
    }
    if(people.visible){
     // Leave clear sight lines at the stone, the prayer area and Zamzam.
@@ -1275,7 +1459,8 @@ function createWorld() {
    ctx.putImageData(img,0,0)
    return card
  }
- return {set,draw,story,previewFamily,outfitPortrait,
+ function shoulderAngle(){return shoulder&&perspective!==1?(camera.aspect<1?.96:.69):0}
+ return {set,draw,story,pan:()=>yaw+shoulderAngle(),previewFamily,outfitPortrait,
    onStone(x,y){return mode==='stone'&&screenStone.z<1&&Math.hypot((screenStone.x+1)*canvas.clientWidth/2-x,(1-screenStone.y)*canvas.clientHeight/2-y)<Math.max(38,canvas.clientHeight*.05)},relabel(){redrawSigns.forEach(draw=>draw())},pickColumn(x,y){
     const ray=new T.Raycaster()
     ray.setFromCamera(new T.Vector2(2*x/canvas.clientWidth-1,1-2*y/canvas.clientHeight),camera)
@@ -1287,6 +1472,6 @@ function createWorld() {
     }
     return idx
  },turn(dx,dy){yaw-=dx*.006;pitch=T.MathUtils.clamp(pitch+dy*.004,-.75,.85)},
-   view(){easeCamera(.56);yaw=pitch=0;perspective=(perspective+1)%3;return perspective},center(){yaw=pitch=0}}
+   view(){easeCamera(.56);yaw=pitch=0;perspective=(perspective+1)%3;return perspective},center(){shoulder=false;yaw=pitch=0}}
 }
 

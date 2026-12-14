@@ -435,3 +435,119 @@ body.umrahPlaying:not(.roaming) #game.walkingNow:not(.story)[data-control=arrows
  #popup.hubPanel .hubTrack{gap:5px;padding-inline:9px;font-size:16px}
 }
 
+
+/* The ring on the right points at the route. Only the left pad moves the child. */
+#routeDial,.roaming #routeDial,#game.story #routeDial,#game:not(.walkingNow) #routeDial{display:none}
+body.umrahPlaying:not(.roaming) #game.walkingNow:not(.story) #routeDial:not([hidden]){
+ display:flex;position:absolute;flex-direction:column;gap:4px;align-items:center;
+ right:max(16px,var(--right));bottom:max(4%,var(--bottom));background:none;
+ padding:3px;box-shadow:none;border:0;max-width:41vw;color:white;font-size:14px
+}
+#routeDial i{width:54px;height:54px;background:#054944de;border:3px solid #fff9;border-radius:50%;box-shadow:0 3px 8px #002b3844}
+#routeDial b{position:absolute;top:-3px;left:calc(50% - 7px);border:2px solid white;
+ width:14px;height:14px;border-radius:50%;background:#ffda57;box-shadow:0 0 10px #ffdf63}
+#routeDial i:after{content:'';position:absolute;inset:36%;border-radius:50%;background:white}
+#routeDial span{background:#064644ef;border-radius:15px;padding:3px 10px;line-height:1.4}
+#routeDial.correct span{background:#ffdc73;color:#523300}
+#game.walkingNow[data-control=joystick] #turnHint{left:50%;transform:translateX(-50%);bottom:calc(146px + var(--bottom));max-width:94%;width:max-content;white-space:normal;text-align:center}
+#game[data-control=joystick] #stick,.roaming #stick{background:#07555094;border:3px solid #fffffff0;box-shadow:0 4px 12px #00204333,inset 0 0 15px #07393477}
+#game[data-control=joystick] #stick span,.roaming #stick span{display:none}
+#game[data-control=joystick] #stick b,.roaming #stick b{background:radial-gradient(at 50% 25%,white,#caf5e7);box-shadow:0 4px 0 #74bdab,0 6px 10px #07463a66}
+@media(max-height:450px){
+ #game.walkingNow[data-control=joystick] #turnHint{bottom:var(--bottom);max-width:50%;font-size:13px}
+ #routeDial i{width:45px;height:45px}
+}
+
+body.cityMode #tools,body.cityMode #walkers,body.cityMode #routeDial,body.cityMode #turnHint{display:none!important}
+#cityTrip{position:absolute;inset:0;pointer-events:none}
+#cityTrip button{position:absolute;min-height:46px;pointer-events:auto;padding:8px 12px;font-size:15px}
+#cityHome{top:max(12px,var(--top));left:max(12px,var(--left))}
+#cityCall{top:max(12px,var(--top));right:max(12px,var(--right))}
+#cityWater{right:max(12px,var(--right));top:calc(54px + max(12px,var(--top)))}
+#cityOut{left:max(12px,var(--left));top:calc(54px + max(12px,var(--top)))}
+#cityTrip #cityFocus{bottom:max(5%,var(--bottom));right:max(12px,var(--right));display:flex;align-items:center;gap:9px;max-width:53%;min-height:54px}
+#cityFocus i{position:relative;min-width:27px;height:27px;border:2px solid #14635580;border-radius:100%}
+#cityFocus i:before{content:'';position:absolute;top:-4px;left:6px;width:11px;height:11px;border-radius:100%;background:#004b3b}
+#cityFocus i:after{content:'';position:absolute;inset:39%;background:#118660;border-radius:100%}
+#popup.cityPopup #content{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:11px;padding-block:15px}
+#popup.cityPopup #content p{width:100%;margin:0 auto 5px;text-align:center}
+#popup.cityPopup #content button{min-height:46px;padding:7px 18px}
+#popup.cityPopup #content #cityVerse{font:normal clamp(27px,5vw,39px)/2.1 quran,body;letter-spacing:normal;background:#fffcef;color:#153e33;border:5px double #cba150;border-radius:14px;padding:14px 12px}
+#cityUnits{display:flex;gap:15px}
+#cityUnits b{display:grid;place-items:center;width:44px;height:44px;border-radius:100%;background:#056a4a;color:white}
+#visitDemo{font-size:15px;padding:6px 18px;min-height:44px}
+
+
+.cityMode #game #note{bottom:calc(max(4%, var(--bottom)) + 126px);font-size:14px;max-width:84vw;width:max-content;pointer-events:none}
+@media(max-height:450px){.cityMode #game #note{bottom:var(--bottom);max-width:44vw;font-size:12px;padding:5px 9px}}
+
+/* The eight targets keep their physical orientation even with Arabic UI direction. */
+#game{--pad-size:clamp(144px,23vmin,174px)}
+#game #controls #stick.ringPad{
+ box-sizing:border-box;width:var(--pad-size);height:var(--pad-size);aspect-ratio:1;
+ left:max(10px,var(--left));bottom:max(12px,var(--bottom));
+ padding:3px;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);
+ border:2px solid #fff;border-radius:34%;direction:ltr;touch-action:none;user-select:none;
+ -webkit-touch-callout:none;isolation:isolate;
+ background:radial-gradient(circle,#053730ef 0 26%,#056350de 27% 49%,#084d49e6 78%);
+ box-shadow:0 4px 10px #03383540,inset 0 0 0 2px #ffffff26
+}
+#game #stick.ringPad .padKey{
+ grid-column:var(--col);grid-row:var(--row);display:grid;place-items:center;position:relative;
+ width:100%;height:100%;min-height:44px;min-width:44px;box-sizing:border-box;
+ background:none;border:none;box-shadow:none;color:white;border-radius:100%;margin:0;
+ animation:none;transition:none;touch-action:none;padding:0;transform:none
+}
+#game #stick.ringPad .padKey svg{width:23px;height:23px;margin:0;pointer-events:none}
+#game #stick.ringPad .padKey:nth-child(even) svg{width:20px;height:20px;opacity:.94}
+#game #stick.ringPad .padKey.pushed,#game #stick.ringPad .padKey:focus-visible{
+ background:#ffde68;color:#053e30;box-shadow:inset 0 0 0 2px #fff8
+}
+#game #stick.ringPad b{grid-column:2;grid-row:2;pointer-events:none;width:92%;border:2px solid #fff;
+ background:radial-gradient(at 50% 30%,#fff,#bfead7);box-shadow:0 3px 0 #82cbb6,0 6px 9px #08342d99}
+#game #stick.ringPad b:after{content:"";position:absolute;inset:34%;border-radius:50%;background:#0b7c68}
+#game #stick.ringPad b{position:relative}
+#game #controls #turnHint{pointer-events:none}
+#game #prayerUI[data-step="0"] #wFooter{left:calc(var(--left) + var(--pad-size) + 8px)}
+#game #prayerUI[data-step="0"] #wGo{max-width:100%;white-space:normal;line-height:1.2}
+#game.story.canExplore #choices{
+ left:calc(var(--left) + var(--pad-size) + 8px);right:calc(var(--right) + 60px);
+ width:auto;max-width:none;transform:none;justify-content:center
+}
+#game.story.canExplore #choices button{max-width:min(100%,410px);white-space:normal;line-height:1.24}
+.cityMode #game #note{bottom:calc(var(--bottom) + var(--pad-size) + 12px)}
+#game #cityTrip #cityFocus{max-width:calc(100% - var(--pad-size) - var(--right) - var(--left) - 18px);line-height:1.3}
+@media(max-width:600px){
+ #game.walkingNow[data-control=joystick] #turnHint{bottom:calc(var(--pad-size) + var(--bottom) + 14px);font-size:14px}
+ #game.story.canExplore #choices button{padding:8px 6px;font-size:15px}
+ #game #prayerUI[data-step="0"] #wGo{font-size:14px;padding:9px}
+ #game #freeUI #real{bottom:calc(var(--bottom) + var(--pad-size) + 10px)}
+ #game #freeUI #portal{bottom:calc(var(--bottom) + var(--pad-size) + 64px)}
+}
+@media(max-height:500px) and (orientation:landscape){
+ #game #controls #stick.ringPad{bottom:max(7px,var(--bottom))}
+ #game #freeUI #lens{top:auto;left:calc(var(--left) + var(--pad-size) + 9px);bottom:var(--bottom);transform:none}
+ #game #freeUI #clean{top:auto;left:calc(var(--left) + var(--pad-size) + 9px);bottom:calc(var(--bottom) + 105px)}
+ .cityMode #game #note,#game.walkingNow[data-control=joystick] #turnHint{bottom:var(--bottom);max-width:42vw;font-size:12px;padding:5px 10px}
+}
+
+
+#cityPractice{position:absolute;bottom:max(12px,var(--bottom));left:50%;transform:translateX(-50%);width:min(94%,454px);
+ padding:9px 10px 12px;background:#fffaf0f7;border-radius:24px;color:#0b5042;text-align:center;box-shadow:0 5px 0 #05573e;line-height:1.45}
+#cityPractice .stepCopy{font-size:clamp(17px,2.5vw,20px);font-weight:800;margin:3px 0 9px}
+#cityPractice .unitProgress{color:#346a65;font-size:14px}
+.lessonActions{display:flex;align-items:center;justify-content:center;gap:8px}
+#cityTrip #cityPractice button{position:relative;min-width:44px;font-size:15px;padding:6px 13px}
+#cityTrip #cityPractice button:disabled{opacity:.48}
+#cityTrip #cityStopStep{top:var(--top);left:var(--left)}
+#cityTrip #cityNextStep{min-width:32%}
+@media(orientation:landscape) and (max-height:520px){
+ #cityTrip #cityPractice{width:43vw;left:auto;right:var(--right);bottom:44%;transform:translateY(50%);padding-inline:5px}
+ #cityTrip #cityPractice button{padding:5px 9px;font-size:14px}
+ #cityPractice .stepCopy{font-size:16px}
+}
+
+
+#popup.j-map .j-nav #cityFive{font-size:15px;min-height:44px;line-height:1.25;padding:6px 13px}
+@media(max-width:390px){#popup.j-map[data-world=prayer] .j-nav{padding-inline:5px;gap:5px}}
+@media(max-height:530px) and (orientation:landscape){#popup.j-map[data-world=prayer] .j-nav{gap:4px;padding:5px}#popup.j-map .j-nav #cityFive{font-size:14px;padding-inline:6px}}
