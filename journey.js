@@ -251,7 +251,11 @@ function createJourney(config){
   if(!r||(r.i!==i&&r.i!==final))return {i}
   const out={i:r.i,missed:!!r.missed,pending:!!r.pending&&done(r.i)}
   const q=r.quiz
-  if(out.pending&&Number.isInteger(q?.at)&&q.at>=0&&q.at<=5&&Array.isArray(q.wrong)&&q.wrong.every(n=>config.quizzes[r.i].includes(n)))out.quiz=q
+  const band=ageBands.includes(q?.band)?q.band:'7-9'
+  const items=quizItems(r.i,band)
+  // Keep the original short set after switching language mid-quiz.
+  if(band==='4-6'&&Array.isArray(q?.items)&&q.items.length===3&&new Set(q.items).size===3&&q.items.every(n=>config.quizzes[r.i].includes(n)))items.splice(0,3,...q.items)
+  if(out.pending&&Number.isInteger(q?.at)&&q.at>=0&&q.at<=items.length&&Array.isArray(q.wrong)&&q.wrong.every(n=>items.includes(n)||band==='10+'&&config.quizzes.slice(0,r.i+1).some(row=>row.includes(n))))out.quiz={at:q.at,wrong:q.wrong,band,items}
   return out
  }
  function begin(d,selection,fresh){
@@ -339,6 +343,13 @@ function createJourney(config){
   if(stage==='sai'){lap=6;f=.999;clearInputs()}
   save();results()
  }
+ function illustrated(i,back){
+  if(!done(i))return
+  view('j-detail j-card j-print',T('album'),stagePrint(levels[i].id)+fact(i)+btn('back',T('back'),'aqua'))
+  on('back',back)
+  on('read',()=>say('facts'+i))
+  say('facts'+i)
+ }
  function fact(i){
   const source=config.refs?.[i]
   return '<div class="j-fact"><div class="j-seal">'+glyph(levels[i].icon)+'</div><h3>'+T('levels',i)+'</h3><p>'+T('facts',i)+'</p>'+(source?'<small class="s-ref">'+source[english?1:0]+'</small>':'')+btn('read',icon('sound')+T('readCard'))+'</div>'
@@ -358,7 +369,7 @@ function createJourney(config){
    btn('quiz','<img src="'+friendImages.noor+'" alt=""><span>'+T('storyPlay')+'</span>'+icon('play'),'j-play')+
    (hasNext(i)?btn('stage',T('nextStage')+icon('play'),'aqua j-stage'):'')+
    btn('next',icon('map')+T('storyMap'))+fact(i))
-  on('quiz',()=>{run.quiz={at:0,wrong:[]};challenge()})
+  on('quiz',()=>{run.quiz=newQuiz();challenge()})
   if(hasNext(i))on('stage',()=>playNext(i))
   on('next',()=>storyMap(i))
   on('read',()=>say('facts'+i))
@@ -370,12 +381,13 @@ function createJourney(config){
   const i=run.i
   const portrait=i===final?friendImages.present:bird()
   const missing=!(flags(i)&4)
-  const scores='<small class="j-best">'+T('bestStars')+'</small>'+journeyText.starLabels.map((_,j)=>'<div class="'+(flags(i)&(1<<j)?'won':'')+'"><b>★</b>'+T('starLabels',j)+'</div>').join('')
+  const teaser=hasNext(i)?L(hubCopy.upNext)+' · '+T('levels',i+1):L(hubCopy.finishedMap)
+  const scores='<small class="j-teaser">'+teaser+'</small><small class="j-best">'+T('bestStars')+'</small>'+journeyText.starLabels.map((_,j)=>'<div class="'+(flags(i)&(1<<j)?'won':'')+'"><b>★</b>'+T('starLabels',j)+'</div>').join('')
   if(storyChallenge)return storyResults(i,scores)
   view('j-detail j-summary',T('levels',i),`<div class="j-congrats"><img src="${portrait}" alt="">${T(i===final?'victory':'reward')}</div>
    <div class="j-score">${scores}</div>${fact(i)}<div class="j-nextrow">
     ${missing?btn('quiz',T('challenge')):''}${hasNext(i)?btn('stage',T('nextStage')+icon('play'),'sunrise j-stage'):''}${btn('next',icon('map')+T('map'),hasNext(i)?'':'aqua')}</div>`)
-  if(missing)on('quiz',()=>{run.quiz={at:0,wrong:[]};save();challenge()})
+  if(missing)on('quiz',()=>{run.quiz=newQuiz();save();challenge()})
   if(hasNext(i))on('stage',()=>playNext(i))
   // The child chooses the next circle on the map; nothing starts by itself.
   on('next',()=>{const next=$('j-next');speak('');transition(()=>{if(pop.open&&next.isConnected)showMap(i)})})
@@ -383,15 +395,58 @@ function createJourney(config){
   say(i===final?'victory':'reward')
   setTimeout(()=>burstFrom(pop.querySelector('.j-score .won:last-of-type')||pop.querySelector('.j-score'),24),420)
  }
+ function newQuiz(){return {at:0,wrong:[],band:ageBand()}}
+ function quizItems(i,band){
+  const base=config.quizzes[i]
+  if(band==='4-6'){
+   // Keep a mix of true and false. Never introduce a later stage to a younger child.
+   const short=[...base].sort((a,b)=>T('quiz',a).length-T('quiz',b).length)
+   const mix=short.find(n=>!!config.corrections[n]!==!!config.corrections[short[0]])
+   const selected=new Set([short[0],mix??short[1]])
+   selected.add(short.find(n=>!selected.has(n)))
+   return base.filter(n=>selected.has(n))
+  }
+  if(band!=='10+')return base
+  const pool=[...new Set(config.quizzes.slice(0,i+1).reverse().flat())]
+  return base.concat(pool.find(n=>!config.corrections[n]),pool.find(n=>config.corrections[n]))
+ }
+ function compareStatements(i,q,items){
+  const n=items[q.at],truth=!config.corrections[n]
+  const pool=[...new Set(config.quizzes.slice(0,i+1).reverse().flat())]
+  const options=pool.filter(k=>!!config.corrections[k]===truth)
+  const other=options[(i+q.at)%options.length]
+  const prompt=L(truth?ageCopy.chooseTrue:ageCopy.chooseFalse)
+  view('j-detail j-quiz j-compare',T('challenge'),'<div class="j-prompt"><img src="'+friendImages.noor+'" alt=""><span>'+prompt+'</span></div><small>'+progressText(q.at+1,items.length)+'</small><div id="pairs"></div><p id="pairHint" role="status"></p>'+btn('skip',T('skip')))
+  const pair=$('pairs'),order=[n,other]
+  if(Math.random()<.5)order.reverse()
+  for(const k of order){
+   const b=document.createElement('button');b.textContent=T('quiz',k)
+   pair.append(b)
+   b.onclick=()=>{
+    if(!pair.isConnected||b.disabled)return
+    if(k!==n){
+     b.disabled=true;const mistaken=truth?k:n
+     if(!q.wrong.includes(mistaken))q.wrong.push(mistaken)
+     practiceCards.add(id,'quiz',mistaken)
+     const correction=reviewQuiz(mistaken)
+     $('pairHint').textContent=correction.hint
+     speak(correction.hint,false,correction.explain);save();return
+    }
+    q.at++;save();challenge()
+   }
+  }
+  on('skip',()=>{delete run.quiz;save();if(finishAlbumQuiz())return;if(storyChallenge)storyMap(i);else results()})
+  speak(prompt,true)
+ }
  function challenge(){
-  const i=run.i,q=run.quiz,items=config.quizzes[i]
+  const i=run.i,q=run.quiz,items=q.items??=quizItems(i,q.band)
   if(q.at===items.length){
    // Corrections let the child finish, but only a clean challenge adds Noor’s star.
    if(!q.wrong.length)award(i,false,true)
    delete run.quiz;save();chime([523,659,784])
    if(storyChallenge){if(albumRun)finishAlbumQuiz();else storyMap(i);return}
    if(!q.wrong.length){if(!finishAlbumQuiz())results();return}
-   const corrections=q.wrong.map(n=>{
+   const corrections=[...new Set(q.wrong)].map(n=>{
     const key=config.corrections[n]||'quiz'+n
     const [,group,num]=key.match(/^([a-z]+)(\d+)$/)
     return '<div class="j-correction"><small>'+T('quiz',n)+' · '+T(config.corrections[n]?'no':'yes')+'</small><p>'+T(group,+num)+'</p><button data-explain="'+key+'" aria-label="'+T('listen')+'">'+icon('sound')+'</button></div>'
@@ -401,8 +456,9 @@ function createJourney(config){
    on('done',()=>{if(!finishAlbumQuiz())results()})
    return
   }
+  if(q.at>=5)return compareStatements(i,q,items)
   const n=items[q.at]
-  view('j-detail j-quiz',T('challenge'),`<div class="j-prompt"><img src="${friendImages.noor}" alt=""><span>${T('noorIntro')}</span></div>
+  view('j-detail j-quiz',T('challenge'),`<div class="j-prompt"><img src="${friendImages.noor}" alt=""><span>${q.band==='4-6'?L(ageCopy.short):T('noorIntro')}</span></div>
    <button id="j-swipe" aria-label="${T('listen')}"><small dir="auto">${progressText(q.at+1,items.length)}</small>${T('quiz',n)}${icon('sound')}</button>
    <div class="j-options" dir="ltr">${btn('no','← '+T('no'))}${btn('yes',T('yes')+' →')}</div>${btn('skip',T('skip'))}`)
   const card=$('j-swipe')
@@ -462,7 +518,7 @@ function createJourney(config){
    $('j-skip').textContent=T('storyMap')
   }
   // Only wait for an ended event if the intro uses the audio element.
-  if(!q.at&&clip('noorIntro')){
+  if(q.band!=='4-6'&&!q.at&&clip('noorIntro')){
    say('noorIntro')
    afterNarration(()=>{if(card.isConnected&&pop.open)say('quiz'+n)})
   }else say('quiz'+n)
@@ -481,7 +537,7 @@ function createJourney(config){
    if(!done(i))return
    const test=!(flags(i)&4)
    view('j-detail j-card',T('album'),fact(i)+(test?btn('quiz',T('challenge'),'sunrise'):'')+btn('back',T('back'),'aqua'))
-   if(test)on('quiz',()=>{albumRun=run;run={i,quiz:{at:0,wrong:[]}};challenge()})
+   if(test)on('quiz',()=>{albumRun=run;run={i,quiz:newQuiz()};challenge()})
    on('back',passport);on('read',()=>say('facts'+i));say('facts'+i)
   }
   on('back',()=>showMap())
@@ -506,7 +562,7 @@ function createJourney(config){
   run={i,pending:true,missed:!perfect}
   results()
  }
- return {showMap,reviewQuiz,complete,award,flags,current,unlocked,total,streak,advance,begin,snapshot,results,miss,restorePanel,migrate}
+ return {showMap,reviewQuiz,illustrated,complete,award,flags,current,unlocked,total,streak,advance,begin,snapshot,results,miss,restorePanel,migrate}
 }
 
 // Local practice is independent of stage checkpoints and best scores.

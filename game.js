@@ -413,23 +413,48 @@ function toggleLanguage(){
 $('lang').onclick=toggleLanguage
 // The primary walking action stays visible. Other input modes are opt-in.
 let inputMode='hold',cameraHint,entryTime=0,echoStep=0,stoneTap=null
-try{const m=localStorage.getItem('fitra.walkMode');if(['hold','joystick','companion'].includes(m))inputMode=m}catch{}
+const touchDevice=matchMedia('(any-pointer: coarse)').matches||navigator.maxTouchPoints>0||innerWidth<=640
+const walkPreference=touchDevice?'fitra.touchWalk.1':'fitra.walkMode'
+const walkModes=['arrows','hold','joystick','companion']
+if(touchDevice)inputMode='arrows'
+try{const m=localStorage.getItem(walkPreference);if(walkModes.includes(m))inputMode=m}catch{}
 const options=document.createElement('button'),hint=document.createElement('span')
 options.id='playTools';options.type='button'
 options.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h4m4 0h10M3 12h10m4 0h4M3 18h6m4 0h8"/><circle cx="9" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="11" cy="18" r="2"/></svg>'
 options.setAttribute('aria-label',playHelp.gear[0]);options.title=playHelp.gear[0]
 $('tools').append(options)
 hint.id='turnHint';hint.textContent=playHelp.swipe[0];$('controls').append(hint)
+const pad=document.createElement('div')
+pad.id='touchArrows';pad.dir='ltr'
+pad.innerHTML='<button id="walkLeft">'+icon('up')+'</button><button id="walkForward" class="sunrise"></button><button id="walkRight">'+icon('up')+'</button>'
+$('controls').append(pad)
+let arrowLane=0
+function padLabels(){
+ $('walkLeft').ariaLabel=playHelp.stepLeft[+english];$('walkRight').ariaLabel=playHelp.stepRight[+english]
+ const b=$('walkForward')
+ b.setAttribute('aria-pressed',String(autowalk))
+ b.innerHTML=icon(autowalk?'pause':'up')+'<span>'+(autowalk?playHelp.stopSteps:playHelp.startSteps)[+english]+'</span>'
+}
+function moveArrow(direction){
+ if(!active||free||pop.open||!walking()||inputMode!=='arrows')return
+ hint.hidden=true
+ if(direction===0)auto(!autowalk)
+ else arrowLane=clamp(arrowLane+direction*.5,-1,1)
+}
+$('walkForward').onclick=()=>moveArrow(0)
+$('walkLeft').onclick=()=>moveArrow(-1)
+$('walkRight').onclick=()=>moveArrow(1)
 let shortRounds=true
 try{shortRounds=localStorage.getItem('fitra.shortRounds')!=='off'}catch{}
 function roundDuration(which,n,audioOn,short){
- // Keep the first two guided circuits at teaching pace, then shorten travel time only.
- if(short&&n>=2)return which==='tawaf'?7:5
+ // Seven full legs. Allow more time for the first instruction and use the same pace with or without audio.
+ if(short)return which==='tawaf'?(n===0?8:5.5):(n===0?7:4.4)
  return which==='tawaf'?(audioOn&&n===0?14:12):(audioOn&&n===0?12:9)
 }
 function setInputMode(mode){
  inputMode=mode
  $('game').dataset.control=mode
+ padLabels();hint.textContent=L(mode==='arrows'?playHelp.arrowHint:playHelp.swipe)
  $('walk').innerHTML=icon('feet')+L(gender==='girl'?playHelp.holdGirl:playHelp.hold)
  $('game').classList.toggle('walkingNow',walking())
  clearTimeout(cameraHint);hint.hidden=!walking()
@@ -437,13 +462,13 @@ function setInputMode(mode){
 }
 options.onclick=()=>{
  if(!active||free||praiseNext||entryTime)return
- const kinds=['hold','joystick','companion']
+ const kinds=walkModes
  const controls=walking()?kinds.map(m=>'<button data-method="'+m+'" aria-pressed="'+(inputMode===m)+'">'+playHelp[m][0]+'</button>').join(''):''
  const pace=stage==='tawaf'||stage==='sai'?'<button id="shortRounds" aria-pressed="'+shortRounds+'">'+L(playHelp.brisk)+'</button>':''
  modal(playHelp.gear[0],controls+pace+'<button id="changeFull">'+$('full').getAttribute('aria-label')+'</button>'+(walking()?'<button id="changeView">'+$('view').getAttribute('aria-label')+'</button>':'')+'<button id="panoParent">'+$('tour').getAttribute('aria-label')+'</button>','playSettings')
  for(const b of pop.querySelectorAll('[data-method]'))b.onclick=()=>{
   clearInputs();setInputMode(b.dataset.method)
-  try{localStorage.setItem('fitra.walkMode',inputMode)}catch{}
+  try{localStorage.setItem(walkPreference,inputMode)}catch{}
   pop.close()
  }
  if($('shortRounds'))$('shortRounds').onclick=()=>{
@@ -537,8 +562,15 @@ function stepBack(){
    const p=b.dataset.prev
    if(!active||free||praiseNext||entryTime||pop.open||b.hidden||b.disabled||!p||b.dataset.from!==stage)return
    b.disabled=true
-   // The child can revisit the final circuit without losing six completed laps.
-   go(p,p==='tawaf'?6:0)
+   if(stage==='rounds'&&p==='tawaf'){
+    // The checkpoint stays on the question, even on refresh. Never replay a completed lap.
+    b.disabled=false
+    modal(L(playHelp.reviewRound),'<p>'+tr(reminders[6])+'</p><button id="backToRounds" class="sunrise">'+L(playHelp.returnQuestion)+'</button>')
+    $('backToRounds').onclick=()=>{pop.close();restoreGuide();speak(normalCue)}
+    speak('الطواف · الشوط '+digits(7)+'. '+reminders[6])
+    return
+   }
+   go(p)
   }
   addEventListener('resize',placeStepBack)
   document.fonts?.ready.then(placeStepBack)
@@ -713,16 +745,16 @@ function drawCertificate(name,hero){
  }
  line('أتممتُ رحلة تعلّم العمرة مع هُدهُد',named?556:505,'800 '+(named?46:51)+'px body')
  line('الإحرام   ✦   الطواف   ✦   السعي   ✦   التحلّل',named?628:594,'800 '+(named?40:44)+'px body','#946100')
- line('تعلّمتُ أن أرافق أهلي وأرفق بالناس',named?700:688,'700 '+(named?31:34)+'px body')
+ line('تعلّمتُ أن أرافق أهلي وأرفق بالناس',named?682:663,'700 '+(named?31:34)+'px body')
  const day=new Date().toLocaleDateString(english?'en-GB':'ar-EG',{day:'numeric',month:'long',year:'numeric'})
- line(day,756,'700 24px body','#6b7a86',true)
+ line(day,731,'700 27px body','#455e69',true)
  return a.toDataURL()
 }
 function certificate(){
  let name='';try{name=(localStorage.getItem(childNameKey)||'').slice(0,24)}catch{}
  const ask=certificateFields.name[english?1:0],hint=certificateFields.hint[english?1:0]
  modal('بطاقة إنجازي','<label class="certName"><span>'+ask+'</span><input id="certName" maxlength="24" autocomplete="off" enterkeyhint="done" dir="auto" placeholder="'+hint+'"></label>'+
-  '<img id="certImage" style="width:100%" alt="'+tr('أتممت رحلة تعلم العمرة مع هدهد')+'"><a class="btn" id="certSave">'+tr('احفظ البطاقة')+'</a>')
+  '<img id="certImage" style="display:block;width:100%;height:auto;object-fit:contain;flex:none" alt="'+tr('أتممت رحلة تعلم العمرة مع هدهد')+'"><a class="btn" id="certSave">'+tr('احفظ البطاقة')+'</a>')
  const input=$('certName'),img=$('certImage'),save=$('certSave')
  const hero=new Image();hero.onload=()=>paint();hero.src=(players[playerId]||players.adam).picture
  // Hudhud congratulates the child by name once the name is finished (blur or Enter).
@@ -781,11 +813,11 @@ function updateBar(){
  $('track').firstElementChild.style.width=(f*100)+'%'
 }
 function auto(on){
- autowalk=on;$('auto').classList.toggle('on',on)
+ autowalk=on;padLabels();$('auto').classList.toggle('on',on)
  $('auto').innerHTML=icon(on?'pause':'play')+(on?'توقّف':'امشِ معي')
 }
 function clearInputs(){
- raise=0;auto(false);keys.clear();hold=false;joyX=joyY=0;reversing=false
+ raise=0;arrowLane=0;auto(false);keys.clear();hold=false;joyX=joyY=0;reversing=false
  $('stick').lastElementChild.style.transform=''
 }
 $('auto').onclick=()=>auto(!autowalk)
@@ -835,7 +867,9 @@ window.addEventListener('keydown',e=>{
  }
  if(e.code==='Escape'){journey.showMap();return}
  if(walking()&&['ArrowUp','ArrowDown','ArrowRight','ArrowLeft','KeyW','KeyA','KeyS','KeyD','Space'].includes(e.code)){
-   e.preventDefault();if(autowalk)auto(false);keys.add(e.code)
+   e.preventDefault()
+   if(autowalk&&!['ArrowRight','ArrowLeft','KeyA','KeyD'].includes(e.code))auto(false)
+   keys.add(e.code)
  }
 })
 window.addEventListener('keyup',e=>keys.delete(e.code))
@@ -866,7 +900,7 @@ function elderPace(dt,speed){
  return together
 }
 function update(dt){
- if(turn>0){turn=Math.max(0,turn-dt/1.35);return false}
+ if(turn>0){turn=Math.max(0,turn-dt/(shortRounds?.78:1.35));return false}
  const forward=hold||autowalk||keys.has('ArrowUp')||keys.has('KeyW')||keys.has('Space')
  const back=joyY<-.27||keys.has('ArrowDown')||keys.has('KeyS')
  const side=joyX+Number(keys.has('ArrowRight')||keys.has('KeyD'))-Number(keys.has('ArrowLeft')||keys.has('KeyA'))
@@ -877,7 +911,9 @@ function update(dt){
    lane+=side*dt*2.1
    if(Math.abs(lane)>1.05&&!$('guide').classList.contains('warn'))guide('لنبقَ في الممرّ مع أهلنا. حرّك العصا إلى الأمام.',true)
    lane=Math.min(1.05,Math.max(-1.05,lane))
- }else lane*=Math.exp(-dt*3.1)
+   arrowLane=lane
+ }else if(inputMode==='arrows')lane+=(arrowLane-lane)*(1-Math.exp(-dt*10))
+ else lane*=Math.exp(-dt*3.1)
  const speed=forward?1:joyY>.18?joyY:0
  const withGrandpa=(stage==='tawaf'||stage==='sai')&&companions.includes('grandpa-reda')
  if(!speed){if(withGrandpa)elderPace(dt,0);return false}
@@ -892,7 +928,7 @@ function update(dt){
  if(!pace)return false
  f+=dt*pace
  if(f>=1){
-   f=0;lane=0;world.center()
+   f=0;lane=arrowLane=0;world.center()
    if(stage==='approach'){go('enter');return false}
    if(stage==='align'){go('direction');return false}
    lap++;elderGap=0;chime([550,825])
@@ -914,7 +950,7 @@ function resumeDrawing(){
 function frame(now){
  if(document.hidden){frameId=0;return}
  frameId=requestAnimationFrame(frame)
- const dt=Math.min((now-last)/1000,.1);last=now
+ const elapsed=Math.max(0,(now-last)/1000),dt=Math.min(elapsed,.1);last=now
  if(globalThis.prayerWorld?.playing()||globalThis.storyPlayer?.playing()){if(!pop.open)world.draw(dt,0,0,0,false);return}
  if(!active||pop.open||document.hidden||document.body.classList.contains('parentTour'))return
  if(free){tickTour(dt);return}
@@ -925,7 +961,16 @@ function frame(now){
   if(!calmJourney())$('world').animate([{opacity:.15},{opacity:1}],{duration:400})
   return
  }
- const moving=walking()&&update(dt)
+ // Slow GPUs can take over 100 ms to draw. Keep the clock for walking separate from pose smoothing.
+ let moving=false
+ if(walking()){
+  const original=stage
+  let remaining=Math.min(elapsed,.45)
+  while(remaining>0&&stage===original&&!pop.open){
+   const part=Math.min(.1,remaining)
+   moving=update(part);remaining-=part
+  }
+ }
  walkingSound(dt,moving)
  world.draw(dt,f,lane,lap,moving,turn,null,elderGap)
 }

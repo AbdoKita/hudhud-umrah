@@ -130,3 +130,43 @@ html.a11yCalm *,html.a11yCalm *:before,html.a11yCalm *:after{animation-duration:
 .teachMedal{font-size:64px;line-height:1.1;margin:6px 0}
 .teachCard[lang=ar] .teachTips{list-style:arabic-indic}
 .teachWin .ui-title,.teachWin .ui-small{text-align:center}
+
+/* Parent report (Claude, report.js) */
+.reportCard .ui-card{max-width:min(94vw,520px);max-height:88vh;overflow:auto;text-align:start}
+.reportHead{display:grid;gap:6px;margin-bottom:6px}
+.reportStats{display:flex;gap:14px;flex-wrap:wrap;font-weight:800;color:#4c6a78}
+.reportCard h3{margin:14px 0 6px;color:#056A4A;font-size:17px}
+.reportCard ul{margin:0;padding-inline-start:20px;line-height:1.8;color:#113c59}
+.reportCard p{margin:0;color:#4c6a78;line-height:1.6}
+.reportWorld{margin:6px 0 10px}
+.reportRow{display:flex;justify-content:space-between;gap:10px;color:#113c59}
+.reportBar{height:10px;border-radius:99px;background:#e7eef1;overflow:hidden;margin:4px 0}
+.reportBar i{display:block;height:100%;background:linear-gradient(90deg,#2fa36b,#efb237);border-radius:99px}
+.reportWorld small{color:#4c6a78}
+.reportTalk li{margin-bottom:4px}
+.reportPrivacy{display:block;margin:12px 0 4px;color:#6b8692}
+.reportCard .ui-btn{width:100%;margin-top:8px}
+#hubReport{width:100%;margin:6px 0}
+
+/* Touch feedback (Claude, feel.js): uses the separate `scale` property so it never fights a button's own transform. */
+@keyframes feelPop{0%{scale:1}35%{scale:.92}70%{scale:1.05}100%{scale:1}}
+.feelPop{animation:feelPop .28s cubic-bezier(.3,1.6,.5,1)}
+
+/* «مهمة اليوم» (Claude, daily.js): a quiet chip, so «العب» stays the one hero. */
+#dailyChip{display:inline-flex;align-items:center;gap:6px;margin:8px auto 0;padding:6px 14px;min-height:40px;border-radius:999px;border:2px solid #efb237;background:#fff8e6;color:#7a5200;font:inherit;font-weight:800;font-size:15px;cursor:pointer}
+#dailyChip.done{border-color:#2fa36b;background:#f1fff6;color:#056A4A}
+.dailyCard .ui-card{max-width:min(92vw,420px);text-align:center}
+.dailyIcon{font-size:62px;line-height:1.1;margin:4px 0}
+.dailyLabel{color:#b07a00;font-weight:800}
+.dailyLine{margin:6px 0 12px;color:#113c59;font-size:17px;line-height:1.6}
+.dailySun{font-size:22px;font-weight:900;color:#b07a00;margin:4px 0}
+.dailyCount{display:block;color:#4c6a78;margin-bottom:6px}
+.dailyCard .ui-btn{width:100%;margin-top:8px}
+
+/* Hudhud buddy (Claude, buddy.js): after a pause, the Hudhud on screen hops and the one important button glows. */
+body.buddyHome #hubWelcome img,body.buddyMap #j-bird img{animation:buddyHop 1.2s ease-in-out infinite}
+body.buddyHome #hubPlay{animation:buddyGlow 1.6s ease-in-out infinite}
+body.buddyMap .j-node.ready,body.buddyMap .j-node.current{animation:buddyGlow 1.6s ease-in-out infinite}
+@keyframes buddyHop{0%,100%{translate:0 0;rotate:0deg}30%{translate:0 -8px;rotate:-8deg}60%{translate:0 0;rotate:6deg}}
+@keyframes buddyGlow{50%{box-shadow:0 0 0 6px #ffd54a88,0 8px 18px #e8a40055}}
+html.a11yCalm body.buddyHome *,html.a11yCalm body.buddyMap *{animation:none!important}

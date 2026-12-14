@@ -478,14 +478,34 @@ function spokenText(text){
  return p<0?tr(text):tr(text.slice(0,p))+'. '+tr(text.slice(p+2))
 }
 // Translate rendered labels without changing the game state or the source of a cue.
+const ageBands=['4-6','7-9','10+']
+function ageBand(){
+ try{const v=localStorage.getItem('fitra.ageBand');if(ageBands.includes(v))return v}catch{}
+ return '7-9'
+}
+const ageCopy={
+ title:['مستوى العمر','Age level'],options:[['٤–٦','4–6'],['٧–٩','7–9'],['١٠+','10+']],
+ descriptions:[['٣ أسئلة قصيرة مع نور','3 short questions with Noor'],['٥ أسئلة مع نور','5 questions with Noor'],['٥ أسئلة ومقارنتان','5 questions and 2 comparisons']],
+ chooseTrue:['أيّ الجملتين صحيحة؟','Which statement is true?'],
+ chooseFalse:['أيّ الجملتين غير صحيحة؟','Which statement is false?'],
+ short:['صحّ أم غلط؟','True or false?']
+}
 const playHelp={
+ arrows:['أسهم على الشاشة','On-screen arrows'],
+ arrowHint:['المس ↑ للمشي، ولمسة أخرى للتوقّف','Tap ↑ to walk. Tap again to stop.'],
+ stepLeft:['خطوة لليسار','Step left'],stepRight:['خطوة لليمين','Step right'],
+ stepBack:['خطوة للخلف','Step back'],stepUp:['خطوة للأمام','Step forward'],
+ startSteps:['امشِ','Walk'],stopSteps:['توقّف','Stop'],
+ reviewRound:['نهاية الطواف','End of Tawaf'],
+ returnQuestion:['العودة إلى السؤال','Back to the question'],
+ helloTip:['لنبدأ! المس زرّ العب','Ready! Tap Play to begin.'],
  installHelp:['ثبّت اللعبة على جهازك','Install the game on your device'],
  manual:['من قائمة المتصفّح ⋮ اختَر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية» إذا كان الخيار متاحًا.','Open the browser menu ⋮ and choose Install app or Add to Home screen if available.'],
  swipe:['↔ اسحب لتلفّ الكاميرا','↔ Drag to look around'],
  controls:['خيارات اللعب','Play options'],
  hold:['اضغط مطوّلًا للمشي','Press and hold to walk'],
  holdGirl:['اضغطي مطوّلًا للمشي','Press and hold to walk'],
- brisk:['تسريع الحركة بعد الشوط الثاني','Faster movement after round two'],
+ brisk:['أشواط سريعة للتعلّم','Quick practice rounds'],
  joystick:['عصا التحكّم','Joystick'],
  companion:['امشِ معي','Walk with me'],
  repeat:['ردّد معي ثم المس الكلمات','Repeat after me, then tap the words'],
@@ -558,6 +578,7 @@ function applyLanguage(){
 const prophetAssist=['ساعدني','Help me']
 const journeyText={
  nextStage:['التالي','Next'],
+ newsUpdated:['تم تحديث اللعبة!','Game updated!'],newsRetry:['إعادة المحاولة','Retry update'],
  newsTitle:['إيه الجديد؟','What’s new?'],
  newsVersion:['الإصدار','Version'],
  newsMap:['اختَر قصتك من الخريطة. بعد التحدّي، ارجع واختر القصة اللي بعدها.','Choose a story on the map. After the challenge, come back and pick the next one.'],
@@ -738,6 +759,10 @@ const parentGateCopy={
   en:{title:'Grown-ups only',ask:'Choose the answer to:',wrong:'Try again',cancel:'Back'}
  }
 const hubCopy={
+ albumTitle:['بطاقاتي المصوّرة','My illustrated cards'],emptyAlbum:['أكمل أول مرحلة لتحصل على بطاقتك!','Finish a stage to collect your first card!'],
+ welcomeBack:['وحشتني يا','Welcome back,'],continueHere:['نكمّل من','Continue from'],
+ upNext:['هُدهُد وجد المحطّة التالية','Hudhud found the next stop'],finishedMap:['اكتملت الرحلة! ماذا نستكشف الآن؟','Journey complete! Where to next?'],
+ mapExplore:['اكتشف المرحلة','Explore stage'],loading:['نجهّز رحلتك…','Preparing your journey…'],
  teacherMedals:['أوسمة المعلّم الصغير','Little Teacher badges'],
  practice:['مراجعة سريعة','Quick review'],reviewDone:['أحسنت! اكتملت المراجعة','Well done! Review complete'],
  reviewAgain:['سنجرّب هذا السؤال معًا مرة أخرى.','We’ll practise this one again.'],
@@ -807,6 +832,7 @@ prayerText.adhan={
 // Verse: Al-Baqarah 2:144. Bearings are great-circle directions to Makkah (approx.): Cairo 136°, London 119°, Jakarta 295°.
 // REVIEW: scholar to confirm the verse text (Uthmani spelling) before public release.
 const qiblaHelp={
+ destination:['وجهة القبلة · مكة المكرّمة','Qibla destination · Makkah'],
  left:['نلفّ ناحية اليسار ↺','Turn left ↺'],right:['نلفّ ناحية اليمين ↻','Turn right ↻'],
  near:['اقتربنا!','Getting closer!'],almost:['باقي لمسة!','One more tap!'],steady:['نثبّت السهم هنا','Hold it there'],
  found:['وَجَدْنَا الْقِبْلَةَ!','We found the qibla!']

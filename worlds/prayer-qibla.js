@@ -2,7 +2,7 @@
 // Verse: Al-Baqarah 2:144. Bearings are great-circle directions to Makkah (approx.): Cairo 136°, London 119°, Jakarta 295°.
 // REVIEW: scholar to confirm the verse text (Uthmani spelling) before public release.
 // Localized copy is in language.js.
-storyScenes.qibla=(T)=>{
+storyScenes.qibla=(T,{drawQiblaView}={})=>{
  const K=prayerKit,{mesh}=K,rnd=K.rng(73),PI=Math.PI,rad=d=>d*PI/180
  const targets=[136,119,295].map(rad),starts=[rad(20),rad(250),rad(60)]
  const {scene,cam}=K.stage(T,{high:0x4fa6e8,low:0xffe1b0,ground:0xd9b98c,fog:.01})
@@ -63,17 +63,17 @@ storyScenes.qibla=(T)=>{
   jewel.position.set(Math.sin(target)*3.12,.56,-Math.cos(target)*3.12)
  }
  function card(){
-  clearInterval(rep);api.say(won?(round===2?'end':'found'):'city'+round)
+  clearTimeout(rep);api.say(won?(round===2?'end':'found'):'city'+round)
   const s=tx(),en=api.en();ui.clear();ui.dir(en);compass.visible=!won;lastHint='';tip=progress=null
   if(won){
    const last=round>=2
-   const c=K.el('div','pa-card',`<div class="pa-big">${s.found}</div>${last?`<div>${s.end}</div><div class="pa-small" style="margin-top:6px">${s.verse}</div><span class="pa-ref">${s.verseRef}</span>`:''}`)
+   const c=K.el('div','pa-card',`<div class="pa-big">${s.found}</div><div class="pa-small">${L(qiblaHelp.destination)}</div>${last?`<div>${s.end}</div><div class="pa-small" style="margin-top:6px">${s.verse}</div><span class="pa-ref">${s.verseRef}</span>`:''}`)
    const row=K.el('div','pa-row'),b=K.el('button','pa-btn go',last?s.done:s.next)
    b.onclick=()=>{
     if(last){if(finished)return;finished=true;api.finish();return}
     round++;place();card()
    }
-   row.append(b);ui.box.append(c,row);return
+   cardEl=c;row.append(b);ui.box.append(c,row);return
   }
   const city=s.cities[round]
   const c=K.el('div','pa-card',`${round===0?`<div class="pa-small">${s.intro}</div>`:''}<div class="pa-big">${city.name}</div><div>${city.hint}</div><div class="pa-small">${s.turn}</div>`)
@@ -86,18 +86,34 @@ storyScenes.qibla=(T)=>{
   row.dir='ltr'
   for(const [label,aria,d] of [['↺',s.left,-1],['↻',s.right,1]]){
    const b=K.el('button','pa-btn round',label);b.setAttribute('aria-label',aria)
-   b.onlostpointercapture=()=>clearInterval(rep)
-   const go=()=>{if(!won){elapsed=Math.max(3,elapsed);heading+=d*rad(8)}}
-   b.onpointerdown=e=>{e.preventDefault();go();clearInterval(rep);rep=setInterval(go,110)}
-   b.onpointerup=b.onpointerleave=b.onpointercancel=()=>clearInterval(rep)
-   b.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}}
+   // One step per tap. Holding repeats only after a deliberate pause.
+   let pointer=null
+   const go=()=>{
+    if(won||!b.isConnected||pop.open||document.hidden)return false
+    elapsed=Math.max(3,elapsed);heading+=d*rad(8)
+    // Do not let a burst of taps skip a successful bearing between render frames.
+    if(Math.abs(wrap(target-heading))<rad(9)){win();return false}
+    return true
+   }
+   const release=e=>{
+    if(pointer!==e.pointerId)return
+    pointer=null;clearTimeout(rep)
+   }
+   b.onpointerdown=e=>{
+    if(!e.isPrimary||e.button!==0||pointer!==null)return
+    e.preventDefault();b.setPointerCapture(e.pointerId);pointer=e.pointerId;clearTimeout(rep)
+    const repeat=()=>{if(pointer!==null&&go())rep=setTimeout(repeat,115)}
+    if(go())rep=setTimeout(repeat,380)
+   }
+   b.onpointerup=b.onpointercancel=b.onlostpointercapture=release
+   b.onclick=e=>{if(e.detail===0)go()}
    row.append(b)
   }
   ui.box.append(c,row)
  }
  function win(){
   if(won)return
-  won=true;heading=target;ui.cheer(tx().found);card()
+  clearTimeout(rep);drag=null;won=true;heading=target;chime([523,659,784]);card()
  }
  const down=e=>{if(won)return;drag={x:e.clientX,h:heading,id:e.pointerId}}
  const move=e=>{if(!drag||e.pointerId!==drag.id)return;heading=drag.h+(e.clientX-drag.x)*.008}
@@ -109,16 +125,22 @@ storyScenes.qibla=(T)=>{
   },
   refresh(){if(!api||!ui)return;paint(tx().dirs);card()},
   stop(){
-   clearInterval(rep);clearTimeout(timer);drag=null;ui?.remove();ui=null
+   clearTimeout(rep);clearTimeout(timer);drag=null;ui?.remove();ui=null
    api?.canvas?.removeEventListener('pointerdown',down);removeEventListener('pointermove',move);removeEventListener('pointerup',up);removeEventListener('pointercancel',up)
   },
   draw(renderer,aspect,dt){
-   dt=Math.min(.1,Math.max(0,dt||0));const still=K.reduce.matches;t+=dt
+   dt=Math.min(.1,Math.max(0,dt||0));const still=K.reduce.matches||calmJourney();t+=dt
    if(!won&&api?.input){const x=api.input().x||0;heading+=x*dt*1.7}
    const off=Math.abs(wrap(heading-target))
    if(!won){
     hold=off<rad(9)?hold+dt:0
     if(hold>(drag?0.35:0.05))win()
+   }
+   if(won&&drawQiblaView){
+    const cardBottom=cardEl.getBoundingClientRect().bottom
+    const actionsTop=cardEl.nextElementSibling.getBoundingClientRect().top
+    const center=Math.min(.76,Math.max(.42,(cardBottom+actionsTop)/(2*api.canvas.clientHeight)))
+    if(drawQiblaView(aspect,center))return
    }
    show+=((won||round===0?1:0)-show)*Math.min(1,dt*3)
    kaaba.visible=show>.02;beam.material.opacity=.35*show*(won?1+.3*Math.sin(t*5):1);glow.material.opacity=.4*show

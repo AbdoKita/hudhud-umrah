@@ -60,7 +60,8 @@ window.homeHub=(()=>{
  const currentName=()=>playerChoice.current()
  function refresh(){
   const {id,i}=last(),names=Object.keys(players)
-  const at=names.indexOf(currentName()),name=L(C.greeting[at<0?4:at])
+  const at=names.indexOf(currentName()),returning=at>=0&&!!data.last&&!!list(id)[i]
+  const name=returning?text('welcomeBack')+' '+tr(players[names[at]].label)+(english?'! ':'، ')+text('continueHere')+' '+L(list(id)[i])+(english?'?':'؟'):L(C.greeting[at<0?4:at])
   const newPlayer=!data.last&&!saved()&&!total()&&!prayer().wudu
   hub.dir=english?'ltr':'rtl'
   hub.innerHTML='<header id="hubTop"><img id="hubLogo" alt="'+text('brand')+'" src="'+$('fitraLogo').src+'">'+
@@ -68,18 +69,28 @@ window.homeHub=(()=>{
    '<button class="ui-btn ui-icon" id="hubOptions" aria-expanded="false" aria-label="'+text('options')+'">'+svg('options')+'</button></header>'+
    '<div class="hubCore"><div class="hubPicture"><div id="hubArt"></div></div><div class="hubAction">'+
    '<h1>'+L([C.header[0],C.bird[1]])+' <strong>'+L([C.bird[0],C.header[1]])+'</strong></h1><span class="hubBrand">'+text('brand')+'</span>'+
-   '<button id="hubWelcome" class="ui-btn"><img src="'+originalBird+'" alt="">'+name+'</button>'+
+   '<button id="hubWelcome" class="ui-btn"><img src="'+originalBird+'" alt=""><span aria-live="polite">'+name+'</span></button>'+ 
    button('hubPlay','play','play','ui-primary ui-big')+
    '<span id="hubLast">'+(newPlayer?worldName('umrah'):worldName(id)+' · '+L(list(id)[i]))+'</span></div></div>'+
    '<nav id="hubNav">'+heading.map(k=>button('hub-'+k,k,k)).join('')+'</nav>'
   $('hubNav').before(installBox)
   $('hubPlay').onclick=play
-  $('hubWelcome').onclick=()=>{if(!sound)setSound(true);speak(name,false,welcome[english?'en':'ar'][at<0?4:at])}
+  const greet=$('hubWelcome'),bubble=greet.querySelector('span')
+  let restoreName
+  greet.onclick=()=>{
+   clearTimeout(restoreName)
+   bubble.textContent=L(playHelp.helloTip)
+   greet.classList.add('hello')
+   if(!calmJourney())greet.querySelector('img').animate([{transform:'rotate(-12deg)'},{transform:'translateY(-7px) rotate(9deg)'},{transform:'none'}],460)
+   speak(name,returning,welcome[english?'en':'ar'][at<0?4:at])
+   restoreName=setTimeout(()=>{greet.classList.remove('hello');bubble.textContent=name},2600)
+  }
   $('hubOptions').onclick=()=>settings(!document.body.classList.contains('hubSettings'))
   $('hub-worlds').onclick=()=>homeHub.worlds()
   $('hub-discover').onclick=discover
   $('hub-passport').onclick=()=>dashboard(false)
   $('hub-adult').onclick=()=>parentGate(()=>dashboard(true))
+  window.dailyMission?.refresh()
  }
  function settings(open){
   document.body.classList.toggle('hubSettings',open)
@@ -101,8 +112,34 @@ window.homeHub=(()=>{
   modal(text('discover'),button('hubTour','fly','map')+button('hubPano','pano','pano')+button('hubPhotos','photo','book'),'hubPanel')
   $('hubTour').onclick=destinations;$('hubPano').onclick=()=>tours();$('hubPhotos').onclick=()=>photoBook(0)
  }
+ // Read current best flags without exposing the writable save.
+ function completedLevels(){
+  return available.flatMap(world=>{
+   const levels=({umrah:umrahWorld,prayer:prayerWorld,prophets:prophetsWorld,seerah:seerahWorld,hijra:hijraWorld})[world].levels
+   return levels.flatMap((entry,index)=>{
+    const flags=gameFor(world).flags(index)
+    if(!(flags&1))return []
+    return [{world,level:entry.id,index,title:L(list(world)[index]),stars:[1,2,4].filter(bit=>flags&bit).length,flags}]
+   })
+  })
+ }
+ function collection(scroll=0){
+  const cards=completedLevels()
+  const shelf=cards.map((c,i)=>'<button data-print="'+i+'">'+stagePrint(c.level)+'<strong>'+c.title+'</strong><small>'+worldName(c.world)+' · '+number(c.stars)+' ★</small></button>').join('')
+  const medals='<div class="firstKeepsake">'+svg('day')+text('teacherMedals')+' · '+number(window.teachFamily?.count()||0)+'</div>'
+  modal(text('albumTitle'),button('albumBack','passport','passport')+medals+(cards.length?'<div class="illustratedGrid">'+shelf+'</div>':'<p>'+text('emptyAlbum')+'</p>'),'hubPanel')
+  $('albumBack').onclick=()=>dashboard(false)
+  $('content').scrollTop=scroll
+  for(const b of pop.querySelectorAll('[data-print]'))b.onclick=()=>{
+   const c=cards[Number(b.dataset.print)],top=$('content').scrollTop
+   gameFor(c.world).illustrated(c.index,()=>{speak('');collection(top)})
+  }
+ }
  function dashboard(adult){
   const reviews=practiceCards.count(),medals=window.teachFamily?.count()||0
+  const agePicker=adult?'<fieldset class="agePicker"><legend>'+L(ageCopy.title)+'</legend><div dir="ltr">'+
+   ageBands.map((v,i)=>'<button data-age="'+v+'" aria-pressed="'+(ageBand()===v)+'">'+L(ageCopy.options[i])+'</button>').join('')+
+   '</div><small role="status">'+L(ageCopy.descriptions[ageBands.indexOf(ageBand())])+'</small></fieldset>':''
   const rows=available.map(id=>{
    const g=gameFor(id),size=list(id).length
    const missing=list(id).filter((v,i)=>g&&(g.flags(i)&1)&&!(g.flags(i)&2)).map(L)
@@ -110,6 +147,7 @@ window.homeHub=(()=>{
     (adult&&missing.length?'<small>'+text('help')+' · '+missing.join(' · ')+'</small>':'')
   }).join('')
   modal(text(adult?'adult':'passport'),'<div class="hubScore">'+svg('star')+number(total())+' '+text('stars')+(adult?' · '+number(Math.floor((data.ms||0)/60000))+' '+text('minutes'):'')+'</div>'+
+   agePicker+(!adult?button('hubCards','albumTitle','book','ui-secondary'):'')+
    (reviews?button('hubReview','practice','book','ui-primary'):'')+
    (medals?'<div class="firstKeepsake">'+svg('day')+text('teacherMedals')+' · '+number(medals)+'</div>':'')+
    (!adult&&data.firstStar?'<div class="firstKeepsake">'+svg('star')+text('souvenir')+'</div>':'')+
@@ -121,6 +159,15 @@ window.homeHub=(()=>{
    const g=gameFor(b.dataset.shelf);if(!g)return
    g.showMap();$('j-passport').click()
   }
+  for(const b of pop.querySelectorAll('[data-age]'))b.onclick=()=>{
+   const index=ageBands.indexOf(b.dataset.age)
+   if(index<0||!adult)return
+   try{localStorage.setItem('fitra.ageBand',ageBands[index])}catch{return}
+   for(const item of pop.querySelectorAll('[data-age]'))item.setAttribute('aria-pressed',String(item===b))
+   pop.querySelector('.agePicker small').textContent=L(ageCopy.descriptions[index])
+   chime([523,659])
+  }
+  if($('hubCards'))$('hubCards').onclick=()=>collection()
   if($('hubReview'))$('hubReview').onclick=()=>practiceCards.open(()=>dashboard(adult))
   if($('hubAward'))$('hubAward').onclick=certificate
   if(adult){
@@ -176,7 +223,7 @@ window.homeHub=(()=>{
   }
   return true
  }
- return {remember,refresh,leave,worlds,last,firstStar}
+ return {remember,refresh,leave,worlds,last,firstStar,completedLevels}
 })()
 
 // Miniature islets drawn here keep the map available offline without loading Three.js.
@@ -231,3 +278,58 @@ function openIslands(){
   if($('j-resume'))$('j-resume').onclick=openIslands
  }
 }
+
+// Small offline landscape prints. Only architecture, plants, animals and objects.
+function stagePrint(id){
+ const palette={
+  sea:['#5dbad9','#cef6f9','#289cbb','#086385'],night:['#253660','#6e73ac','#55437e','#293252'],
+  sand:['#73cbe5','#fff2c2','#f1b86e','#c87546'],garden:['#52bcce','#f9f0b2','#8cbd64','#248369']
+ }
+ const path=(d,fill,stroke='none',width=1)=>'<path d="'+d+'" fill="'+fill+'" stroke="'+stroke+'" stroke-width="'+width+'" stroke-linecap="round" stroke-linejoin="round"/>'
+ const rect=(x,y,w,h,fill,r=0)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+r+'" fill="'+fill+'"/>'
+ const dot=(x,y,r,c)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+c+'"/>'
+ const group=(x,y,s,body)=>'<g transform="translate('+x+' '+y+') scale('+s+')">'+body+'</g>'
+ const row=(n,fn)=>Array.from({length:n},(_,j)=>fn(j)).join('')
+ const cream='#fff3cf',ink='#222639',gold='#ffcd58',brown='#955131',teal='#08605c'
+ const palm=path('M0 0Q1-25 8-45','none',brown,5)+path('M8-44Q-9-61-19-37Q-4-44 6-42Q-10-41-10-23Q1-38 8-40Q25-33 24-25Q28-39 12-44Q21-50 33-42Q25-60 12-48Q10-61 0-60Z',teal)
+ const kaaba=path('M-38-58 8-68 39-58V-8L8 3-38-6Z',ink)+path('M8-68 39-58V-8L8 3Z','#414355')+path('M-38-47 8-54 39-46V-41L8-48-38-41Z',gold)+rect(-9,-35,12,25,gold)+rect(-7,-32,8,18,'#bf7c25')
+ const arch=path('M-18 0V-43H18V0H11V-18Q11-28 0-34Q-11-28-11-18V0Z',cream)+rect(-20,-45,40,5,gold)+rect(-17,-40,3,40,'#e8bf80')
+ const gate=row(3,i=>group((i-1)*34,0,1,arch))+path('M-22-46Q-22-65 0-74Q22-65 22-46Z',teal)+path('M0-74V-81','none',gold,3)
+ const hill=path('M-74 0-27-60-17-53-7-68 8-61 47-11 70 0Z','#994e42')+path('M-74 0-27-60-17-53-24-25-8-51-7-68 8-61 0-45 9-36-7-22-18 0Z','#dc8152')
+ const star=path('M0-15 4-5 15-4 7 3 9 13 0 8-10 13-7 3-15-4-4-5Z',gold,cream,1.8)
+ const drop=path('M0-69C-12-49-31-36-29-21C-27 10 27 10 29-21C31-36 12-49 0-69Z','#00a3d1',cream,4)+path('M-15-29Q-22-17-10-11','none','#b6f4ff',5)
+ const boat=path('M-53-28H53L31 0H-28Z',brown)+path('M-39-15H40M0-28V-82','none','#e99550',5)+path('M-5-76-41-34H-5ZM6-68 36-34H6Z',cream)+row(3,i=>dot(i*16-16,-21,3,gold))
+ const mosque=gate+row(2,i=>group(i?59:-59,0,.88,rect(-6,-72,12,72,cream)+path('M-8-72 0-94 8-72Z',teal)+rect(-9,-65,18,4,gold)))
+ const tile=row(4,i=>row(i+2,j=>rect((j-(i+1)/2)*17-8,i*12-47,16,11,i%2?'#916348':'#bc8461',2)))
+ const moon=path('M0-77A35 35 0 1 0 34-27A31 31 0 0 1 0-77',cream)+group(17,-60,.72,star)
+ const wheat=path('M0 0V-55','none',brown,3)+row(4,i=>group(0,-11-i*13,1,path('M0 0Q-18-2-13-17Q-2-14 0 0Q18-2 13-17Q2-14 0 0Z',gold,brown,1)))
+ const book=path('M0-46Q-18-64-44-58V-5Q-20-10 0 2 20-10 44-5V-58Q18-64 0-46Z',cream,brown,4)+path('M0-45V0','none',brown,3)+group(0,-65,.9,star)
+ const scenes={
+  ihram:['sand',path('M-17-72-46-51-31-36-26-42-28 0H28L26-42 31-36 46-51 17-72Q0-47-17-72Z','#fffdf5','#bf9459',2)+path('M-24-37 18-68M-12-32 25-58M-25-29H25','none','#a2cece',4)],
+  gate:['garden',gate],stone:['night',path('M-28-34Q-16-86 18-69Q46-44 23-12Q2 13-24-7Z','#c0d8e2',cream,4)+path('M-15-25Q-9-60 10-54Q26-40 13-20Q-4-2-15-25Z',ink)],
+  tawaf:['sand',kaaba+path('M47-30C100 10-90 19-48-26L-50-12M-48-26-63-24','none',cream,5)],
+  zamzam:['garden',drop],hajar:['sand',hill+group(19,1,.54,drop)],
+  sai:['garden',group(-48,0,.65,hill)+group(51,0,.74,hill)+path('M-15 0Q16-13-4-32','none',cream,8)],
+  trim:['sand',dot(-16,-9,11,teal)+dot(16,-9,11,teal)+dot(-16,-9,6,cream)+dot(16,-9,6,cream)+path('M-11-18 19-72M11-18-19-72','none','#faf8ed',7)+dot(0,-38,4,gold)],
+  full:['night',kaaba+group(42,-66,.91,star)],wudu:['sea',drop+row(3,i=>group((i-1)*22,-6,.27,drop))],
+  adhan:['sand',mosque],qibla:['night',dot(0,-34,39,cream)+dot(0,-34,33,teal)+path('M-19-12-7-40 20-57 7-28Z',gold)+dot(0,-34,5,cream)],
+  nuh:['sea',boat],ibrahim:['night',moon],yusuf:['garden',wheat+group(-26,0,.76,wheat)+group(26,0,.76,wheat)],
+  yunus:['sea',path('M-59-15Q-53-62-8-47Q18-45 31-22Q43-50 66-43Q63-31 48-21Q64-20 70-6Q48-1 35-11Q-23 14-59-15Z','#205678')+dot(-39,-29,4,cream)+path('M-21-50Q-31-76-46-64M-17-50Q-15-79 0-70','none',cream,4)],
+  musa:['sea',path('M-81 0Q-99-75-37-64Q-12-57-21-38Q-39-63-13 0ZM81 0Q99-75 37-64Q12-57 21-38Q39-63 13 0Z','#237aa2',cream,4)+path('M-18 9 0-40 18 9Z',gold)],
+  sulayman:['garden',rect(-43,-59,86,57,cream,6)+path('M-40-56 0-23 40-56','none','#d69947',3)+dot(0,-28,12,'#bc4b43')+group(0,-29,.47,star)],
+  all:['night',book],foundations:['sand',tile],elephant:['sand',kaaba+row(3,i=>group(23*i-37,-75-(i%2)*9,1,path('M-8 0Q-5-3 0 2Q5-3 8 0','none',ink,2)))],
+  truth:['garden',rect(-38,-48,76,46,brown,7)+rect(-40,-42,80,6,gold)+rect(-7,-39,14,21,gold,3)+dot(0,-30,4,brown)],
+  hira:['night',hill+group(24,-63,.89,star)],patience:['garden',path('M0 1V-52M0-14Q-35-16-34-45Q-10-47 0-14M0-30Q5-64 31-63Q36-39 0-30Z',teal,teal,3)],
+  makkah:['sand',group(-54,0,.63,arch)+group(54,0,.63,arch)+kaaba],
+  thawr:['night',hill+path('M-30 0Q-28-49-4-37Q10-29 17 0Z',ink)],coast:['sea',group(17,-9,.64,boat)+group(-57,0,1.2,palm)],
+  masjid:['sand',group(0,0,.81,gate)+group(-54,0,1.15,palm)],brothers:['garden',group(-26,0,.8,palm)+group(18,0,1.12,palm)+group(0,-70,.65,star)],
+  migration:['garden',group(0,0,.83,mosque)+path('M-30 21Q27 9 0-3','none',cream,8)]
+ }
+ const [kind,picture]=scenes[id]||['garden',book],colors=palette[kind]
+ const grad='print-'+id
+ return '<svg aria-hidden="true" viewBox="0 0 220 142" class="stagePrint"><defs><linearGradient id="'+grad+'" x2="0" y2="1"><stop stop-color="'+colors[0]+'"/><stop offset="1" stop-color="'+colors[1]+'"/></linearGradient></defs>'+
+ rect(0,0,220,142,'url(#'+grad+')')+dot(174,31,17,cream)+row(4,i=>group(20+i*46,14+i%2*20,.34,star))+
+ path('M0 83Q53 63 104 87T220 79V142H0Z',colors[2])+path('M0 111Q59 94 119 112T220 98V142H0Z',colors[3])+
+ (kind!=='sea'?group(19,111,.65,palm)+group(192,116,.76,palm):'')+group(110,111,1,picture)+'</svg>'
+}
+

@@ -236,3 +236,83 @@ body:has(.throughGate) #world{animation:enterGate 1.38s ease-in both}
 #practiceHint:empty{display:none}
 #practiceHint{font-family:body,quran,serif;background:#fff2cb;border-radius:16px;padding:8px}
 
+
+/* Direct touch movement. The horizontal arrows keep their physical direction in both languages. */
+#touchArrows{display:none}
+body.umrahPlaying:not(.roaming) #game.walkingNow:not(.story)[data-control=arrows] :is(#stick,#walkers){display:none}
+body.umrahPlaying:not(.roaming) #game.walkingNow:not(.story)[data-control=arrows] #touchArrows{
+ position:absolute;left:50%;transform:translateX(-50%);bottom:calc(var(--bottom) + 4px);
+ display:flex;align-items:center;gap:10px;direction:ltr;touch-action:manipulation
+}
+#game #touchArrows button{width:58px;height:58px;padding:0;display:flex;gap:5px;align-items:center;justify-content:center;touch-action:manipulation}
+#game #touchArrows #walkForward{width:115px;font:800 18px body,sans-serif}
+#game #touchArrows #walkForward[aria-pressed=true]{background:#056a4a;color:white;box-shadow:0 5px #044831}
+#touchArrows svg{width:27px;height:27px;stroke-width:3px;pointer-events:none}
+#walkLeft svg{transform:rotate(-90deg)}
+#walkRight svg{transform:rotate(90deg)}
+#game[data-control=arrows] #turnHint{max-width:95vw;text-align:center;white-space:normal;width:max-content}
+@media(max-height:450px){#game #touchArrows button{height:48px;width:50px}#game[data-control=arrows] #turnHint{bottom:calc(62px + var(--bottom));font-size:13px}}
+
+
+#hubWelcome.hello span{background:#fffaeb;color:#03583d;border-radius:20px;padding:3px 10px;font-size:min(4.5vw,19px);box-shadow:0 3px #edb651}
+
+
+#popup .agePicker{min-width:0;padding:8px 12px 12px;border:2px solid #cee1d4;border-radius:18px;color:#075748;font-weight:800}
+.agePicker>div{display:flex;gap:10px}
+#popup .agePicker button{padding:4px;min-height:48px;flex:1}
+#popup .agePicker [aria-pressed=true]{background:#056a4a;color:white;border:2px solid #ffce4b;box-shadow:0 3px #014632}
+.agePicker small{display:block;margin-top:9px}
+#popup.j-compare #content{display:flex;flex-direction:column;align-items:stretch;text-align:center;overflow:auto}
+#pairs{display:grid;gap:14px}
+#pairs button{padding:12px;min-height:50px;line-height:1.5;font-size:18px}
+#pairHint{margin:0}
+#pairHint:empty{display:none}
+
+
+/* The passport and its hand-drawn landscape prints. */
+#popup .illustratedGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(130px,100%),1fr));gap:15px 10px;padding:0 0 12px}
+#popup .illustratedGrid button{display:flex;flex-direction:column;gap:5px;justify-content:flex-start;min-width:0;width:100%;padding:5px 5px 10px;background:#fffdf3;color:#074d40;border:2px solid white;box-shadow:0 4px #c2dbca,0 5px 12px #04463212;border-radius:18px;font-size:16px;line-height:1.4;white-space:normal}
+#popup .illustratedGrid small{font:inherit;font-size:12px;color:#80520d;margin-top:auto}
+#popup svg.stagePrint{display:block;width:100%!important;height:auto!important;aspect-ratio:220/142;max-width:330px;margin-inline:auto;border-radius:13px}
+#popup.j-print .j-seal{display:none}
+#popup.j-print svg.stagePrint{max-width:min(320px,40dvh);flex-shrink:0}
+#popup.j-print .j-fact{margin-top:0}
+#hubWelcome span{white-space:normal;line-height:1.4;text-wrap:balance}
+#hubWelcome{max-width:100%;font-size:clamp(16px,2.4dvh,23px);text-align:start}
+#hubPlay{min-width:min(82%,280px);font-size:clamp(23px,4dvh,35px)}
+#hubNav button.ui-btn{box-shadow:0 2px #a6cabb;font-size:clamp(13px,2dvh,18px)}
+#tools #goHome,#popup #close,#popup #j-top,#popup #j-back,#popup #albumBack,#popup.j-map .j-nav #j-resume,#popup.j-summary #j-next:not(.aqua){
+ color:#075542;background:#fff9e9;border:1px solid #c2dbcc;box-shadow:0 2px #abcaba;text-shadow:none;min-height:44px;min-width:44px;font-size:16px}
+#popup.j-map .j-nav #j-resume{min-height:44px;width:auto;padding:6px 22px}
+#popup.j-summary #j-stage{background:linear-gradient(#ffe481,#ffc537);color:#4e310a;box-shadow:0 4px #ce801c;min-height:56px;font-size:20px;order:-1}
+#popup.j-summary:has(#j-stage) #j-quiz{font-size:16px;background:#edf7ef;box-shadow:0 2px #b5d4c4;color:#075542;min-height:44px}
+#popup.j-summary:has(#j-stage) #j-quiz img{max-height:44px;object-fit:contain}
+#popup.j-summary .j-teaser{flex:0 0 100%;color:#075542;background:#fff1c7;border-radius:16px;padding:6px 9px;line-height:1.5;font-size:16px;font-weight:900}
+#popup.j-summary .j-teaser + .j-best{margin-top:2px}
+#popup.j-map .j-node.ready .j-coin{outline:4px solid #fff7b4}
+#releaseButton[aria-busy=true]{opacity:1;background:#ffdc77;color:#573511}
+@media(max-width:430px),(max-height:430px){#hubWelcome{font-size:15px;min-height:44px;gap:5px}#hubWelcome img{width:46px}#hubWelcome span{max-width:224px}}
+@media(prefers-reduced-motion:no-preference){
+ html:not(.a11yCalm) :is(#popup.j-map .j-atlas,#popup.j-summary #content,#popup.hubPanel #content,#popup.j-print .stagePrint,#home .hubCore){animation:hubSoftIn .32s cubic-bezier(.22,.76,.37,1) both}
+ html:not(.a11yCalm) .j-node:is(.j-new,.j-arrival) .j-coin:after{content:"";position:absolute;inset:-5px;border-radius:50%;pointer-events:none;animation:hubNewStop 1.35s .12s ease-out both}
+}
+@keyframes hubNewStop{0%{box-shadow:0 0 0 0 #fffcd5;opacity:0}32%{box-shadow:0 0 12px 7px #fff7bb,0 0 23px 12px #ffd441;opacity:1}100%{box-shadow:0 0 28px 18px #fff68c;opacity:0}}
+@keyframes hubSoftIn{from{opacity:.48;transform:scale(.976)}to{opacity:1;transform:scale(1)}}
+
+
+#popup .illustratedGrid strong{color:#075542;text-shadow:none}
+#popup.journey #close,#popup.journey #j-top{background:#fff9e9;color:#075542;box-shadow:0 2px #abcaba}
+#hub #dailyChip{min-height:44px}
+@media(orientation:landscape) and (max-height:480px){
+ #hub .hubAction{display:grid;grid-template-columns:1fr max-content;align-items:center;justify-items:center;column-gap:5px}
+ #hub .hubAction>*{grid-column:1 / -1}
+ #hub .hubAction #hubLast{grid-column:1;padding:3px 7px;line-height:1.24}
+ #hub .hubAction #dailyChip{grid-column:2;font-size:13px;padding:3px 8px;margin:0}
+ #hub h1{line-height:1.1}
+ #hub .hubBrand{margin:1px 0 0}
+ #hub #hubPlay{min-height:49px;width:82%;min-width:0;margin-bottom:6px}
+ #hub #hubArt{height:min(84%,32vw,53dvh)}
+ #hub #hubWelcome{min-height:44px;font-size:14px}
+ #hub #hubWelcome img{width:42px}
+}
+

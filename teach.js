@@ -38,7 +38,7 @@ window.teachFamily=(()=>{
   dialog.setAttribute('aria-label',c.title)
   dialog.innerHTML='<div class="ui-card ui-pop"><div class="teachHead"><img src="guide.svg" alt=""><div><div class="ui-title">'+c.title+'</div><div class="ui-small">'+c.lead+'</div></div></div>'+
    '<div class="teachFact"><b></b><p></p></div><ol class="teachTips">'+c.tips.map(t=>'<li>'+t+'</li>').join('')+'</ol>'+
-   '<button class="ui-btn teachHeard">'+c.heard+'</button><button class="ui-btn ui-secondary teachLater">'+c.later+'</button></div>'
+   '<button class="ui-btn ui-primary teachHeard">'+c.heard+'</button><button class="ui-btn ui-secondary teachLater">'+c.later+'</button></div>'
   dialog.querySelector('.teachFact b').textContent=title
   dialog.querySelector('.teachFact p').textContent=text
   const close=()=>{dialog?.close();dialog?.remove();dialog=null}

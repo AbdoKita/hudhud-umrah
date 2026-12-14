@@ -99,6 +99,10 @@ function createStoryPlayer(config){
   $('choices').removeAttribute('data-passage')
   delete $('choices').dataset.step
   $('speak').title=jt('grandpaReplay');$('speak').setAttribute('aria-label',jt('grandpaReplay'))
+  // Keep stable step numbers and all narrated pages, verse tasks and the first choice.
+  if(ageBand()==='4-6'){
+   while(cur.steps[cur.at]?.type==='choice'&&cur.steps.slice(0,cur.at).some(x=>x.type==='choice'))cur.at++
+  }
   const s=cur.steps[cur.at]
   $('choices').replaceChildren();$('choices').hidden=false;$('choices').className=''
   if(!s){finish();return}

@@ -89,18 +89,20 @@ const mobile=(()=>{
   button.hidden=false
   button.classList.toggle('hasRelease',available)
   button.disabled=applying
-  button.querySelector('span').textContent=jt(available?'newsReady':'newsTitle')
+  button.setAttribute('aria-busy',String(applying))
+  button.setAttribute('aria-live','polite')
+  button.querySelector('span').textContent=jt(applying?'newsLoading':available?'newsReady':'newsTitle')
   const status=applying?'newsLoading':available?'newsLater':state
   el.hidden=!status
   el.dataset.state=status
   el.textContent=!status?'':status.startsWith('news')?jt(status):tr(mobileCopy[status])
  }
  function showState(name){state=name;renderRelease()}
- function releaseNotes(){
+ function releaseNotes(upgraded=false){
   if(!atHome())return
   const rows=[[originalBird,'newsUpdates'],['fitra/characters/series/grandpa-reda-portrait.webp','newsVoice'],['','newsMap']]
   const body=rows.map(([src,key])=>'<li>'+(src?'<img src="'+src+'" alt="">':icon('map'))+'<span>'+jt(key)+'</span></li>').join('')
-  modal(jt('newsTitle'),'<div class="releaseNum">'+jt('newsVersion')+' '+(english?version:digits(version))+'</div><ul>'+body+'</ul><div class="releaseActions"><button id="readNews">'+icon('sound')+jt('newsListen')+'</button><button class="sunrise" id="doneNews">'+icon('play')+jt('newsPlay')+'</button></div>','releaseNotes')
+  modal(jt(upgraded?'newsUpdated':'newsTitle'),'<div class="releaseNum">'+jt('newsVersion')+' '+(english?version:digits(version))+'</div><ul>'+body+'</ul><div class="releaseActions"><button id="readNews">'+icon('sound')+jt('newsListen')+'</button><button class="sunrise" id="doneNews">'+icon('play')+jt('newsPlay')+'</button></div>','releaseNotes')
   byId('doneNews').onclick=()=>pop.close()
   byId('readNews').onclick=()=>{
    if(!sound)setSound(true)
@@ -114,8 +116,18 @@ const mobile=(()=>{
   try{sessionStorage.setItem(newsKey,String(version))}catch{}
   if(newer){location.reload();return}
   applying=true;renderRelease()
-  pending.postMessage({type:'APPLY_RELEASE'})
-  setTimeout(()=>{if(applying){applying=false;renderRelease()}},10000)
+  const worker=registration?.waiting||pending
+  if(worker?.state==='installed')worker.postMessage({type:'APPLY_RELEASE'})
+  else identifyController()
+  setTimeout(()=>{if(applying)identifyController()},1600)
+  setTimeout(()=>{
+   if(!applying)return
+   applying=false
+   pending=registration?.waiting||null
+   showState('newsInterrupted')
+   if(atHome())byId('releaseButton').querySelector('span').textContent=jt('newsRetry')
+   checkRelease(true)
+  },10000)
  }
  function identifyController(){
   const worker=sw.controller
@@ -177,7 +189,7 @@ const mobile=(()=>{
    const old=Number(sessionStorage.getItem(newsKey))
    if(old&&version>old&&atHome()){
     sessionStorage.removeItem(newsKey)
-    releaseNotes()
+    releaseNotes(true)
    }
   }catch{}
  }

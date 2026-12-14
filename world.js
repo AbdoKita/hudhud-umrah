@@ -882,13 +882,40 @@ function createWorld() {
  }
  // Story scenes register in storyScenes (worlds/*.js) and are built on first use.
  const stories={}
+ // Reuse the real courtyard, marble and lighting for the Qibla cutaway.
+ // Render it only while the success card is visible. Leave the active world untouched.
+ const qiblaCam=new T.PerspectiveCamera(48,1,.1,245)
+ function drawQiblaView(aspect,center){
+  if(typeof landmarkData==='undefined')return false
+  if(!groups.haram){groups.haram=haram();groups.haram.visible=false}
+  const hidden=[]
+  for(const obj of scene.children){
+   if(!obj.visible||obj.isLight||obj===sky||obj===baseFloor||obj===groups.haram)continue
+   hidden.push(obj);obj.visible=false
+  }
+  const wasVisible=groups.haram.visible
+  groups.haram.visible=true
+  try{
+   const distance=aspect<.85?33:36
+   qiblaCam.fov=Math.max(48,360/PI*Math.atan(10.1/(aspect*(distance-7))))
+   qiblaCam.aspect=aspect
+   qiblaCam.position.set(distance*.8,aspect<.85?10:8,distance*.6)
+   qiblaCam.lookAt(0,6.1,0)
+   qiblaCam.setViewOffset(1000*aspect,1000,0,500-center*1000,1000*aspect,1000)
+   renderer.render(scene,qiblaCam)
+  }finally{
+   for(const obj of hidden)obj.visible=true
+   groups.haram.visible=wasVisible
+  }
+  return true
+ }
  const story=()=>mode.startsWith('scene:')?stories[mode.slice(6)]:null
  function set(next,gender,freeArea,id=gender==='girl'?'maryam':'adam',family=[]){
    const was=mode
    mode=next
    blend=0
    if(mode==='hajar'){valley??=makeValley(T);return}
-   if(mode.startsWith('scene:')){const key=mode.slice(6);stories[key]??=storyScenes[key](T,{child,batch,paint,shade});return}
+   if(mode.startsWith('scene:')){const key=mode.slice(6);stories[key]??=storyScenes[key](T,{child,batch,paint,shade,drawQiblaView});return}
    const which=freeArea||(mode==='choose'||mode==='family'||mode==='clothes'||mode==='miqat'?'miqat':mode==='approach'||mode==='enter'?'entrance':mode==='sai'||mode==='safa'||mode==='finish'?'gallery':'haram')
    if(!groups[which])groups[which]=({miqat:()=>gate(true),entrance:()=>gate(false),gallery,haram,market,aqsa:()=>holyCity(true),madina:()=>holyCity(false),pillars,qibli:()=>pillars(true)})[which]()
    if(area===which&&mode!==was&&was!=='hajar'&&!was.startsWith('scene:')&&mode!=='choose'&&mode!=='family'&&mode!=='roam'&&was!=='roam')easeCamera(.58)
