@@ -31,6 +31,22 @@ function burstFrom(el,count){
  const r=el.getBoundingClientRect()
  burst(r.left+r.width/2,r.top+r.height/2,count)
 }
+// iPhone Safari only lets audio start inside the tap itself. Stages begin after the cloud
+// transition, so wake the narrator's audio and speech voice during the tap.
+function unlockVoice(){
+ if(!sound)return
+ try{
+  const a=narrationAudio
+  if(a.paused){
+   const src=new URL('voice/ar100.mp3',location.href).href
+   a.src=src;a.muted=true
+   a.play().then(()=>{if(a.src===src)a.pause()}).catch(()=>{}).finally(()=>{a.muted=false})
+  }
+  if(window.speechSynthesis&&window.SpeechSynthesisUtterance){
+   const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)
+  }
+ }catch{}
+}
 function createJourney(config){
  const {levels,id}=config,final=levels.length-1,storageKey='fitra.worlds.1'
  // A world may bring its own texts and recordings; shared labels fall back to journeyText.
@@ -234,6 +250,7 @@ function createJourney(config){
  }
  function launch(i){
   if(!unlocked(i))return
+  unlockVoice()
   if(active&&!run.pending&&run.i===i&&stage!=='done'){pop.close();return}
   transition(()=>{
    if(config.play){pop.close();config.play(i);return}

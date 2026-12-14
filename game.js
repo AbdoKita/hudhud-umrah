@@ -48,6 +48,8 @@ function speak(text,backup=false,override=''){
  const clip=override||(introducing?guideClips.choose:storyClip||journeyClip(text)||guideClips[text])
  if(!backup&&clip){
    narrationAudio.src=clip
+   // A delayed mobile unlock must not leave the actual narrator muted.
+   narrationAudio.muted=false
    narrationAudio.play().then(()=>{if(id===voiceId)voiceMissing=false}).catch(error=>{
     if(voiceId!==id)return
     if(storyClip&&error.name==='NotAllowedError'){

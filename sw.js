@@ -5,6 +5,7 @@ const root=new URL(self.registration.scope)
 const prefix=root.pathname==='/'?'umrah-v':'umrah@'+root.pathname+'-v'
 const CACHE=prefix+'15'
 const files=[
+ "update.html",
  "index.html",
  "manifest.json",
  "manifest.en.json",

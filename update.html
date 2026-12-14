@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#056a4a">
+<title>FITRA ACADEMY</title>
+<style>
+body{background:#056a4a;color:#fff;min-height:95vh;display:grid;place-items:center;text-align:center;font:700 20px/1.6 system-ui}
+img{width:118px}progress{accent-color:#ffca45;width:180px}button{min-height:48px;border:0;border-radius:18px;background:#ffe093;color:#063c32;font:inherit;padding:12px}
+</style>
+<main>
+<img src="fitra/fitra-logo-white.png" alt="FITRA ACADEMY">
+<p role="status"></p><progress></progress><button hidden></button>
+</main>
+<script>
+// This address is outside older precache lists. Never clear game data to update.
+const messages=[["نُجهّز لك أحدث نسخة من اللعبة…","Getting the latest version of the game…"],["تعذّر التحديث. اضغط للمحاولة من جديد.","Update failed. Tap to try again."]]
+const start=()=>location.replace('./')
+async function refresh(){
+ const sw=navigator.serviceWorker
+ if(!messages||!sw?.controller)return start()
+ let en=false
+ try{en=localStorage.getItem('umrah.language')==='en'}catch{}
+ document.documentElement.lang=en?'en':'ar'
+ document.documentElement.dir=en?'ltr':'rtl'
+ const status=document.querySelector('p'),retry=document.querySelector('button')
+ status.textContent=messages[0][+en]
+ const previous=sw.controller
+ try{
+  const reg=await sw.getRegistration('./')
+  if(!reg)return start()
+  if(!reg.installing&&!reg.waiting)await reg.update()
+  if(previous===sw.controller&&(reg.installing||reg.waiting)){
+   const worker=reg.installing||reg.waiting
+   await new Promise((resolve,reject)=>{
+    const check=()=>{
+     if(sw.controller!==previous||worker.state==='activated')resolve()
+     else if(worker.state==='redundant')reject()
+    }
+    sw.addEventListener('controllerchange',check)
+    worker.addEventListener('statechange',check)
+    check()
+   })
+  }
+  start()
+ }catch{
+  status.hidden=document.querySelector('progress').hidden=true
+  retry.textContent=messages[1][+en];retry.hidden=false
+  retry.onclick=()=>location.reload()
+ }
+}
+refresh()
+</script>
+</html>
