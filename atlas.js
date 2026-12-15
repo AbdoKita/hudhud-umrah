@@ -275,12 +275,14 @@ function locations(){
 let free=null,raise=0
 const clamp=(v,l,h)=>Math.max(l,Math.min(v,h))
 function exitTour(){
+ window.qudsTrip?.stop()
  free=null;document.body.classList.remove('roaming','cinema')
  $('freeUI').hidden=true;$('guide').hidden=false;$('map').hidden=false
  $('walkers').hidden=false
  home()
 }
-function visit(key,index=0){
+function visit(key,index=0,guided=false){
+ if(!guided)window.qudsTrip?.stop()
  if(typeof landmarkData==='undefined')return mobile.whenReady(()=>visit(key,index))
  if(!free)save()
  try{world??=createWorld()}catch{modal('تعذّر العرض','يلزم متصفح يدعم WebGL. يمكنك مشاهدة ألبوم الصور.');return}
@@ -303,6 +305,7 @@ function visit(key,index=0){
  world.set('roam',gender,key)
  placeCards.explore(free)
  world.draw(0,0,0,0,false,0,free)
+ if(guided)return
  if(key==='pillars')showInfo()
  else note('اسحب لتلتفت • تحرّك بالعصا أو الأسهم')
 }

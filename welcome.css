@@ -1,0 +1,78 @@
+#popup.worldOverview[open]{width:min(96vw,880px);height:min(96dvh,850px);background:#087c9f;border-radius:25px}
+#popup.worldOverview .head{min-height:50px;padding-block:3px}
+#popup.worldOverview #heading{font-size:21px}
+#popup #islandIntro{padding:7px 10px;display:flex;gap:8px;align-items:center;box-sizing:border-box;background:#fff7dc}
+#islandIntro button,#parentNotices button{border:0;margin:0}
+#islandIntro #resumeWorld{background:linear-gradient(#ffda64,#ffb937);box-shadow:0 3px #d8901e;display:flex;align-items:center;justify-content:space-between;gap:7px;flex:1;text-align:start;color:#513318;border-radius:19px;padding:5px 10px;min-width:0;min-height:60px}
+#resumeWorld img{width:52px;height:52px;object-fit:contain}
+#resumeWorld span{flex:1;line-height:1.25}
+#resumeWorld b,#resumeWorld small{display:block;font-size:17px}
+#resumeWorld small{font-size:14px;font-weight:700}
+#resumeWorld svg{width:23px;flex:none}
+#islandIntro #mapBell{width:56px;min-width:56px;min-height:56px;background:#087466;color:white;border-radius:18px;padding:0}
+#mapBell svg{display:block;margin:auto}
+#popup.worldOverview #islandScroll{background:radial-gradient(ellipse at 70% 8%,#a2f8eb,transparent 70%),linear-gradient(155deg,#29c7ce,#0878b0)}
+#popup.worldOverview #seaPath{height:100%;min-height:428px;display:grid;grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(4,1fr);background:none;max-width:100%;padding:5px;box-sizing:border-box;gap:3px}
+.worldOverview .hubTrail{display:none}
+#popup.worldOverview #seaPath .isle{left:auto!important;top:auto!important;position:relative;translate:none;min-width:0;align-content:center;align-items:center;grid-template-rows:minmax(0,1fr) auto;border-radius:24px;width:100%;height:100%;min-height:0;margin:0;box-sizing:border-box;padding:1px 0 4px}
+#popup.worldOverview #seaPath .isle .islet{height:100%;width:auto;max-width:100%;min-height:0;object-fit:contain;filter:drop-shadow(0 3px 4px #13578450)}
+#popup.worldOverview #seaPath .isle span{padding:4px 9px;border-width:2px;line-height:1.12;font-size:clamp(14px,3.7vw,18px);box-shadow:0 2px #11456e88;max-width:100%;white-space:normal}
+#popup.worldOverview #seaPath small{font-size:12px;margin-top:2px}
+#seaPath .isle[aria-current] span{background:#ffdb64;border-color:#fff2bc;color:#443319}
+#popup.worldOverview #seaPath .isle[aria-current]{background:#ffffff50;box-shadow:inset 0 0 0 2px #ffed9a}
+#popup.worldOverview #seaPath .isle img{width:38px;top:8%;left:3px;right:auto;animation:none}
+#popup.worldOverview #seaPath .isle[data-soon]{opacity:.78}
+#releasePrompt{width:min(90vw,345px);max-height:92dvh;overflow:auto;box-sizing:border-box;background:#fff8e8;border:4px solid #ffcb4b;border-radius:32px;text-align:center;padding:18px;color:#085854}
+#releasePrompt::backdrop{background:#092e43b8;backdrop-filter:blur(3px)}
+#releasePrompt img,.qudsFinish{width:82px;height:82px;object-fit:contain}
+#releasePrompt h2,#releasePrompt p{margin:6px auto 10px}
+#releasePrompt button,#popup.qudsPanel #content>button{min-height:56px;display:block;margin:8px auto;width:100%}
+#parentNotices{color:#124c54;background:#e1f7f5;border-radius:18px;padding:12px;width:100%;box-sizing:border-box}
+#parentNotices h3{display:flex;align-items:center;gap:8px;margin:0}
+#parentNotices p{font-size:15px;line-height:1.45;margin:6px}
+#parentNotices button{min-height:54px;width:100%}
+.inQuds #tools{display:none!important}
+#qudsGuide .qudsCaption strong{color:#006155;text-shadow:none}
+#parentNotices label{display:flex;align-items:center;gap:10px;min-height:48px;font-weight:700}
+#parentNotices input{height:23px;width:23px;accent-color:#006454}
+#parentNotices select{border-radius:10px;background:white;color:#07544f;padding:5px;min-height:44px}
+#parentNotices [hidden]{display:none!important}
+#parentNotices button[hidden],#visitDemo[hidden]{display:none!important}
+#popup.qudsPanel{width:min(94vw,530px);text-align:center}
+.qudsHero{height:clamp(86px,21vh,178px);width:100%;position:relative;overflow:hidden;border-radius:19px;background:#166b6b}
+.qudsHero img{width:100%;height:100%;object-fit:cover}
+.qudsHero b{position:absolute;inset:auto 0 0;color:white;padding:25px 5px 8px;background:linear-gradient(transparent,#102f38ee)}
+#qudsStops{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:100%}
+#qudsStops button{margin:0;padding:7px;min-height:58px;font-size:16px;display:flex;justify-content:start;align-items:center;gap:6px}
+#qudsStops strong{background:#fff6c7;color:#07544f;border-radius:50%;min-width:27px;line-height:27px}
+.inQuds #game #freeUI>:not(#qudsGuide),.inQuds #game :is(#tour,#note,#placeCard,.placeCard,#homeButton){display:none!important}
+#qudsGuide{position:absolute;inset:0;pointer-events:none;z-index:25;display:flex;flex-direction:column;align-items:center;gap:9px;padding:var(--top,10px) var(--right,10px) var(--bottom,10px) var(--left,10px);box-sizing:border-box;color:#084e52}
+#qudsGuide button{pointer-events:auto;margin:0;min-height:56px;padding:7px 13px;border-radius:20px;font-size:16px}
+#qudsGuide button svg{width:19px;height:19px}
+#qudsGuide header,#qudsGuide footer{display:flex;gap:7px;align-items:center}
+#qudsGuide header{width:100%;justify-content:space-between}
+#qudsGuide header b{background:#fff7de;color:#0f4c4d;border-radius:20px;padding:7px 11px;direction:ltr}
+#qudsGuide footer{margin-top:auto;align-self:flex-start;direction:inherit;position:absolute;right:max(10px,var(--right));bottom:max(15px,var(--bottom))}
+#qudsGuide .qudsCaption{display:flex;align-items:center;width:min(95%,460px);gap:10px;background:#fffaebf5;box-shadow:0 4px 10px #15354338;border:2px solid white;border-radius:24px;padding:7px 12px;box-sizing:border-box;font-size:16px;line-height:1.4}
+.qudsCaption strong,.qudsCaption span{display:block}
+#qudsGuide #qudsRead{background:none;box-shadow:none;position:relative;min-width:58px;width:58px;padding:0}
+#qudsRead img{width:56px}
+#qudsRead svg{position:absolute;bottom:0;left:0;color:white;background:#087466;border-radius:50%;padding:3px}
+@media(min-width:660px),(orientation:landscape){
+ #popup.worldOverview #seaPath{grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(2,1fr);min-height:215px}
+}
+@media(max-height:480px){
+ #popup.worldOverview[open]{height:99dvh}
+ #popup.worldOverview .head{min-height:40px;padding-block:0}
+ #popup.worldOverview #islandIntro{padding:3px 8px}
+ #popup.worldOverview #resumeWorld{min-height:49px;padding-block:1px}
+ #popup.worldOverview #resumeWorld img{height:43px}
+ #popup.worldOverview #mapBell{min-height:46px}
+ #popup.worldOverview #seaPath{min-height:195px}
+ #popup.worldOverview #seaPath .isle span{font-size:14px;padding:2px 6px}
+ #qudsGuide .qudsCaption{align-self:flex-start;width:36%;max-height:calc(100dvh - 160px);font-size:14px;overflow:auto;pointer-events:auto}
+ #qudsGuide header{position:absolute;top:8px;left:8px;width:calc(100% - 16px)}
+ #qudsGuide{padding-top:71px}
+}
+@media(max-width:375px){#qudsGuide footer button{padding-inline:9px;font-size:15px}}
+

@@ -17,12 +17,12 @@ window.parentReport=(()=>{
  }
  const copy={
   ar:{open:'تقرير طفلك',title:'تقرير طفلك',minutes:'دقيقة لعب',stars:'نجمة',
-   progress:'وصل لفين',next:'الجاية',allDone:'خلّص العالم كله',notStarted:'لسه ما بدأش',
-   review:'محتاج مراجعة',reviewNone:'مفيش أسئلة غلط فيها لسه، ما شاء الله.',reviewCount:n=>n===1?'سؤال واحد':n===2?'سؤالين':digits(n)+' أسئلة',
-   taught:'علّمكم',taughtNone:'لسه ما علّمكمش حاجة. في آخر كل مرحلة فيه زرار «علّم أهلك».',
-   talk:'اتكلّموا سوا',talkLine:s=>'اسألوه: «احكيلي عن '+s+'. إيه أكتر حاجة عجبتك؟»',
-   talkStart:'اقعدوا معاه أول مرحلة، واسألوه إيه اللي شافه.',
-   share:'مشاركة التقرير',copied:'اتنسخ التقرير',close:'تمام',
+   progress:'التقدّم',next:'الجاية',allDone:'خلّص العالم كله',notStarted:'لسه ما اتبدأش',
+   review:'أسئلة تستاهل مراجعة',reviewNone:'مفيش أسئلة غلط فيها لسه، ما شاء الله.',reviewCount:n=>n===1?'سؤال واحد':n===2?'سؤالين':digits(n)+' أسئلة',
+   taught:'من «علّم أهلك»',taughtNone:'لسه مفيش. في آخر كل مرحلة فيه زرار «علّم أهلك».',
+   talk:'اتكلّموا سوا',talkLine:s=>'اسألوا طفلكم: «احكيلي عن '+s+'. إيه أكتر حاجة عجبتك؟»',
+   talkStart:'العبوا أول مرحلة سوا، وبعدها خلّوا طفلكم يحكيلكم شاف إيه.',
+   share:'مشاركة التقرير',copied:'اتنسخ التقرير',close:'تمام',closeX:'إغلاق',
    privacy:'التقرير ده من الجهاز ده بس، ومش بيتبعت لأي حد.',
    shareTitle:'تقرير مغامرات هُدهُد'},
   en:{open:'Your child’s report',title:'Your child’s report',minutes:'minutes played',stars:'stars',
@@ -31,7 +31,7 @@ window.parentReport=(()=>{
    taught:'Taught you',taughtNone:'Nothing yet. Every stage ends with a “Teach your family” button.',
    talk:'Talk together',talkLine:s=>'Ask: “Tell me about '+s+'. What did you like most?”',
    talkStart:'Sit with them for the first stage and ask what they saw.',
-   share:'Share the report',copied:'Report copied',close:'Done',
+   share:'Share the report',copied:'Report copied',close:'Done',closeX:'Close',
    privacy:'This report comes from this device only and is not sent anywhere.',
    shareTitle:'Hudhud Adventures report'}
  }
@@ -81,7 +81,7 @@ window.parentReport=(()=>{
   dialog=document.createElement('dialog');dialog.className='ui-gate reportCard';dialog.dir=en()?'ltr':'rtl';dialog.lang=en()?'en':'ar'
   dialog.setAttribute('aria-label',c.title)
   dialog.innerHTML='<div class="ui-card ui-pop">'+
-   '<div class="reportHead"><div class="ui-title">'+c.title+(r.name?' · '+esc(r.name):'')+'</div>'+
+   '<button type="button" class="reportX" aria-label="'+c.closeX+'">✕</button><div class="reportHead"><div class="ui-title">'+c.title+(r.name?' · '+esc(r.name):'')+'</div>'+
    '<div class="reportStats"><span>⭐ '+digits(r.stars)+' '+c.stars+'</span><span>⏱ '+digits(r.minutes)+' '+c.minutes+'</span></div></div>'+
    '<h3>'+c.progress+'</h3>'+rows+
    '<h3>'+c.review+'</h3>'+(missRows?'<ul>'+missRows+'</ul>':'<p>'+c.reviewNone+'</p>')+
@@ -91,6 +91,7 @@ window.parentReport=(()=>{
    '<button class="ui-btn ui-primary reportShare">'+c.share+'</button><button class="ui-btn ui-secondary reportClose">'+c.close+'</button></div>'
   const close=()=>{dialog?.close();dialog?.remove();dialog=null}
   dialog.querySelector('.reportClose').onclick=close
+  dialog.querySelector('.reportX').onclick=close
   dialog.addEventListener('cancel',e=>{e.preventDefault();close()})
   const share=dialog.querySelector('.reportShare')
   share.onclick=async()=>{

@@ -97,8 +97,28 @@ const mobile=(()=>{
   button.querySelector('span').textContent=jt(applying?'newsLoading':retry?'newsRetry':available?'newsReady':'newsTitle')
   const status=applying?'newsLoading':available?'newsLater':state
   el.hidden=!status
+  if(available)queueMicrotask(prompt)
   el.dataset.state=status
   el.textContent=!status?'':status.startsWith('news')?jt(status):tr(mobileCopy[status])
+ }
+ let offered=false
+ function prompt(){
+  if(applying||reloading||offered||!(pending||newer||retry)||document.hidden||byId('home').hidden||byId('firstSky'))return
+  if(pop.open&&!pop.classList.contains('islandPanel'))return
+  if(document.querySelector('dialog[open]:not(#popup)'))return
+  offered=true
+  const d=document.createElement('dialog')
+  d.id='releasePrompt';d.dir=english?'ltr':'rtl';d.setAttribute('aria-labelledby','releaseTitle')
+  d.innerHTML=mascot()+'<h2 id="releaseTitle">'+(english?'Update ready!':'التحديث جاهز!')+'</h2><p>'+(english?'Your progress stays on this device.':'تقدّمك محفوظ على الجهاز ده.')+'</p><button class="sunrise" id="applyNow">'+(english?'Update now':'حدّث دلوقتي')+'</button><button id="laterUpdate">'+(english?'Later':'بعدين')+'</button>'
+  document.body.append(d);d.showModal()
+  d.onclose=()=>d.remove()
+  byId('laterUpdate').onclick=()=>d.close()
+  byId('applyNow').onclick=()=>{
+   d.close()
+   if(pop.open)pop.close()
+   activateRelease()
+  }
+  visitWelcome.send('update')
  }
  function showState(name){state=name;renderRelease()}
  function releaseNotes(upgraded=false){
@@ -109,7 +129,7 @@ const mobile=(()=>{
   byId('doneNews').onclick=()=>pop.close()
   byId('readNews').onclick=()=>{
    if(!sound)setSound(true)
-   hudhudLine(rows.map(([,key])=>jt(key)).join(' '),827)
+   hudhudLine(rows.map(([,key])=>jt(key)).join(' '),837)
    activeVoice=voiceId
   }
  }
@@ -223,8 +243,12 @@ const mobile=(()=>{
   finally{checking=false}
  }
  function register(){
+  pop.addEventListener('close',()=>setTimeout(prompt,0))
+  new MutationObserver(()=>queueMicrotask(prompt)).observe(byId('home'),{attributes:true,attributeFilter:['hidden']})
+  document.addEventListener('visibilitychange',prompt)
   if(!sw)return
   sw.addEventListener('controllerchange',identifyController)
+  sw.addEventListener('message',e=>{if(e.data?.type==='SHOW_NOTICE'&&atHome()){if(e.data.kind==='update'){offered=false;checkRelease(true);prompt()}else openIslands(true)}})
   window.addEventListener('online',()=>checkRelease(true))
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkRelease()})
   window.addEventListener('pageshow',()=>{confirmReload();checkRelease()})
@@ -233,11 +257,14 @@ const mobile=(()=>{
   setInterval(()=>{if(!document.hidden)checkRelease()},30*60*1000)
   showState(sw.controller?'ready':'wait')
   if(navigator.onLine===false&&!sw.controller)showState('nosave')
+  if(navigator.onLine===false)sw.getRegistration('./').then(r=>{
+   if(r?.waiting){registration=r;watch(r.waiting)}
+  }).catch(()=>{})
   checkRelease(true)
   let resume=0
   try{resume=JSON.parse(sessionStorage.getItem(applyKey));sessionStorage.removeItem(applyKey)}catch{}
   if(resume?.version===version&&Date.now()-resume.time<120000){
-   resumed=true
+   resumed=true;offered=true
    let tries=0
    const again=()=>{
     if(applying||reloading)return
@@ -245,6 +272,7 @@ const mobile=(()=>{
     if(tries++<40)setTimeout(again,500)
    }
    setTimeout(again,500)
+   return
   }
   try{
    const old=Number(sessionStorage.getItem(newsKey))
@@ -295,7 +323,8 @@ const mobile=(()=>{
   requestAnimationFrame(()=>requestAnimationFrame(()=>{
    loadModels().catch(()=>{})
    register()
+   if(!resumed)visitWelcome.start()
   }))
  }
- return {init,afterWelcome,isPhone,lowPower,whenReady,offline}
+ return {prompt,init,afterWelcome,isPhone,lowPower,whenReady,offline}
 })()

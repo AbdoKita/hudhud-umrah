@@ -64,7 +64,7 @@ hijraWorld.lines={
   "مَاذَا سَتَأْخُذُ مَعَكَ مِنْ رِحْلَتِنَا؟ تَوَكَّلْ عَلَى اللَّهِ، وَخَطِّطْ، وَتَعَاوَنْ، وَشَارِكْ غَيْرَكَ.": "voice/ar624.mp3",
   "تَخَيَّلْ لَيْلَ مَكَّةَ. هُنَا جَبَلُ ثَوْرٍ. فِي طَرِيقِ الْهِجْرَةِ لَجَأَ النَّبِيُّ صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ وَأَبُو بَكْرٍ إِلَى غَارٍ فِيهِ.": "voice/ar625.mp3",
   "اِقْتَرَبَ الَّذِينَ يَبْحَثُونَ عَنْهُمَا. خَشِيَ أَبُو بَكْرٍ أَنْ يَرَوْهُمَا، فَطَمْأَنَهُ النَّبِيُّ صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ.": "voice/ar626.mp3",
-  "اِسْتَمِعْ إِلَى هَذِهِ الْكَلِمَاتِ مِنْ سُورَةِ التَّوْبَةِ، ثُمَّ رَتِّبْهَا.": "voice/ar627.mp3",
+  "اقْرَأْ هَذِهِ الْكَلِمَاتِ مِنْ سُورَةِ التَّوْبَةِ مَعَ أَهْلِكَ، ثُمَّ رَتِّبْهَا.": "voice/ar627.mp3",
   "نَتَعَلَّمُ مِنْ قِصَّةِ الْغَارِ أَنْ نَأْخُذَ بِالْأَسْبَابِ وَنَثِقَ بِاللَّهِ. وَزِيَارَةُ غَارِ ثَوْرٍ لَيْسَتْ مِنْ مَنَاسِكِ الْعُمْرَةِ.": "voice/ar628.mp3",
   "مَنْ كَانَ مَعَ النَّبِيِّ فِي الْغَارِ؟": "voice/ar629.mp3",
   "عِنْدَمَا تَخَافُ، مَاذَا تَفْعَلُ؟": "voice/ar630.mp3",
@@ -95,7 +95,7 @@ hijraWorld.lines={
   "What will you take home from our journey? Trust Allah, make a plan, work together and share with others.": "voice/en624.mp3",
   "Imagine a night in Makkah. This is Mount Thawr. On their journey, the Prophet, peace be upon him, and Abu Bakr took shelter in a cave here.": "voice/en625.mp3",
   "The people looking for them came close. Abu Bakr worried that they might be seen. The Prophet, peace be upon him, reassured him.": "voice/en626.mp3",
-  "Listen to these words from Surah At-Tawbah, then put them in order.": "voice/en627.mp3",
+  "Read these words with your family, then put them in order.": "voice/en627.mp3",
   "The story of the cave teaches us to plan carefully and trust Allah. Visiting Thawr is not part of Umrah.": "voice/en628.mp3",
   "Who was with the Prophet in the cave?": "voice/en629.mp3",
   "What can you do when you feel afraid?": "voice/en630.mp3",
@@ -119,6 +119,4 @@ hijraWorld.lines={
   "I can welcome my classmate and show him the way.": "voice/en648.mp3"
  }
 }
-hijraWorld.passages={
- "thawr": "voice/ar649.mp3"
-}
+

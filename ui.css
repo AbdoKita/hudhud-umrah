@@ -95,7 +95,7 @@ body.umrahPlaying #game #map.tightMap{font-size:0!important;gap:0;width:44px;pad
    code points from Amiri Quran (OFL, vendor/amiri-quran-LICENSE.txt); other text is untouched. */
 @font-face{font-family:body;src:url(vendor/amiri-quran-arabic-400-normal.woff2) format('woff2');font-weight:400 750;font-display:swap;unicode-range:U+0656-065F,U+0670-0671,U+06D6-06ED,U+08D3-08FF}
 @font-face{font-family:body;src:url(vendor/amiri-quran-arabic-400-normal.woff2) format('woff2');font-weight:800 1000;font-display:swap;unicode-range:U+0656-065F,U+0670-0671,U+06D6-06ED,U+08D3-08FF}
-@font-face{font-family:quran;src:url(vendor/amiri-quran-arabic-400-normal.woff2) format('woff2');font-display:swap}
+@font-face{font-family:quran;src:url(vendor/amiri-quran-arabic-400-normal.woff2) format('woff2');font-display:block}
 /* Verse words in the stories read in the mushaf face. */
 #choices .s-verse,#choices .s-words button,#choices .versePreview{font-family:quran,body,serif;font-weight:400;line-height:1.9}
 
@@ -201,3 +201,15 @@ html.a11yCalm .photoFlash{animation:none}
 .nameCard{display:grid;gap:10px;text-align:center;font:800 18px/1.4 body,Arial;color:#056A4A}
 .nameCard input{font:800 26px body,Arial;text-align:center;padding:12px;border-radius:16px;border:3px solid #efb237;background:#fffdf6;color:#113c59}
 .nameNote{margin:6px 0 10px;text-align:center;font-size:14px;color:#455e69}
+
+/* Report: a close button that is always in reach at the top (Claude, v30). */
+.reportCard .ui-card{position:relative}
+.reportCard .reportX{position:sticky;top:0;float:inline-end;z-index:2;width:44px;height:44px;margin:-6px -6px 0 0;border:0;border-radius:50%;background:#fff9e9;color:#075542;font-size:20px;box-shadow:0 2px #abcaba;cursor:pointer}
+
+/* SHARIA-REVIEW #2 (Claude, v30): every Quranic text is drawn in one face only, Amiri Quran.
+   A world style set Al-Fil in 'Traditional Arabic' bold, so phones mixed fonts inside one word.
+   No body fallback here: its Tajawal letters with Amiri marks are what broke the words. */
+#choices .s-verse,#choices .s-verse span,#choices .s-words button,#choices .versePreview,.quranText{
+ font-family:quran,serif!important;font-weight:400!important;font-style:normal!important;font-synthesis:none;letter-spacing:0!important;word-spacing:normal;line-height:2.15!important}
+.quranText{display:inline-block;max-width:100%;font-size:1.2em;unicode-bidi:isolate;color:#075542}
+#choices .verseNote{flex-basis:100%;margin:2px auto;text-align:center;font:700 14px/1.4 body,Arial;color:#0b5e47}

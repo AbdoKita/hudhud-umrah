@@ -21,7 +21,7 @@
 }
 #choices[data-passage=surah] .s-words{gap:5px}
 #choices[data-passage=surah] .s-words button,#choices[data-passage=surah] .s-verse{
- font:700 clamp(17px,4.7vw,22px)/1.65 'Traditional Arabic',serif;white-space:normal;max-width:100%;padding:5px 9px
+ font:400 clamp(17px,4.7vw,22px)/2.15 quran,serif;white-space:normal;max-width:100%;padding:5px 9px
 }
 #choices[data-passage=surah] .s-words button{min-height:44px;touch-action:pan-y}
 #choices[data-passage=surah] .s-verse:empty{display:none}

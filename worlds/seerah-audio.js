@@ -155,8 +155,4 @@ seerahWorld.lines={
   "We can learn one word each day.": "voice/en565.mp3"
  }
 }
-seerahWorld.passages={
- "foundations": "voice/ar566.mp3",
- "elephant": "voice/ar567.mp3",
- "hira": "voice/ar568.mp3"
-}
+

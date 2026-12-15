@@ -190,8 +190,8 @@ const enText={
  "من الصفا": "At Safa",
  "تقصّر من أطراف شعرها": "Trim the ends of her hair",
  "تحلق رأسها": "Shave her head",
- "يقصّ خصلة واحدة": "Cut one lock of hair",
- "يحلق أو يقصّر من كلّ الرأس": "Shave or trim all the hair",
+ "لا يحلق ولا يقصّر": "Neither shave nor trim",
+ "يحلق رأسه، وهو الأفضل، أو يقصّر من شعره": "Shave the head, which is best, or trim the hair",
  "بطاقة إنجازي": "My certificate",
  "بطاقة إنجاز": "Well done!",
  "أتممتُ رحلة تعلّم العمرة مع هُدهُد": "I learned the steps of Umrah with Hudhud",
@@ -383,7 +383,7 @@ const enText={
  "عند الميقات ننوي بقلبنا الدخول في العمرة، ونقول «لبّيك اللهمّ عمرة». متى نُحرم؟": "We intend Umrah in our hearts and say “Labbayka Allahumma Umrah.” When do we enter Ihram?",
  "يلبس المُحرِم إزارًا حول خصره ورداءً على كتفيه، ويكشف رأسه.": "A male pilgrim wears one cloth around his waist and one over his shoulders. He leaves his head uncovered.",
  "نحن قادمون من خارج المواقيت بقصد العمرة. نُحرِم عند الميقات قبل أن نتجاوزه.": "We are coming for Umrah from beyond the Miqat. We enter Ihram before passing it.",
- "نردّد التلبية في الطريق": "Say the Talbiyah with me",
+ "نردّد التلبية في الطريق": "Read the Talbiyah with your family",
  "لبّيك اللهمّ لبّيك، لبّيك لا شريك لك لبّيك، إنّ الحمد والنعمة لك والملك، لا شريك لك.": "Labbayka Allahumma labbayk. Labbayka la sharika laka labbayk. Innal-hamda wan-ni‘mata laka wal-mulk. La sharika lak.",
  "وصلنا إلى مكة": "Welcome to Makkah!",
  "هيا نمشي مع أهلنا نحو باب المسجد الحرام. استمرّ بالضغط على زر المشي أو اختر «امشِ معي».": "Let’s walk to the Sacred Mosque with our family. Hold the walk button or choose “Walk with me”.",
@@ -421,7 +421,7 @@ const enText={
  "بعد الركعتين نستطيع شرب ماء زمزم والدعاء. والآن نتبع اللوحات إلى المسعى.": "After prayer, we can drink Zamzam water and make dua. Follow the signs to the walkway.",
  "نترك الطريق مفتوحًا. يمكننا صلاة الركعتين في مكان آخر من المسجد.": "Keep the path clear for other pilgrims. We can pray elsewhere in the mosque.",
  "بين الصفا والمروة": "Safa and Marwah",
- "نقرأ عند الاقتراب من الصفا «إِنَّ الصَّفَا وَالْمَرْوَةَ مِن شَعَائِرِ اللَّهِ». من أين نبدأ السعي؟": "Near Safa we recite “Inna as-Safa wal-Marwata min sha‘a’irillah.” Where do we start Sa’i?",
+ "نقرأ عند الاقتراب من الصفا ﴿إِنَّ ٱلصَّفَا وَٱلۡمَرۡوَةَ مِن شَعَآئِرِ ٱللَّهِۖ﴾. من أين نبدأ السعي؟": "Near Safa we recite “Inna as-Safa wal-Marwata min sha‘a’irillah.” Where do we start Sa’i?",
  "نبدأ بالصفا، ونصل إلى المروة في نهاية الشوط الأوّل.": "We start at Safa and reach Marwah at the end of the first crossing.",
  "إلى المروة · الشوط ١": "To Marwah · Crossing 1",
  "نستقبل القبلة عند الصفا ونذكر الله وندعو، ثم نمشي إلى المروة. هذا شوط واحد.": "At Safa we face the direction of prayer, remember Allah and make dua. The walk to Marwah counts as one crossing.",
@@ -439,7 +439,7 @@ const enText={
  "آخر شوط، ينتهي عند المروة.": "Our seventh and final crossing ends at Marwah.",
  "انتهى السعي عند المروة": "We’ve reached Marwah!",
  "بقي التحلّل بمساعدة الكبار. ما الذي يفعله المُعتمر؟": "With a grown-up’s help, how does a male pilgrim leave Ihram?",
- "نحلق شعر الرأس أو نقصّر من جميعه بمساعدة الكبار.": "He shaves his head or trims the hair all over his head with a grown-up’s help.",
+ "لا نتحلّل من العمرة إلا بالحلق أو التقصير. والحلق أفضل، والأحوط أن يعمّ التقصير الرأس.": "Umrah is only completed by shaving or trimming the hair. Shaving is best, and trimming from all over the head is the safer choice.",
  "أحسنتَ! أتممتَ رحلة التعلّم": "Well done! You finished the learning journey.",
  "أحسنتِ! أتممتِ رحلة التعلّم": "Well done! You finished the learning journey.",
  "بعد الحلق أو التقصير نتحلّل. تعلّمنا الإحرام والطواف والسعي والتحلّل. تقبّل الله منّا ومنكم.": "Shaving or trimming the hair completes Umrah. You’ve learned about Ihram, Tawaf, Sa’i and leaving Ihram. May Allah accept our worship.",
@@ -504,7 +504,7 @@ const playHelp={
  brisk:['أشواط سريعة للتعلّم','Quick practice rounds'],
  joystick:['حركة حرّة ٣٦٠°','Free movement 360°'],
  companion:['امشِ معي','Walk with me'],
- repeat:['ردّد معي ثم المس الكلمات','Repeat after me, then tap the words'],
+ repeat:['اقرأ مع أهلك ثم المس الكلمات','Read with your family, then tap the words'],
  next:['التالي','Next'], gear:['إعدادات اللعب','Game settings'],
  left:['على يساري','On my left'],right:['على يميني','On my right'],
  stone:['الحجر الأسود','Black Stone'],
@@ -577,9 +577,9 @@ const journeyText={
  newsUpdated:['تم تحديث اللعبة!','Game updated!'],newsRetry:['إعادة المحاولة','Retry update'],
  newsTitle:['إيه الجديد؟','What’s new?'],
  newsVersion:['الإصدار','Version'],
- newsMap:['وبعد ما تخلّص مرحلة، افتح جوازي وطيّر هُدهُد!','At the end of Umrah, save your achievement card.'],
- newsVoice:['زرّ المهمّة بقى في النصّ، وتقدر تحفظ بطاقة إنجازك.','When you reach the circle, tap the task in the middle.'],
- newsUpdates:['اسمع هُدهُد في الوضوء والصلاة والمسجد النَّبَوي.','Listen to Hudhud in Madinah and prayer practice.'],
+ newsMap:['ولو فيه تحديث، هيظهر لك أول ما تفتح اللعبة.','When an update is ready, you’ll see it as you open the game.'],
+ newsVoice:['اختار مكانك من خريطة العوالم.','Choose your spot on the world map.'],
+ newsUpdates:['عندنا جولة جديدة في القدس!','We have a new tour in Jerusalem!'],
  newsPlay:['يلا نلعب','Let’s play'],
  newsReady:['التحديث جاهز! اضغط هنا','Tap to update!'],
  newsLater:['تقدر تكمّل اللعب وتحدّث بعدين','Keep playing or update now'],
@@ -679,7 +679,7 @@ const prayerCopy={
  girlAudio:{"0":"voice/arwudu-girl-0.mp3","2":"voice/arwudu-girl-2.mp3","3":"voice/arwudu-girl-3.mp3","4":"voice/arwudu-girl-4.mp3","14":"voice/arwudu-girl-14.mp3","15":"voice/arwudu-girl-15.mp3","16":"voice/arwudu-girl-16.mp3","17":"voice/arwudu-girl-17.mp3"},
  girlReady:['جاهزة','Ready'],girlSlide:['اتبعي القطرة بإصبعك','Follow the drop with your finger'],girlTap:['المسي الصنبور','Tap the handle'],girlWalk:['امشي نحو الحوض','Walk to the basin'],girlListen:['اسمعي هُدهُد','Listen to Hudhud'],girlWin:['أتممتِ تدريب الوضوء!','Wudu practice complete!'],
  girlLines:{
-  0:['أهلًا بيكي! حَرِّكِي العصاية وامشي على السجّادة لحدّ الحوض.','Welcome to Grandpa Reda’s home! Use the stick to walk along the rug to the basin.'],
+  0:['أهلًا بيكي! حَرِّكِي العصاية وامشي على السجّادة لحدّ الحوض.','Welcome! Use the stick to walk along the rug to the basin.'],
   2:['في البداية بنقول بسم الله. قولي معايا، بسم الله.','We begin by saying Bismillah. Say it with me. Bismillah.'],
   3:['المسي الحنفيّة عشان نفتح الميّه شوية.','Tap the handle to turn on a little water.'],
   4:['نغسل الكفّين وبين الأصابع تلات مرّات. حَرِّكِي نقطة الميّه من كفّ للتاني.','Wash both hands three times, including between the fingers. Slide the drop from hand to hand.'],
@@ -708,7 +708,7 @@ const prayerCopy={
  ['القَدَم اليمنى','Right foot'],['القَدَم اليسرى','Left foot'],['نحافظ على الماء','Save water'],['أحسنت!','Well done!']
  ],
  lines:[
- ['أهلًا بيك! حرّك العصاية وامشي على السجّادة لحدّ الحوض.','Welcome to Grandpa Reda’s home! Use the stick to walk along the rug to the basin.'],
+ ['أهلًا بيك! حرّك العصاية وامشي على السجّادة لحدّ الحوض.','Welcome! Use the stick to walk along the rug to the basin.'],
  ['النيّة مكانها القلب. بننوي الوضوء لله. مش لازم ننطق بالنيّة.','We intend in our hearts to make wudu for Allah. We don’t say the intention out loud.'],
  ['في البداية بنقول بسم الله. قول معايا، بسم الله.','We begin by saying Bismillah. Say it with me. Bismillah.'],
  ['المس الحنفيّة عشان نفتح الميّه شوية.','Tap the handle to turn on a little water.'],
@@ -721,13 +721,13 @@ const prayerCopy={
  ["بنفس الطريقة نغسل إيدنا الشمال مع المِرْفَق، تلات مرّات.","Now wash your left arm three times, from your fingertips up to and including the elbow."],
  ["بعد ما نبلّل إيدينا بالميّه، نمسح الرَّأْس مرّة واحدة. من الأمام للخلف، ونرجع للأمام.","With wet hands, wipe your head once. Go from front to back and return to the front."],
  ["نمسح وداننا مرّة واحدة. بالسَّبَّابَتَيْن من جوّه، وبالإبهامَيْن من ورا.","Wipe your ears once. Use your index fingers inside and your thumbs behind your ears."],
- ["نغسل رِجلنا اليمين تلات مرّات. نغسل الكعبين، وبين الصوابع، وما ننساش العَقِب.","Wash your right foot three times. Include both ankle bones, between the toes and around the heel."],
- ["نغسل رِجلنا الشمال تلات مرّات. نغسل الكعبين، وبين الصوابع، وما ننساش العَقِب.","Now wash your left foot three times. Include both ankle bones, between the toes and around the heel."],
+ ["نغسل القَدَم اليُمْنى ثلاث مرّات. نغسل الكعبين، وبين الأصابع، ولا ننسى العَقِب.","Wash your right foot three times. Include both ankle bones, between the toes and around the heel."],
+ ["نغسل القَدَم اليُسْرى ثلاث مرّات. نغسل الكعبين، وبين الأصابع، ولا ننسى العَقِب.","Now wash your left foot three times. Include both ankle bones, between the toes and around the heel."],
  ['خلصنا! المس الحنفيّة عشان نقفلها ونحافظ على الميّه.','All done! Tap the handle to turn off the water and save it.'],
  ['أحسنت! خلّصت تدريب الوضوء. جرّب مع أهلك عند الحوض الحقيقي.','Well done! You finished wudu practice. Now try it with your family at a real basin.'],
  ['وصلنا للحوض! اضغط عشان نبدأ تدريب الوضوء.','We’re here! Tap to start practising wudu.'],
  ['جرّب تاني. ابدأ من نقطة الميّه اللي بتنور وامشي مع الخطّ.','Try again. Start at the glowing drop and follow the line.'],
- ['يلّا نختار الشخصيّة ونتعلّم الوضوء سوا.','Choose your character. Let’s visit Grandpa Reda and learn to make wudu.']
+ ['يلّا نختار الشخصيّة ونتعلّم الوضوء سوا.','Choose your character. Let’s learn to make wudu together.']
  ]
 }
 
@@ -837,7 +837,7 @@ prayerText.qibla={
  ar:{
   title:'الْقِبْلَةُ',
   intro:'القبلة هي الكعبة المشرّفة في مكّة.',
-  verse:'﴿فَوَلِّ وَجْهَكَ شَطْرَ الْمَسْجِدِ الْحَرَامِ﴾',
+  verse:'﴿فَوَلِّ وَجۡهَكَ شَطۡرَ ٱلۡمَسۡجِدِ ٱلۡحَرَامِۚ﴾',
   verseRef:'البقرة: ١٤٤',
   turn:'نِسحب بإصبعنا أو نضغط على الأسهم.',
   cities:[
@@ -900,9 +900,9 @@ const prayerQuiz={
   qibla:[
    ['القبلة هي الكعبة في مكّة.','The qibla is the Kaaba in Makkah.'],
    ['كلّ المسلمين في الدنيا بيصلّوا ناحية الشَّمال.','All Muslims in the world pray facing north.'],
-   ['السَّهم اللي على الشاشة بيساعدنا نعرف اتّجاه القبلة في اللعبة.','A compass helps us find the direction of the qibla.'],
-   ['بنتّجه للقبلة في كلّ صلاة.','We face the qibla in every prayer.'],
-   ['اتّجاه القبلة واحد في كلّ المدن.','The qibla is in the same direction from every city.']
+   ['السهم يساعدنا على معرفة اتّجاه القِبْلة في اللعبة.','The arrow helps us find the direction of prayer in the game.'],
+   ['بنتّجه للقبلة في كلّ صلاة.','We face the Qiblah in every prayer.'],
+   ['اتّجاه القبلة واحد في كلّ المدن.','The Qiblah is in the same direction from every city.']
   ]
  },
  // FALSE items → the fact that corrects them
@@ -924,16 +924,16 @@ prayerText.qibla.en.done='Finish challenge'
 const prayerLesson={
  levels:hubCopy.prayer,world:hubCopy.worldsList[1],
  facts:[
- ['بنغسل وشّنا وإيدينا مع المِرْفَقين، وبنمسح راسنا ووداننا، وبنغسل رِجلينا مع الكعبين.','We wash the face and arms including the elbows, wipe the head and ears, and wash the feet including the ankles.'],
+ ['نغسل الوجه واليدين مع المِرْفَقين. ونمسح الرأس والأذنين. ونغسل القدمين مع الكعبين.','We wash the face and arms including the elbows, wipe the head and ears, and wash the feet including the ankles.'],
  prayerQuiz.facts.adhan,prayerQuiz.facts.qibla,prayerQuiz.facts.adhanEnd,prayerQuiz.facts.qiblaCities],
  quiz:[
- ['بنغسل وشّنا في الوضوء.','We wash the face in wudu.'],
+ ['بنغسل الوجه في الوضوء.','We wash the face in wudu.'],
  ['بنسيب المِرْفَقين من غير ما نغسلهم.','We leave the elbows unwashed.'],
  ['بنمسح راسنا وإيدينا مبلولة.','We wipe the head with wet hands.'],
  ['بنغسل رِجلينا مع الكعبين.','We wash the feet including the ankles.'],
- ['في الترتيب اللي اتعلّمناه، بنغسل رِجلينا قبل وشّنا.','In the order we learned, we wash the feet before the face.'],
+ ['في الترتيب اللي اتعلّمناه، بنغسل القدمين قبل الوجه.','In the order we learned, we wash the feet before the face.'],
  ...prayerQuiz.quiz.adhan,...prayerQuiz.quiz.qibla],
- victory:['أحسنت! اتدرّبنا على الوضوء، والردّ على الأذان، ومعرفة اتّجاه القبلة.','Well done! You practised wudu, answering the adhan and finding the qibla.']
+ victory:['أحسنت! اتدرّبنا على الوضوء، والردّ على الأذان، ومعرفة اتّجاه القبلة.','Well done! You practised washing for prayer, answering the call to prayer and finding the right direction.']
 }
 const prayerSpeech={
  ...Object.fromEntries(prayerLesson.facts.map((line,i)=>['facts'+i,line])),
@@ -1116,7 +1116,7 @@ const hijraWorld=(()=>{
    tell(0,['تَخَيَّلْ لَيْلَ مَكَّةَ. هُنَا جَبَلُ ثَوْرٍ. فِي طَرِيقِ الْهِجْرَةِ لَجَأَ النَّبِيُّ صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ وَأَبُو بَكْرٍ إِلَى غَارٍ فِيهِ.','Imagine a night in Makkah. This is Mount Thawr. On their journey, the Prophet, peace be upon him, and Abu Bakr took shelter in a cave here.'],cave),
    {...tell(1,['اِقْتَرَبَ الَّذِينَ يَبْحَثُونَ عَنْهُمَا. خَشِيَ أَبُو بَكْرٍ أَنْ يَرَوْهُمَا، فَطَمْأَنَهُ النَّبِيُّ صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ.','The people looking for them came close. Abu Bakr worried that they might be seen. The Prophet, peace be upon him, reassured him.'],cave),footsteps:true},
    // REVIEW At-Tawbah 9:40. Preserve the Uthmani word boundaries and pause mark.
-   {type:'order',page:1,words:['لَا','تَحۡزَنۡ','إِنَّ','ٱللَّهَ','مَعَنَاۖ'],ref:verse,intro:['اِسْتَمِعْ إِلَى هَذِهِ الْكَلِمَاتِ مِنْ سُورَةِ التَّوْبَةِ، ثُمَّ رَتِّبْهَا.','Listen to these words from Surah At-Tawbah, then put them in order.'],meaning:['Do not grieve. Allah is with us.']},
+   {type:'order',page:1,words:['لَا','تَحۡزَنۡ','إِنَّ','ٱللَّهَ','مَعَنَاۖ'],ref:verse,intro:['اقْرَأْ هَذِهِ الْكَلِمَاتِ مِنْ سُورَةِ التَّوْبَةِ مَعَ أَهْلِكَ، ثُمَّ رَتِّبْهَا.','Read these words with your family, then put them in order.'],meaning:['Do not grieve. Allah is with us.']},
    tell(2,['نَتَعَلَّمُ مِنْ قِصَّةِ الْغَارِ أَنْ نَأْخُذَ بِالْأَسْبَابِ وَنَثِقَ بِاللَّهِ. وَزِيَارَةُ غَارِ ثَوْرٍ لَيْسَتْ مِنْ مَنَاسِكِ الْعُمْرَةِ.','The story of the cave teaches us to plan carefully and trust Allah. Visiting Thawr is not part of Umrah.'],cave),qa[0],qa[1]
   ],
   coast:[

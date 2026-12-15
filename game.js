@@ -65,10 +65,16 @@ function speak(text,_backup=false,override=''){
  // stage belongs to Umrah and may still be "choose" throughout another world.
  const introducing=!story&&text===intro.title+'. '+intro.text
  const line=story&&text===normalCue?guideText:text
- const verse=story&&globalThis.storyPlayer?.verseClip?.(line)
+ // No verse or legacy synthetic recitation is eligible for playback.
+ if(globalThis.storyPlayer?.isVerse?.(line)||globalThis.storyPlayer?.isVerse?.(text))return
+ const verse=''
+
  const storyClip=story&&(verse||storyPlayer.clip(lang,line)||window.storyRecordings?.[lang]?.[line])
  const clip=override||(introducing?guideClips.choose:storyClip||hajar.clip(text)||journeyClip(text)||guideClips[text])
  if(clip){
+   if(/(?:^|\/)ar(?:34[1-5]|56[6-8]|649)\.mp3(?:$|[?#])/i.test(clip))return
+   // The three edited cues have their own verified narration with the quotations omitted.
+   if(/[﴿﴾]/.test(line)&&!/^voice\/(?:ar|en)(?:28|215|263)\.mp3$/.test(clip))return
    if((stage==='tawaf'||stage==='sai')&&text===normalCue&&!pop.open){
     lapVoice={stage,lap,clock:0,changed:performance.now()}
    }
@@ -739,7 +745,7 @@ function go(next,round=0,progress=0,valleySave,repetitions=0,position){
    hajar.show()
    break
  case 'safa':
-   ask('بين الصفا والمروة','نقرأ عند الاقتراب من الصفا «إِنَّ الصَّفَا وَالْمَرْوَةَ مِن شَعَائِرِ اللَّهِ». من أين نبدأ السعي؟')
+   ask('بين الصفا والمروة','نقرأ عند الاقتراب من الصفا ﴿إِنَّ ٱلصَّفَا وَٱلۡمَرۡوَةَ مِن شَعَآئِرِ ٱللَّهِۖ﴾. من أين نبدأ السعي؟')
    retry('من المروة','نبدأ بالصفا، ونصل إلى المروة في نهاية الشوط الأوّل.')
    answer('من الصفا','sai')
    break
@@ -749,8 +755,8 @@ function go(next,round=0,progress=0,valleySave,repetitions=0,position){
     answer('تقصّر من أطراف شعرها','done')
     retry('تحلق رأسها','المرأة تقصّر من أطراف شعرها قدر أُنملة تقريبًا، ولا تحلقه.')
    }else{
-    retry('يقصّ خصلة واحدة','نحلق شعر الرأس أو نقصّر من جميعه بمساعدة الكبار.')
-    answer('يحلق أو يقصّر من كلّ الرأس','done')
+    retry('لا يحلق ولا يقصّر','لا نتحلّل من العمرة إلا بالحلق أو التقصير. والحلق أفضل، والأحوط أن يعمّ التقصير الرأس.')
+    answer('يحلق رأسه، وهو الأفضل، أو يقصّر من شعره','done')
    }
    break
  case 'done':

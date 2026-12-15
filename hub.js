@@ -30,7 +30,7 @@ window.homeHub=(()=>{
  function remember(id,i=0,finished=false){
   if(!worldEnabled(id))return
   if(!session&&!document.hidden)session=Date.now()
-  data.at=i;data.last=id;data.completed=finished;write()
+  delete data.trip;data.at=i;data.last=id;data.completed=finished;write()
  }
  function pause(){
   if(session){data.ms=(data.ms||0)+Math.max(0,Date.now()-session);session=0;write()}
@@ -76,7 +76,7 @@ window.homeHub=(()=>{
    '<span id="hubLast">'+(newPlayer?worldName('umrah'):worldName(id)+' · '+L(list(id)[i]))+'</span></div></div>'+
    '<nav id="hubNav">'+heading.map(k=>button('hub-'+k,k,k)).join('')+'</nav>'
   $('hubNav').before(installBox)
-  $('hubPlay').onclick=play
+  $('hubPlay').onclick=()=>openIslands(true)
   const greet=$('hubWelcome'),bubble=greet.querySelector('span')
   bubble.textContent=name
   $('hubMyName').onclick=()=>childName.open()
@@ -162,6 +162,7 @@ window.homeHub=(()=>{
    (journey.flags(7)&1?button('hubAward','award','book'):'')+
    (adult?button('hubHelp','guide','book')+'<button class="ui-btn ui-secondary" id="hubNews">'+$('releaseButton').textContent+'</button>'+button('hubReset','again','play')+ '<small>'+$('offlineStatus').textContent+'</small>':'<small>'+text('unlock')+'</small>'),'hubPanel')
   window.hudhudFlight?.passport(adult)
+  if(adult)visitWelcome.controls()
   for(const b of pop.querySelectorAll('[data-shelf]'))b.onclick=()=>{
    if(!b.isConnected||!pop.open)return
    const g=gameFor(b.dataset.shelf);if(!g)return
@@ -232,15 +233,31 @@ window.homeHub=(()=>{
   }
   return true
  }
- return {remember,refresh,leave,worlds,last,firstStar,completedLevels,total}
+ function rememberTrip(id,i){
+  data.trip={id,i};write()
+ }
+ function destination(){
+  const trip=data.trip
+  if(trip?.id==='aqsa')return {id:'aqsa',started:true,title:qudsTrip.title(trip.i)}
+  if(trip?.id==='madinah')return {id:'madinah',started:true,title:L([['مسجد قباء','Quba Mosque'],['المسجد النبوي','The Prophet’s Mosque'],['سوق المدينة','Madinah market']][trip.i]||C.worldsList[3])}
+  const {id,i}=last()
+  return {id,started:!!(data.last||saved()||total()||prayer().wudu),title:L(list(id)[i])}
+ }
+ function resumeDestination(){
+  const {id}=destination()
+  if(id==='aqsa')return qudsTrip.go(data.trip.i)
+  if(id==='madinah'){madinahTrip.choose();$('cityStop'+data.trip.i)?.click();return}
+  play()
+ }
+ return {destination,resumeDestination,rememberTrip,remember,refresh,leave,worlds,last,firstStar,completedLevels,total}
 })()
 
 // Miniature islets drawn here keep the map available offline without loading Three.js.
-function openIslands(){
+function openIslands(launch=false){
  const names=hubCopy.worldsList,ids=['umrah','prayer','prophets','madinah','aqsa','seerah','hijra','akhlaq']
  const runs=ids.map(id=>worldEnabled(id)?playableWorlds[id]:null),sizes=[umrahWorld.levels.length,prayerWorld.levels.length,prophetsWorld.levels.length,0,0,seerahWorld.levels.length,hijraWorld.levels.length]
  const label=k=>L(hubCopy[k])
- const activeId=homeHub.last().id
+ const activeId=homeHub.destination().id
  const places=[
   '<path fill="#26374b" d="M61 46l38-11 41 11v45l-41 12-38-12Z"/><path fill="#101e32" d="M99 57l41-11v45l-41 12Z"/><path fill="#53657b" d="M61 46l38-11 41 11-41 12Z"/><path fill="#ffc954" d="M61 55l38 12 41-12v7L99 74 61 62Zm49 22 12-4v19l-12 4Z"/>',
   '<path fill="#ffc669" d="M52 94V57h79v37Z"/><path fill="#e67b36" d="M49 59l16-22h55l16 22Z"/><path fill="#fff1b3" d="M77 97V62l20-20 20 20v35Z"/><path d="M76 61l21-21 21 21" stroke="#0b7768" stroke-width="7" fill="none"/><path d="M87 97V78a10 10 0 0 1 20 0v19Z" fill="#85432f"/><path d="M59 69h10v12H59zm66 0h10v12h-10Z" fill="#22868d"/><path d="M138 84V35h10v49Z" fill="#fff9cf"/><path d="M137 36l6-18 7 18" fill="#008f84"/><path d="M139 48h8" stroke="#ffc441" stroke-width="7"/>',
@@ -263,8 +280,8 @@ function openIslands(){
  const buttons=routeOrder.map((i,slot)=>{
   const id=ids[i]
   const r=runs[i],count=r?Array.from({length:sizes[i]},(_,j)=>r.flags(j)&1).reduce((a,b)=>a+b,0):0
-  const progress=r?'<small dir="auto">'+progressText(count,sizes[i])+'</small>':'<small>'+(id==='madinah'?L(cityCopy.preview):label('soon'))+'</small>'
-  return '<button data-island="'+i+'" data-world="'+id+'" class="isle" style="left:'+x(slot)+'%;top:'+y(slot)+'px" '+(r||id==='madinah'?'':'data-soon aria-describedby="islandIntro"')+'>'+island(i)+'<span>'+L(names[i])+progress+'</span>'+(activeId===id?'<img src="'+originalBird+'" alt="">':'')+'</button>'
+  const progress=r?'<small dir="auto">'+progressText(count,sizes[i])+'</small>':'<small>'+(id==='madinah'?L(cityCopy.preview):id==='aqsa'?L(['جولة الأقصى','Al-Aqsa tour']):label('soon'))+'</small>'
+  return '<button data-island="'+i+'" data-world="'+id+'" class="isle" style="left:'+x(slot)+'%;top:'+y(slot)+'px" '+(r||id==='madinah'||id==='aqsa'?'':'data-soon aria-describedby="islandIntro"')+'>'+island(i)+'<span>'+L(names[i])+progress+'</span>'+(activeId===id?'<img src="'+originalBird+'" alt="">':'')+'</button>'
  }).join('')
  modal(label('all'),'<p id="islandIntro" role="status" aria-live="polite">'+label('pick')+'</p><div id="islandScroll"><div id="seaPath">'+route+buttons+'</div></div>','islandPanel')
  const sc=$('islandScroll')
@@ -272,7 +289,7 @@ function openIslands(){
  demo.id='visitDemo';demo.className='ui-btn ui-secondary'
  demo.textContent=L(cityCopy.visit)
  demo.onclick=()=>madinahTrip.choose()
- $('islandIntro').replaceChildren(demo)
+ demo.hidden=true;sc.before(demo)
  sc.scrollTop=y(Math.max(0,routeOrder.indexOf(ids.indexOf(activeId))))-sc.clientHeight*.66
  const intro=$('islandIntro')
  let resetMessage
@@ -290,8 +307,9 @@ function openIslands(){
   }
   chime()
   r.showMap()
-  if($('j-resume'))$('j-resume').onclick=openIslands
+  if($('j-resume'))$('j-resume').onclick=()=>openIslands()
  }
+ visitWelcome.map(sc,launch)
 }
 
 // Small offline landscape prints. Only architecture, plants, animals and objects.

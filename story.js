@@ -196,12 +196,20 @@ function createStoryPlayer(config){
  }
  // REVIEW: Spoken teaching samples only. Have a qualified reader check pronunciation.
  // REVIEW: Hold Hud 11:41 for an expert check of imalah in مَجْر۪ىٰهَا.
- const passages=config.passages||{ibrahim:'voice/ar341.mp3',yusuf:'voice/ar342.mp3',
-  yunus:'voice/ar343.mp3',musa:'voice/ar344.mp3',sulayman:'voice/ar345.mp3'}
- function verseClip(line){
+ // SHARIA-REVIEW #1: the old verse clips (config.passages, voice/ar341-345, ar566-568, ar649) were
+ // generated speech. No Quranic text is voiced by a machine; verses are shown only, until a licensed
+ // human recitation (Quran Foundation, through a server) replaces them.
+ const passages={}
+ function verseClip(){return ''}
+ // True when the line is the verse of the current ordering step, so speak() stays silent.
+ function isVerse(line){
   const s=cur?.steps[cur.at]
-  if(s?.type!=='order'||(line!==jt('verseListen')&&line!==s.words.join(' ')))return ''
-  return passages[cur.level.id]||''
+  return s?.type==='order'&&!!line&&(line===s.words.join(' ')||line===s.words.join(' ۝ '))
+ }
+ function readNote(){
+  const p=document.createElement('p');p.className='verseNote'
+  p.textContent=L(['اقْرَأْهَا مَعَ أَهْلِكَ','Read it with your family'])
+  $('choices').append(p)
  }
  function order(s){
   if(cur.level.id==='elephant')$('choices').dataset.passage='surah'
@@ -214,6 +222,7 @@ function createStoryPlayer(config){
   verse.className='s-verse whole versePreview'
   verse.dir='rtl';verse.lang='ar';verse.textContent=s.words.join(cur.level.id==='elephant'?' ۝ ':' ')
   $('choices').append(verse)
+  readNote()
   reference(s.ref)
   if(recorded){
    const replay=button(jt('listen'),'verseReplay',()=>$('speak').click())
@@ -230,7 +239,7 @@ function createStoryPlayer(config){
   checkpoint({assembling:true})
   if(passages[cur.level.id])ask(title(),L(s.intro))
   else speak('')
-  // While the child is working, a tap on Grandpa repeats the same Arabic excerpt.
+  // Replaying the instruction cannot read the verse.
   if(passages[cur.level.id])currentCue=s.words.join(' ')
   const line=document.createElement('div');line.className='s-verse';line.dir='rtl';line.lang='ar'
   const pool=document.createElement('div');pool.className='s-words';pool.dir='rtl';pool.lang='ar'
@@ -262,6 +271,7 @@ function createStoryPlayer(config){
   }
   function whole(){
      pool.remove();line.classList.add('whole')
+     readNote()
      reference(s.ref)
      if(english&&s.meaning){const m=document.createElement('p');m.className='s-meaning';m.textContent=s.meaning[0];$('choices').append(m)}
      if(passages[cur.level.id])speak(s.words.join(' '))
@@ -281,7 +291,7 @@ function createStoryPlayer(config){
   return true
  }
  function refresh(){if(cur)step()}
- const player={footsteps:()=>!!cur?.steps[cur.at]?.footsteps,journey,begin,stop,tapAt,refresh,verseClip,playing:()=>!!cur,showMap:()=>journey.showMap(cur?.i),
+ const player={footsteps:()=>!!cur?.steps[cur.at]?.footsteps,journey,begin,stop,tapAt,refresh,verseClip,isVerse,playing:()=>!!cur,showMap:()=>journey.showMap(cur?.i),
   clip:(lang,line)=>config.lines?.[lang]?.[line],walkStep:amount=>{if(!cur?.walk)return false;cur.walk(amount);return true}}
  return player
 }
@@ -297,4 +307,31 @@ globalThis.storyPlayer=prophets
  b.innerHTML=icon('book')+storyCopy.open[0]
  b.onclick=()=>{chime();prophets.journey.showMap()}
  $('start').after(b)
+}
+
+// SHARIA-REVIEW #2 (Claude, v30): text between ﴿﴾ anywhere on the page (story lines, Umrah, qibla)
+// is wrapped so it is drawn in Amiri Quran only, never mixed with the body face.
+{
+ const run=/﴿[^﴾]*﴾/g
+ function wrapQuran(node){
+  if(!node||!node.isConnected||node.closest?.(".quranText,.mdPage"))return
+  const walker=document.createTreeWalker(node,NodeFilter.SHOW_TEXT,{acceptNode:t=>
+   t.nodeValue.includes('﴿')&&!t.parentElement?.closest('.quranText,.mdPage,script,style,textarea,input')?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_SKIP})
+  const found=[];while(walker.nextNode())found.push(walker.currentNode)
+  for(const t of found){
+   const text=t.nodeValue,parts=document.createDocumentFragment();let last=0
+   for(const m of text.matchAll(run)){
+    parts.append(text.slice(last,m.index))
+    const q=document.createElement('span');q.className='quranText';q.lang='ar';q.dir='rtl';q.textContent=m[0]
+    parts.append(q);last=m.index+m[0].length
+   }
+   if(!last)continue
+   parts.append(text.slice(last));t.replaceWith(parts)
+  }
+ }
+ new MutationObserver(list=>{for(const m of list){
+  if(m.type==='characterData')wrapQuran(m.target.parentNode||document.body)
+  else for(const n of m.addedNodes)if(n.nodeType===1||n.nodeType===3)wrapQuran(n.nodeType===3?n.parentNode:n)
+ }}).observe(document.body,{childList:true,subtree:true,characterData:true})
+ wrapQuran(document.body)
 }

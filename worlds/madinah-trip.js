@@ -157,7 +157,7 @@ window.madinahTrip=(()=>{
   $('content').append(banner)
   const descriptions=[L('نبني نموذج بالطوب سوا','Build a model together'),L('من الساحات للمصحف وصفّ الصلاة','Explore, read and join the row'),L('نوزن التمر بأمانة','Weigh dates fairly')]
   stops().forEach((label,i)=>{
-   const b=btn('Stop'+i,'',()=>{station=i;if(i===1)prepare();else begin(i)})
+   const b=btn('Stop'+i,'', ()=>{homeHub.rememberTrip('madinah',i);station=i;if(i===1)prepare();else begin(i)})
    b.className='mdStop';b.innerHTML='<i></i><span><strong></strong><small></small></span><b></b>'
    b.querySelector('i').textContent=num(i+1)
    b.querySelector('strong').textContent=label;b.querySelector('small').textContent=descriptions[i]
