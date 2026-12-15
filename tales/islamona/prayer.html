@@ -8,7 +8,7 @@ Tales.run({
   n:{voice:'Sulafat',style:'راوٍ دافئ يحكي قصة للأطفال'},
   omar:{name:'عمر',voice:'Puck',style:'ولد صغير عمره ٨ سنين، نشيط وفرحان'},
   ali:{name:'علي',voice:'Fenrir',style:'ولد صغير عمره ٨ سنين، بيحب اللعب'},
-  adhan:{name:'',cloud:true,voice:'Iapetus',style:'مؤذن بصوت هادئ وجميل من بعيد'}},
+  adhan:{name:'',recording:'Aaqib Azeez'}},
  scenes:[
  {bg:()=>park(1700)+toyCar('car',700,900,.9)+person('omar','boy',{prop:'remote'})+person('ali','boy2'),
   cam:t=>[700,560,1.08],
@@ -21,7 +21,7 @@ Tales.run({
  {bg:()=>park(900),
   cam:t=>[1200,300,1.25-Math.min(t,8)*.02],
   lines:[{w:'n',t:'وَفَجْأَةً… ارْتَفَعَ صَوْتُ الْأَذَانِ مِنَ الْمَسْجِدِ الْقَرِيبِ:'},
-         {w:'n',cap:1,t:'اللَّهُ أَكْبَرُ، اللَّهُ أَكْبَرُ…',after:1.2}],
+         {w:'adhan',cap:1,t:'اللَّهُ أَكْبَرُ، اللَّهُ أَكْبَرُ…',after:1.2}],
   up(t){const g=$('#minGlow');g.setAttribute('opacity',.4+.6*Math.abs(sn(t,2)));g.setAttribute('transform',`scale(${1+(t%1.5)*.2})`);g.style.transformOrigin='0px -470px'}},
  {bg:()=>park(1700)+toyCar('car',760,930,.9)+person('omar','boy',{prop:'remote'})+person('ali','boy2')+thought('th',560,280,`<g transform="translate(-10 120) scale(.3)">${mosque(0,0)}</g>`),
   cam:(t,L)=>cur==='omar'?[520,560,1.2]:cur==='ali'?[980,560,1.2]:[760,520,1.05],

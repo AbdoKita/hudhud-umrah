@@ -86,6 +86,39 @@ window.madinahTrip=(()=>{
  // Rawdah, Zamzam stop, courtyard route and passport stamp.
  const inQibli=()=>free?.trip&&free.key==='qibli'
  const indoors=key=>key==='pillars'||key==='qibli'
+ // The same family, joystick, route arrows and photo viewer as Madinah.
+ const routeQ=[
+  ['plaza',-11,20,-16,26,.31],['rock',-5,14,-11,20,.19],
+  ['arcade',0,10.5,-5,14,0],['chain',15.5,0,8,4,.09],
+  ['hallQ',0,26,8,15,Math.PI],['detailQ',3,-6,3,10,-.28]
+ ]
+ function aqsa(i,point){
+  if(typeof landmarkData==='undefined')return mobile.whenReady(()=>aqsa(i,point))
+  onVisit=true;station=null;slot=1;autoPrayer=autoVerse=false
+  const area=i===5?'qibli':'aqsa'
+  const [,x,z]=routeQ[i]
+  const dest='aq'+i
+  points[dest]=[x,z];photoAt[dest]=routeQ[i][0]
+  if(free?.trip&&free.key===area&&free.trail!=null){
+   free.trail=i;walk(dest)
+  }else enter(area,dest,0,point)
+  saveWalk()
+ }
+ function saveWalk(){
+  if(free?.trail==null)return
+  const {x,z,a,b,trail}=free
+  qudsTrip.checkpoint(trail,{phase:'walk',x,z,a,b})
+ }
+ window.addEventListener('pagehide',saveWalk)
+ function advanceQ(){
+  const i=free.trail
+  if(i<5){aqsa(i+1);return}
+  const box=panel('pause',qudsTrip.title(5),qudsTrip.describe(5),
+   btn('ReadHere',qudsTrip.title(6),()=>qibli(6),true),
+   btn('PrayHere',qudsTrip.title(7),()=>qibli(7),true),
+   btn('Courtyard',L('نرجع للساحات','Back to courtyard'),()=>aqsa(0)))
+  box.classList.add('aqChoices')
+ }
  function qibli(activity,point){
   if(typeof landmarkData==='undefined')return mobile.whenReady(()=>qibli(activity,point))
   const reading=activity===6
@@ -230,7 +263,7 @@ window.madinahTrip=(()=>{
   }else if(i===1)enter('madina','road')
   else enter(i?'souq':'quba',i?'dates':'bricks')
  }
- function enter(key,dest,resumeAt=0){
+ function enter(key,dest,resumeAt=0,point=null){
   if(!onVisit)return
   if(typeof landmarkData==='undefined')return mobile.whenReady(()=>{if(onVisit)enter(key,dest)})
   world??=createWorld()
@@ -244,9 +277,20 @@ window.madinahTrip=(()=>{
   free={key,trip:true,x:inside?-3:0,z:inside?10:yard?17:9,a:0,b:inside?.06:yard?.42:.24,face:Math.PI,y:1.67,fov:65,
    prayerTime:station===1||key==='qibli'?slot:1,walking:false,bricks:0,amount:0,weight:young?2:3,straight:false,drink:0,pageTime:0}
   if(key==='qibli'&&dest==='book')free.x=3
+  const trail=/^aq[0-5]$/.test(dest)
+  if(trail){
+   free.trail=Number(dest.slice(2))
+   const [,,,x,z]=routeQ[free.trail]
+   free.x=x;free.z=z
+   if(point?.phase==='walk'&&Number.isFinite(point.x)&&Number.isFinite(point.z)&&can(point.x,point.z)){
+    free.x=point.x;free.z=point.z
+   }
+  }
   world.set('visit',players[child()].gender,key,child())
   root.classList.toggle('qibliTrip',key==='qibli')
-  root.replaceChildren(btn('Home',t('home'),home),btn('Map',key==='qibli'?L('الأقصى','Al-Aqsa'):L('المحطّات','Stops'),key==='qibli'?()=>{home();qudsTrip.map()}:choose))
+  root.classList.toggle('aqWalk',trail)
+  const inQuds=key==='qibli'||key==='aqsa'
+  root.replaceChildren(btn('Home',t('home'),home),btn('Map',inQuds?L('الأقصى','Al-Aqsa'):L('المحطّات','Stops'),inQuds?()=>{home();qudsTrip.map()}:choose))
   const activity=el('section','mdPanel');activity.id='mdPanel';activity.setAttribute('aria-live','polite')
   root.append(activity)
   if(dest==='resumeRead')read()
@@ -261,6 +305,7 @@ window.madinahTrip=(()=>{
  }
  function stop(){
   if(!onVisit)return
+  saveWalk()
   onVisit=false;route=[];autoVerse=autoPrayer=false
   silence();root.hidden=true;root.replaceChildren()
   if(free?.trip)free=null
@@ -282,6 +327,11 @@ window.madinahTrip=(()=>{
  }
  const points={bricks:[0,2.57],dates:[0,2.63],road:[0,5.44],door:[0,-16.8],garden:[-3,-8.15],book:[3,2.89],water:[3,-1.9],row:[-3,4]}
  function targetName(){
+  if(free.trail!=null){
+   const i=free.trail
+   if(!near)return qudsTrip.title(i)
+   return i===5?L('المصحف والصلاة','Read or pray'):i===4?L('ندخل الجامع القِبلي','Enter Qibli'):L('نروح إلى ','Next · ')+qudsTrip.title(i+1)
+  }
   return {bricks:L('طوب البناء','Bricks'),dates:L('الميزان','Scales'),road:L('نخلّي الطريق آمن','Clear the path'),door:t('doorTarget'),
    garden:L('نكتشف الروضة','Explore the Rawdah'),book:t('book'),water:L('ماء زمزم','Zamzam water'),row:t('row')}[goal]
  }
@@ -295,7 +345,8 @@ window.madinahTrip=(()=>{
   const arrival=el('div','mdArrival');arrival.id='mdArrival'
   const guide=el('div','mdHint');guide.id='mdHint'
   const bird=el('img','');bird.src='guide.svg';bird.alt='هُدهُد'
-  const line=goal==='road'?L('جارنا بيسلّم علينا. نقرّب من الغصن اللي على الطريق.','A neighbor says hello. Find the little branch.'):
+  const line=free.trail!=null?L('اتبع السهام لحدّ علامة الكاميرا','Follow the arrows to the camera') :
+   goal==='road'?L('جارنا بيسلّم علينا. نقرّب من الغصن اللي على الطريق.','A neighbor says hello. Find the little branch.'):
    goal==='door'?L('شايفين القبّة الخضرا؟ ده المسجد النَّبَوي. يلّا نروح للباب.','See the green dome? Let’s go to the door.'):
    goal==='garden'?L(girl()?'إحنا في مُصَلَّى السَّيِّدات. ندوّر على السجّادة الخضرا قُرْب المِنْبَر.':'إحنا في مُصَلَّى الرِّجال. ندوّر على السجّادة الخضرا قُرْب المِنْبَر.',(girl()?'Women’s area':'Men’s area')+' · Look for the green carpet near the pulpit.'):
    goal==='book'?L('نروح لِرَفّ المَصَاحِف، ونختار مُصْحَف.','Find the shelf and choose a Mushaf.'):
@@ -305,13 +356,24 @@ window.madinahTrip=(()=>{
   arrival.append(guide)
   root.append(arrival,btn('Focus','',focus,true))
   faceGoal()
-  say(line)
+  if(free.trail==null)say(line)
+  else{
+   guide.lastChild.textContent=num(free.trail+1)+' / '+num(6)+' · '+qudsTrip.title(free.trail)
+   guide.lastChild.dataset.name=guide.lastChild.textContent
+   guide.lastChild.append(el('small','aqTip',line))
+  }
  }
  function faceGoal(){
   const [x,z]=points[goal];free.a=Math.atan2(x-free.x,free.z-z)
   free.b=free.key==='madina'?.42:indoors(free.key)?.095:.23
+  if(free.key==='aqsa')free.b=.27
  }
  function can(x,z){
+  if(free.key==='aqsa'){
+   if(x< -18||x>18.2||z< -6||z>29||!permitted('aqsa',x,z,1.67))return false
+   if(Math.abs(z-7)<.94&&(Math.abs(x)>6.05||Math.abs(Math.abs(x)-2.28)<.83))return false
+   return true
+  }
   return permitted(free.key,x,z,1.67)&&(!indoors(free.key)||(Math.hypot(x-3,z-1.6)>.94&&Math.hypot(x-5,z-3.55)>1.01&&(free.key==='qibli'||(Math.hypot(x-3,z+3.45)>1.46&&Math.hypot(x+4.5,z+10)>1.89))))
  }
  // Short grid search only on a request to walk together. Avoid the hall columns and book stand.
@@ -354,6 +416,7 @@ window.madinahTrip=(()=>{
  }
  function focus(){
   if(!free?.trip||free.action)return
+  if(near&&free.trail!=null){advanceQ();return}
   if(near){({bricks:build,dates:weigh,road:road,door:door,garden:garden,book:pickBook,water:drink,row:lineUp})[goal]();return}
   if(route.length)route=[]
   else{faceGoal();route=findRoute();if(!route.length)note(L('نقرّب شوية بالعصاية','Move a little closer with the stick'))}
@@ -388,6 +451,16 @@ window.madinahTrip=(()=>{
   arrows(c)
   if(near&&route.length){route=[];c.face=c.a+Math.PI}
   if(lastNear!==near){
+   if(c.trail!=null){
+    const i=c.trail,line=$('mdHint').lastChild
+    line.textContent=line.dataset.name
+    if(near){
+     c.a=routeQ[i][5];c.b=i===5?.095:.375;c.face=Math.PI-c.a
+     line.append(el('small','aqTip',qudsTrip.describe(i)))
+     hudhudLine(qudsTrip.describe(i),840+i)
+     saveWalk()
+    }else line.append(el('small','aqTip',L('اتبع السهام لحدّ علامة الكاميرا','Follow the arrows to the camera')))
+   }
    showPhoto(near?photoAt[goal]:null)
    c.photoPoint=!near&&!!photoAt[goal]
    const b=$('cityFocus')
@@ -398,6 +471,11 @@ window.madinahTrip=(()=>{
    lastNear=near
   }
   if(!near){
+   if(c.key==='aqsa'&&c.trail!=null){
+    const spot=routeQ.find(([id,x,z],i)=>i<5&&i!==c.trail&&Math.hypot(x-c.x,z-c.z)<1.7)
+    const id=spot?.[0]
+    if(id!==root.querySelector('.placeCard')?.dataset.photo)showPhoto(id)
+   }
    const [ax,az]=c.chevrons[0]||points[goal]
    $('cityFocus').lastChild.style.transform='rotate('+(Math.atan2(ax-c.x,c.z-az)-c.a)+'rad)'
   }
@@ -615,5 +693,5 @@ window.madinahTrip=(()=>{
   world.draw(dt,0,0,0,free.walking,0,free)
  }
  document.addEventListener('visibilitychange',()=>{if(document.hidden)clip.pause()})
- return {choose,stop,tick,passport,can,qibli}
+ return {choose,stop,tick,passport,can,qibli,aqsa}
 })()

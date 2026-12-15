@@ -444,7 +444,7 @@ document.title=S.title+' — حكايات هُدهُد'
  try{const r=await fetch('voice/'+S.id+'/en/manifest.json',{cache:'no-store'});museLines=r.ok?await r.json():{}}catch{museLines={}}
  $('#cover').innerHTML=`<h1>${S.title}</h1><h2>${S.sub}</h2><p>${S.len||'حوالي ٣ دقايق'} · من ٤ لـ١٢ سنة</p>
   <div class="row"><button class="big" id="playF">شاهد بالعربية</button><button class="big alt" id="playEN" lang="en">English</button></div>
-  <p class="src">${has?'الصوت العربي من Google AI Studio':'العربية بالنص'} · ${Object.keys(museLines).length?'الراوي الإنجليزي بصوت موسى':'الإنجليزية بالنص'}</p><a class="back" href="index.html">← كل الحكايات</a>`
+  <p class="src">${has?'الصوت العربي من Google AI Studio':'العربية بالنص'} · ${Object.keys(museLines).length?'الراوي الإنجليزي بصوت موسى':'الإنجليزية بالنص'}${S.chars.adhan?.recording&&has?' · الأذان بصوت عاقب عزيز':''}</p><a class="back" href="index.html">← كل الحكايات</a>`
  $('#playF').onclick=()=>start(has?'file':'silent')
  $('#playEN').onclick=()=>start('en')
  $('#pp').onclick=()=>{if(!$('#cover').classList.contains('hidden')||!panel.classList.contains('hidden'))return;paused=!paused;if(paused){pauseAt=performance.now();audio?.pause()}else{t0+=(performance.now()-pauseAt)/1000;if(audio&&!audio.ended)audio.play().catch(()=>{})}$('#pp').textContent=paused?'▶':'❚❚'}

@@ -43,7 +43,15 @@ window.qudsTrip=(()=>{
   for(const b of $('qudsStops').children)b.onclick=()=>go(+b.dataset.stop)
   const more=state.i===6||state.i===7
   $('qudsStart').textContent=more?t('كمّل · ','Resume · ')+title(state.i):rows[state.i]&&!state.done?t('كمّل من ','Continue from ')+title(state.i):t('ابدأ الجولة','Start tour')
-  document.querySelector('.qudsHero').after(activities(),$('qudsStart'))
+  const album=document.createElement('button')
+  album.id='qudsAlbum';album.textContent=t('صور الأقصى الحقيقية','Al-Aqsa photo album')
+  album.onclick=placeCards.aqsaAlbum
+  const quick=document.createElement('button')
+  quick.id='qudsQuick';quick.textContent=t('جولة سريعة مع هُدهُد','Quick guided tour')
+  quick.onclick=()=>guide(0)
+  $('qudsBack').before(album,quick)
+  if(!more&&(!state.i||state.done))$('qudsStart').textContent=t('نمشي سوا في الأقصى','Walk through Al-Aqsa')
+  document.querySelector('.qudsHero').after($('qudsStart'),activities())
   if(more)$('qudsStart').classList.add('qudsResume')
   $('content').scrollTop=0
   $('qudsStart').onclick=()=>go(state.done?0:state.i||0)
@@ -54,13 +62,21 @@ window.qudsTrip=(()=>{
   current.remove();current=null;document.body.classList.remove('inQuds');speak('')
  }
  function go(i,resume=true){
+  if(i>=0&&i<rows.length){
+   if(current)exitTour()
+   madinahTrip.aqsa(i,resume&&state.i===i?state.point:null)
+   return
+  }
+  guide(i,resume)
+ }
+ function guide(i,resume=true){
   if(i===6||i===7){
    if(current)exitTour()
    madinahTrip.qibli(i,resume&&state.i===i?state.point:null)
    return
   }
   if(!rows[i])i=0
-  if(typeof landmarkData==='undefined')return mobile.whenReady(()=>go(i))
+  if(typeof landmarkData==='undefined')return mobile.whenReady(()=>guide(i,resume))
   stop()
   const [area,index]=rows[i]
   visit(area,index,true)
@@ -83,12 +99,13 @@ window.qudsTrip=(()=>{
   $('qudsRead').onclick=()=>{if(!sound)setSound(true);hudhudLine(copy,840+i)}
   $('qudsExit').onclick=exitTour
   $('qudsMenu').onclick=map
-  $('qudsPrev').onclick=()=>go(i-1)
+  $('qudsPrev').onclick=()=>guide(i-1)
   $('qudsNext').onclick=()=>{
-   if(i<5)return go(i+1)
+   if(i<5)return guide(i+1)
    exitTour();finish()
   }
   hudhudLine(copy,840+i)
  }
- return {title,map,go,stop,checkpoint,finish}
+ function describe(i){return rows[i][4+Number(english)]}
+ return {title,map,go,stop,checkpoint,finish,describe}
 })()

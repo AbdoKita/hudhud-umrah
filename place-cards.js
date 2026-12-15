@@ -1,9 +1,20 @@
 // Display local photos on demand. Opening a photo never advances the activity.
 window.placeCards=(()=>{
- const data={...window.placePhotos,...window.umrahPhotos}
+ const jerusalem={}
+ function localPhoto(id,index,title,question){
+  const [,by,license]=photos[index]
+  jerusalem[id]={title,question,by,label:'CC '+license.replace('/',' ').toUpperCase(),src:photoPath(index)}
+ }
+ localPhoto('plaza',13,['ساحات الأقصى','Al-Aqsa courtyards'],['كم قبّة ترى في الصورة؟','How many domes can you see?'])
+ localPhoto('rock',0,['قبّة الصخرة','Dome of the Rock'],['ما لون البلاط تحت القبّة الذهبيّة؟','What colour are the tiles below the golden dome?'])
+ localPhoto('arcade',12,['بائكة في الأقصى','Al-Aqsa arcade'],['تتبّع شكل أحد العقود بعينك.','Trace the curve of an arch with your eyes.'])
+ localPhoto('chain',13,['قبّة السلسلة وقبّة الصخرة','Dome of the Chain and Dome of the Rock'],['أين القبّة الأصغر؟','Can you spot the smaller dome?'])
+ localPhoto('hallQ',1,['داخل الجامع القِبلي','Inside the Qibli prayer hall'],['ابحث عن الزخارف فوقك.','Look for the patterns overhead.'])
+ localPhoto('detailQ',6,['تفاصيل الجامع القِبلي','Qibli prayer hall details'],['أيّ الأشكال تتكرّر في الصورة؟','Which shapes repeat in the photo?'])
+ const data={...window.placePhotos,...window.umrahPhotos,...jerusalem}
  const language=()=>+(document.documentElement.lang==='en')
  const say=(ar,en)=>language()?en:ar
- const src=id=>'photos/places/'+id+'.webp'
+ const src=id=>data[id]?.src||'photos/places/'+id+'.webp'
  // Reserve the photo area before the first bytes arrive, including when the phone rotates.
  const ratios={quba:4/3,courtyard:684/960,dome:1120/672,hall:4/3,shades:1120/586,dates:1080/848,uhud:4/3,
   haram:4/3,kaaba:3/4,maqam:1120/770,sai:1034/960}
@@ -31,7 +42,7 @@ window.placeCards=(()=>{
   return by
  }
  function open(id,album=false){
-  const ids=Object.keys(Object.hasOwn(window.umrahPhotos,id)?window.umrahPhotos:window.placePhotos)
+  const ids=Object.keys(Object.hasOwn(jerusalem,id)?jerusalem:Object.hasOwn(window.umrahPhotos,id)?window.umrahPhotos:window.placePhotos)
   const pic=data[id],lang=language(),idx=ids.indexOf(id)
   const title=make('h2','',pic.title[lang]);title.id='placeName'
   const hint=make('p','placeQuestion',pic.question[lang])
@@ -157,6 +168,6 @@ window.placeCards=(()=>{
   c.photo=id;c.photoLang=language()
   display(document.querySelector('#freeUI .tourInfo'),id)
  }
- return {card,open,umrahStop,explore,active:()=>viewer.open,album:()=>open('quba',true),umrahAlbum:()=>open('haram',true)}
+ return {card,open,umrahStop,explore,active:()=>viewer.open,album:()=>open('quba',true),umrahAlbum:()=>open('haram',true),aqsaAlbum:()=>open('rock',true)}
 })()
 
