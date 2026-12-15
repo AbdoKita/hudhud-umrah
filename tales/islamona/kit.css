@@ -36,6 +36,16 @@ a.big{text-decoration:none;display:inline-block}
 
 .panel{overflow:auto;justify-content:safe center}.panel>*{flex-shrink:0}#cap[lang=en],.bub[lang=en]{font-family:Arial,sans-serif;line-height:1.3}@media(max-height:540px){.panel{gap:7px;padding:9px}.panel h1{font-size:34px}.panel h2{font-size:18px}.panel p{font-size:13px}.big{font-size:16px;padding:6px 16px}}
 :root{color-scheme:only light}
+#svg,#artwork{color-scheme:only light;forced-color-adjust:none;isolation:isolate;mix-blend-mode:normal;pointer-events:none}
+#artwork{position:absolute;inset:0;width:100%;height:100%;background:#9fd8ef}
+#svg.buffered{visibility:hidden}
+@media(prefers-color-scheme:dark){
+ #cap,.bub,.bub.cloud,.quote{color:#fff9e9;background:#102b3c;border-color:#94c5d4}
+ .who{color:#acdcee}
+ .w.on{color:#ffda74}
+ .bub::before,.bub.cloud::before{border-top-color:#102b3c}
+ .bub::after{border-top-color:#94c5d4}
+}
 #svg,.person,.rig,.head,.torso,.upper{opacity:1;fill-opacity:1;stroke-opacity:1}
 .person{stroke-linejoin:round}
 #cap:empty{display:none}

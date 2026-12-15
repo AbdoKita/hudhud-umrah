@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="only light"><title>جرّة الذهب</title></head>
+<body><script src="english.js"></script><script src="kit.js"></script><script>
+const movePart=(id,v)=>$('#'+id)?.setAttribute('transform',v)
+const chat=(t,x=564,y=810)=>{for(const [id,k] of [['kid',1],['dad',0]])pose(id,{x:k?x:1600-x,y,flip:!k,T:t,sc:k?.84:1,talk:talking(id),look:k?-2:2,tilt:(k?-5:4)+3*sn(t,2),armF:talking(id)?-61+12*sn(t,3):-12})}
+const coin=(x,y,r)=>`<g transform="translate(${x} ${y}) scale(${r/30})"><circle r="30" fill="#ffc52b" stroke="#693522" stroke-width="5"/><circle r="21" stroke="#f79215" fill="#ffe25a" stroke-width="4"/><path d="M0 -17L8 -4L16 0L6 6L0 17L-6 6L-16 0L-6 -6Z" fill="#e8941a"/></g>`
+const glints=()=>[[-163,-161],[178,-209],[-83,-331],[80,-351],[184,-100]].map(([x,y])=>`<g transform="translate(${x} ${y})"><path class="spark" d="M0 -34 Q3 -4 23 0Q3 6 0 34 Q-3 4 -23 0Q-3 -3 0 -34" fill="#ffffcc" stroke="#f8b52f" stroke-width="3"/></g>`).join('')
+function shine(t){document.querySelectorAll('.spark').forEach((el,i)=>el.setAttribute('transform',`scale(${.6+.4*sn(t,3,i*2)})`))}
+const jar=()=>`<g stroke="#4e2730" stroke-width="8" stroke-linejoin="round"><path d="M-63 -215C-192 -256 -169 -95 -85 -95M63 -215C192 -256 169 -95 85 -95" stroke="#824229" stroke-width="24" fill="none"/><path d="M-80 -259Q-58 -216 -91 -190Q-161 -86 -66 -5Q0 13 66 -5Q161 -86 91 -190Q58 -216 80 -259" fill="#d86334"/><path d="M-107 -164Q0 -134 107 -164L114 -92Q0 -64 -114 -92Z" fill="#0f8891"/><path d="M-104 -140L-74 -102L-37 -130L0 -97L37 -130L74 -102L104 -140" stroke="#ffe48a" fill="none" stroke-width="12"/><ellipse cy="-258" rx="98" ry="27" fill="#83341c"/>${[-54,46,-7,23,-31].map((x,i)=>coin(x,-267-i%3*16,27)).join('')}<path d="M-98 -265Q0 -220 98 -265V-237Q0 -197 -98 -237Z" fill="#ffac59"/></g>`+glints()
+const book=()=>`<g stroke="#432d34" stroke-width="6" stroke-linejoin="round"><path d="M-173 -99L0 -65L173 -99L191 25L0 55L-191 25Z" fill="#058984"/><path d="M-153 -120Q-60 -132 0 -85Q60 -132 153 -120L177 7Q75 -3 0 37Q-75 -3 -177 7Z" fill="#fff4ca"/><path d="M0 -85V37M-130 -86L-40 -67M-130 -52L-40 -33M44 -55L137 -73M44 -26L137 -45" stroke="#c99569"/></g>`
+const homeG=(ending=false)=>room('#fbe3bc')+windowBox(760,220,310,290,sky()+sun(881,365)+town(921,545,.7))+shelf(353,753)+lamp(1240,486)+rug(800,848,910)+person('kid','boy')+person('dad',ending?'girl':'grandpa')+`<g transform="translate(800 799) scale(.79)">${book()}<g id="token">${coin(0,0,40)}</g></g>`
+const land=()=>sky('#628ec9','#ffdfa2')+sun(1166,223)+smallCloud(357,200,.8)+dunes()+house(449,657,1.16)+palm(1177,746,1.18)+bush(534,721)
+const pairG=()=>land()+person('a','farmer',{prop:null})+person('b','traveller',{prop:null})+`<g transform="translate(804 830) scale(.74)">${jar()}</g>`
+Tales.run({id:'gold',title:'جرّة الذهب',sub:'الأمانة',len:'حوالي دقيقتين',
+chars:{n:{voice:'Sulafat',style:'راوية دافئة للأطفال'},kid:{name:'عمر',voice:'Puck',style:'طفل متحمس'},dad:{name:'جدّي',voice:'Charon',style:'جد ودود'}},
+scenes:[
+{bg:()=>homeG(),cam:()=>[800,531,1.55],up(t){chat(t);movePart('token',`translate(62 ${-50-52*Math.abs(sn(t,2))}) rotate(${t*32})`)},lines:[
+{w:'n',t:'فَتَحَ عُمَرُ كِتَابَ أُخْتِهِ، فَسَقَطَتْ مِنْهُ قِطْعَةُ نُقُودٍ!'},
+{w:'kid',t:'جَدِّي، أَعْطَتْنِي أُخْتِي الْكِتَابَ. فَهَلِ النُّقُودُ لِي أَيْضًا؟'},
+{w:'dad',t:'سَأَحْكِي لَكَ قِصَّةً حَكَاهَا النَّبِيُّ صَلَّى اللهُ عَلَيْهِ وَسَلَّمَ.'}]},
+{bg:()=>land()+`<g transform="translate(801 765) scale(1.1)">${jar()}</g><path id="sand" d="M520 828Q722 489 1080 822" fill="#e9a93e"/>`,cam:t=>[800,541,1.38+.06*sn(t,.5)],up(t){shine(t);movePart('sand',`translate(0 ${164*ease(t/4)})`)},lines:[
+{w:'n',t:'اِشْتَرَى رَجُلٌ مِنْ رَجُلٍ أَرْضًا، فَوَجَدَ فِيهَا جَرَّةً.'},
+{w:'kid',cap:1,t:'وَمَاذَا كَانَ فِي الْجَرَّةِ يَا جَدِّي؟'},
+{w:'dad',cap:1,t:'ذَهَبٌ! فَذَهَبَ الْمُشْتَرِي إِلَى الْبَائِعِ.'}]},
+{bg:pairG,cam:()=>[800,540,1.47],up(t,l){shine(t);for(const [id,x] of [['a',551],['b',1049]])pose(id,{x,y:806,T:t,flip:x>800,look:1,talk:cur==='n'&&l===(x>800?1:0),armF:l===(x>800?1:0)?-63+10*sn(t,3):-8})},lines:[
+{w:'n',t:'أَرَادَ الْمُشْتَرِي أَنْ يَرُدَّ الذَّهَبَ، فَقَدِ اشْتَرَى الْأَرْضَ فَقَطْ.'},
+{w:'n',t:'وَأَرَادَ الْبَائِعُ أَنْ يَأْخُذَهُ الْمُشْتَرِي، فَقَدْ بَاعَهُ الْأَرْضَ بِمَا فِيهَا.'},
+{w:'kid',cap:1,t:'عَجَبًا! كُلُّ وَاحِدٍ مِنْهُمَا يُرِيدُ الذَّهَبَ لِلْآخَرِ!'}]},
+{bg:()=>land()+person('judge','scholar')+`<g id="leftG">${jar()}</g><g id="rightG">${[0,1,2,3,4].map(i=>coin(i*33-65,-Math.sin(i*.77)*48,34)).join('')}</g>`,bounds:[475,1125],cam:()=>[800,520,1.46],up(t){shine(t);pose('judge',{x:800,y:805,T:t,armF:-55+15*sn(t,2),armB:37,talk:cur==='n'});movePart('leftG','translate(590 823) scale(.59)');movePart('rightG',`translate(1010 ${790+6*sn(t,2)})`)},lines:[
+{w:'n',t:'طَلَبَا مِنْ رَجُلٍ أَنْ يَحْكُمَ بَيْنَهُمَا، فَسَأَلَهُمَا عَنْ أَوْلَادِهِمَا.'},
+{w:'n',t:'كَانَ لِأَحَدِهِمَا ابْنٌ، وَلِلْآخَرِ بِنْتٌ. فَاقْتَرَحَ أَنْ يَتَزَوَّجَا.'},
+{w:'dad',cap:1,t:'وَأَشَارَ عَلَيْهِمَا أَنْ يُنْفِقَا مِنَ الذَّهَبِ عَلَى الزَّوْجَيْنِ، وَأَنْ يَتَصَدَّقَا.'}]},
+{bg:()=>homeG(true),cam:()=>[800,573,1.71],up(t){chat(t);pose('dad',{sc:.86,look:1,armF:-67});pose('kid',{armF:-67,look:1});movePart('token',`translate(${-147+314*ease(t/4)} -162)`)},lines:[
+{w:'kid',t:'فَهِمْتُ يَا جَدِّي! سَأَسْأَلُ أُخْتِي عَنِ النُّقُودِ.'},
+{w:'n',t:'كَانَتْ أُخْتُهُ تَبْحَثُ عَنْهَا، فَرَدَّهَا إِلَيْهَا، وَفَرِحَتْ كَثِيرًا.'},
+{w:'kid',t:'حِكَايَةُ جَرَّةٍ، وَحِكَايَةُ قِطْعَةِ نُقُودٍ! كِلْتَاهُمَا عَلَّمَتَنِي الْأَمَانَةَ!'}]}],
+quiz:{q:'لِمَاذَا سَأَلَ عُمَرُ أُخْتَهُ عَنِ النُّقُودِ؟',a:[['لِيَحْفَظَ حَقَّهَا',true],['لِيَشْتَرِيَ جَرَّةً',false]],wrong:'تَذَكَّرْ مَاذَا أَعْطَتْهُ أُخْتُهُ.'},
+quote:'«خُذْ ذَهَبَك مِنِّي، إنَّما اشتَرَيتُ مِنك الأرضَ، ولَم أبتَعْ مِنك الذَّهَبَ»',src:'من حديث أبي هريرة · صحيح مسلم ١٧٢١، وصحيح البخاري ٣٤٧٢',task:'هَلْ عِنْدَكَ شَيْءٌ اسْتَعَرْتَهُ؟ رُدَّهُ إِلَى صَاحِبِهِ بَعْدَ اسْتِعْمَالِهِ.',
+en:["Omar opened his sister's book, and out fell a coin!","Grandpa, my sister gave me the book. Does that mean the coin is mine, too?","Let me tell you a story the Prophet, peace be upon him, told us.","A man bought some land from another man and found a jar there.","What was in the jar, Grandpa?","Gold! The buyer went to see the seller.","The buyer wanted to give the gold back. He had only bought the land.","The seller wanted the buyer to keep it. He had sold the land and everything in it.","Wow! Each of them wanted the other to have the gold!","They asked a man to settle the matter. He asked them about their children.","One had a son, and the other had a daughter. He suggested the two get married.","He advised them to spend some of the gold on the couple and give some to charity.","I get it, Grandpa! I'll ask my sister about the coin.","She had been looking for it! Omar gave it back, and she was delighted.","A story about a jar and a story about a coin! Both taught me to be honest!"]})
+
+</script></body></html>

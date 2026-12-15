@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="only light"><title>غصن الشوك</title></head>
+<body><script src="english.js"></script><script src="kit.js"></script><script>
+const movePart=(id,v)=>$('#'+id)?.setAttribute('transform',v)
+const chat=(t,x=564,y=810)=>{for(const [id,k] of [['kid',1],['dad',0]])pose(id,{x:k?x:1600-x,y,flip:!k,T:t,sc:k?.84:1,talk:talking(id),look:k?-2:2,tilt:(k?-5:4)+3*sn(t,2),armF:talking(id)?-61+12*sn(t,3):-12})}
+const flowers=(x,y,c='#ff9754')=>`<g transform="translate(${x} ${y})" stroke="#365441" stroke-width="4"><path d="M0 0Q-52 -38 -31 -41L-5 -17Q-4 -45 26 -38Q30 -12 0 0" fill="#56ad6f"/>${Array.from({length:6},(_,i)=>`<ellipse transform="translate(0 -57) rotate(${60*i})" cy="-13" ry="15" rx="9" fill="${c}"/>`).join('')}<circle cy="-57" r="11" fill="#ffdb49"/></g>`
+const garden=()=>sky('#5ec8e1','#fff5c7')+sun(1130,193)+smallCloud(475,198,.82)+town(785,645,1.23)+grass(620,'#a1d64b')+fence(50,1530,648)+tree(418,735,1.32)+bush(1190,713,1.15)+bush(320,740,.87)+`<ellipse cx="800" cy="874" rx="570" ry="129" fill="#88c247"/>`+[245,300,365,1149,1217,1285].map((x,i)=>flowers(x,810+i%3*38,i%2?'#ff9c8c':'#fffbe2')).join('')
+const twig=()=>`<g stroke="#472335" stroke-width="5" stroke-linejoin="round">
+<path d="M-178 1L-74 -6L-125 -58L-80 -31L-78 -55L-63 -20L-45 -10L7 -21L-6 -51L28 -25L93 -41L114 -94L110 -46L187 -69L134 -36L166 -25L109 -28L38 -4L72 26L12 1L-69 16L-96 47L-90 18L-178 24Z" fill="#bb6743"/>
+<path d="M180 -67Q187 -118 252 -94Q228 -53 180 -67ZM-116 -50Q-170 -48 -191 -99Q-134 -99 -116 -50" fill="#68ad46"/></g>`
+const wings=()=>`<g fill="#f98a23" stroke="#5d3036" stroke-width="5" stroke-linejoin="round">${[-1,1].map(s=>`<g transform="scale(${s} 1)"><g class="flap"><path d="M0 10C58 67 69 15 41 6C100 -41 24 -87 0 -2Z"/><circle cx="39" cy="-23" r="12" fill="#ffda72"/></g></g>`).join('')}<ellipse rx="6" ry="25" fill="#5d3036"/><path d="M-16 -38L0 -11L16 -38" fill="none"/></g>`
+const fly=t=>{movePart('butter',`translate(${802+56*sn(t,1.2)} ${569+27*sn(t,2)}) scale(.69) rotate(${15*sn(t,3)})`);document.querySelectorAll('.flap').forEach(g=>g.setAttribute('transform',`scale(${.6+.37*sn(t,12)} 1)`))}
+const road=()=>garden()+`<path d="M630 667Q711 708 332 1060L-500 1800H2150L1260 1060Q884 718 964 667Z" fill="#ffe1a2" stroke="#cb9655" stroke-width="7"/><g id="butter">${wings()}</g>`
+const playYard=()=>road()+person('kid','boy2',{robe:'#f08937',robe2:'#dc642f'})+person('dad','father')+toyCar('redCar',800,813,.73)
+const history=()=>sky('#ffbb72','#fff6c1')+sun(1109,360)+smallCloud(683,235,.76)+town(757,612,1.12)+grass(598,'#9cc852')+`<path d="M-600 655H2200V939H-600Z" fill="#f4bb6f" stroke="#a8623d" stroke-width="6"/>`+palm(436,653,.93)+bush(1199,661,.78)+rock(498,926,.45)
+const pathScene=()=>history()+person('man','traveller',{prop:null,robe:'#276a71',robe2:'#174f59'})+`<g id="branch">${twig()}</g>`
+Tales.run({id:'thorn',title:'غصن الشوك',sub:'إماطة الأذى عن الطريق',len:'حوالي دقيقتين',chars:{n:{voice:'Sulafat',style:'راوية رقيقة للأطفال'},kid:{name:'سامي',voice:'Puck',style:'طفل يسأل بحماس'},dad:{name:'أبي',voice:'Charon',style:'أب هادئ'}},
+scenes:[
+{bg:playYard,cam:()=>[800,550,1.52],up(t){fly(t);chat(t);movePart('redCar',`translate(${704+96*ease(t/3)} 826) scale(.76)`)},lines:[
+{w:'n',t:'طَارَتْ فَرَاشَةٌ فَوْقَ رَأْسِ سَامِي، فَتَرَكَ سَيَّارَتَهُ الصَّغِيرَةَ فِي الْمَمَرِّ.'},
+{w:'dad',t:'تَمَهَّلْ يَا سَامِي! مَاذَا لَوْ مَرَّ أَحَدٌ مِنْ هُنَا؟'},
+{w:'kid',t:'يُمْكِنُهُ أَنْ يَمْشِيَ حَوْلَ سَيَّارَتِي، أَلَيْسَ كَذَلِكَ؟'}]},
+{bg:pathScene,bounds:[479,1170],cam:()=>[800,532,1.49],up(t){pose('man',{x:522+163*ease(t/5),y:825,T:t,walk:t<5?.7:0,ph:5*t,look:2,tilt:9});movePart('branch','translate(930 811) scale(.79)')},lines:[
+{w:'dad',cap:1,t:'اِسْمَعْ مَا حَكَاهُ لَنَا رَسُولُ اللهِ صَلَّى اللهُ عَلَيْهِ وَسَلَّمَ.'},
+{w:'n',t:'كَانَ رَجُلٌ يَمْشِي فِي طَرِيقٍ، فَوَجَدَ عَلَيْهِ غُصْنًا فِيهِ شَوْكٌ.'},
+{w:'kid',cap:1,t:'هَلْ تَرَكَهُ فِي مَكَانِهِ وَمَشَى حَوْلَهُ؟'}]},
+{bg:pathScene,bounds:[526,1195],cam:()=>[800,777,1.18],up(t){const p=ease(t/4);pose('man',{x:695+62*p,y:846+74*p,T:t,walk:t<4?.32:0,ph:5*t,look:2,armF:-40,bend:12,tilt:7});movePart('branch',`translate(${927+67*p} ${817+191*p}) scale(.67) rotate(${10*p})`)},lines:[
+{w:'dad',cap:1,t:'لَا، بَلْ أَبْعَدَ الْغُصْنَ عَنِ الطَّرِيقِ.'},
+{w:'n',t:'فَشَكَرَ اللهُ لَهُ هَذَا الْعَمَلَ، وَغَفَرَ لَهُ.'},
+{w:'kid',cap:1,t:'الْآنَ يَسْتَطِيعُ الْجَمِيعُ أَنْ يَمْشُوا بِأَمَانٍ!'}]},
+{bg:playYard,bounds:[375,1195],cam:()=>[800,539,1.48],up(t,l){fly(t);chat(t);const p=l?1:ease(t/3);movePart('redCar',`translate(${796-292*p} 839) scale(.69)`);pose('kid',{x:594+57*p,look:2,armF:-22,tilt:6})},lines:[
+{w:'n',t:'نَظَرَ سَامِي إِلَى سَيَّارَتِهِ، ثُمَّ أَبْعَدَهَا عَنِ الْمَمَرِّ.'},
+{w:'kid',t:'قَدْ لَا يَرَاهَا أَخِي الصَّغِيرُ يَا أَبِي!'},
+{w:'dad',t:'أَحْسَنْتَ! وَإِذَا رَأَيْتَ شَيْئًا حَادًّا، فَلَا تَلْمَسْهُ. اُطْلُبْ مُسَاعَدَةَ شَخْصٍ كَبِيرٍ.'}]},
+{bg:()=>road()+person('kid','boy2',{robe:'#f08937',robe2:'#dc642f'})+person('bro','boy')+toyCar('redCar',450,837,.69),bounds:[354,1150],cam:()=>[800,565,1.67],up(t){fly(t);movePart('redCar','translate(477 839) scale(.62)');pose('kid',{x:611,y:815,sc:.87,T:t,talk:talking('kid'),armF:-72,look:2});pose('bro',{x:1050-110*ease(t/6),y:837,sc:.63,T:t,walk:t<6?.9:0,ph:7*t,flip:true,look:-2,armF:-26})},lines:[
+{w:'n',t:'وَبَعْدَ قَلِيلٍ، مَرَّ أَخُوهُ الصَّغِيرُ وَهُوَ يَنْظُرُ إِلَى الْفَرَاشَةِ!'},
+{w:'kid',t:'أَرَأَيْتَ يَا أَبِي؟ لَمْ يَنْظُرْ إِلَى الْأَرْضِ مَرَّةً وَاحِدَةً!'},
+{w:'n',t:'خُطْوَةٌ صَغِيرَةٌ مِنْ سَامِي جَعَلَتِ الطَّرِيقَ أَكْثَرَ أَمَانًا لِأَخِيهِ.'}]}],
+quiz:{q:'مَاذَا تَفْعَلُ إِذَا رَأَيْتَ شَيْئًا حَادًّا فِي الْمَمَرِّ؟',a:[['أَلْتَقِطُهُ بِيَدِي',false],['أَبْتَعِدُ وَأُخْبِرُ شَخْصًا كَبِيرًا',true]],wrong:'اِحْمِ يَدَيْكَ، مَنْ يَسْتَطِيعُ مُسَاعَدَتَكَ؟'},
+quote:'«بينَما رَجُلٌ يَمشي بطَريقٍ وجَدَ غُصنَ شَوكٍ على الطَّريقِ، فأخَّرَه فشَكَرَ اللهُ له فغَفَرَ له»',src:'صحيح مسلم ١٩١٤، وصحيح البخاري ٦٥٢',task:'جَرِّبْ بَعْدَ اللَّعِبِ أَنْ تُعِيدَ أَلْعَابَكَ إِلَى مَكَانِهَا وَتَتْرُكَ الْمَمَرَّ خَالِيًا.',
+en:["A butterfly flew over Sami's head. He left his toy car right in the middle of the path.","Hold on, Sami! What if somebody walks this way?","They can just walk around my car, can't they?","Listen to this story the Messenger of Allah, peace be upon him, told us.","A man was walking down a road when he came across a thorny branch.","Did he leave it there and walk around it?","No. He moved the branch out of the way.","Allah appreciated what he did and forgave him.","Now everyone can walk safely!","Sami looked at his toy car and moved it off the path.","My little brother might not see it, Dad!","Well done! And if you see something sharp, don't touch it. Ask a grown-up for help.","A little later, his brother came along, looking up at the butterfly!","Did you see that, Dad? He didn't look down once!","One small thing Sami did made the path safer for his brother."]})
+
+</script></body></html>

@@ -206,6 +206,68 @@ function now(){return (paused?pauseAt:performance.now())/1000-t0}
 const ease=k=>k<0?0:k>1?1:1-(1-k)**3
 function since(){return now()-lineStart}
 const stage=$('#stage'),svg=$('#svg')
+// Some mobile dark modes recolor each inline SVG fill independently.
+// Keep the live SVG for animation and bubble geometry, and present the
+// whole illustration as one opaque image, separate from accessible text.
+const artwork=(()=>{
+ const screen=matchMedia('(prefers-color-scheme:dark), (forced-colors:active), (pointer:coarse)')
+ const canvas=document.createElement('canvas')
+ canvas.id='artwork'
+ canvas.setAttribute('aria-hidden','true')
+ canvas.hidden=true
+ svg.after(canvas)
+ let context,pending=false,failed=false,last=-Infinity,previous='',generation=0
+ function reset(){
+  generation++
+  previous=''
+  last=-Infinity
+  canvas.hidden=true
+  svg.classList.remove('buffered')
+ }
+ function paint(){
+  if(!screen.matches||failed){
+   if(!canvas.hidden)reset()
+   return
+  }
+  const stamp=performance.now()
+  if(pending||(!paused&&stamp-last<31))return
+  const w=stage.clientWidth,h=stage.clientHeight
+  if(!w||!h)return
+  const ratio=Math.min(devicePixelRatio||1,2,Math.sqrt(2200000/(w*h)))
+  const width=Math.round(w*ratio),height=Math.round(h*ratio)
+  const key=[width,height,sc,li,now()].join('/')
+  if(key===previous)return
+  const version=generation
+  last=stamp
+  previous=key
+  pending=true
+  let src
+  function release(){pending=false;if(src)URL.revokeObjectURL(src)}
+  function fallback(){release();if(version===generation){failed=true;reset()}}
+  try{
+   context??=canvas.getContext('2d',{alpha:false})
+   if(!context)return fallback()
+   const data='<svg xmlns="http://www.w3.org/2000/svg" width="'+width+'" height="'+height+'" viewBox="'+svg.getAttribute('viewBox')+'" preserveAspectRatio="xMidYMid slice" style="color-scheme:only light"><style>.person{stroke-linejoin:round}</style>'+cam.innerHTML+'</svg>'
+   src=URL.createObjectURL(new Blob([data],{type:'image/svg+xml'}))
+   const frameImage=new Image()
+   frameImage.onerror=fallback
+   frameImage.onload=()=>{
+    if(version!==generation)return release()
+    try{
+     if(canvas.width!==width||canvas.height!==height){canvas.width=width;canvas.height=height}
+     context.fillStyle='#9fd8ef'
+     context.fillRect(0,0,width,height)
+     context.drawImage(frameImage,0,0,width,height)
+     canvas.hidden=false
+     svg.classList.add('buffered')
+     release()
+    }catch{fallback()}
+   }
+   frameImage.src=src
+  }catch{fallback()}
+ }
+ return {paint,reset}
+})()
 let actors=[]
 const clamp=(v,min,max)=>Math.max(min,Math.min(max,v))
 function frameScene(s,t){
@@ -232,6 +294,10 @@ function frameScene(s,t){
   if($('#bigC'))right=Math.max(right,1210)
   if($('#rg'))left=Math.min(left,210)
   if($('#tentSign'))right=Math.max(right,1350)
+  if(s.bounds){
+   left=Math.min(left,s.bounds[0])
+   right=Math.max(right,s.bounds[1])
+  }
   const portrait=w<h
   const gutter=Math.min(20,w*.035)
   const safeTop=Math.min(h*.43,Math.max(110,h*.28)),floor=h-(portrait?h*.15:8)
@@ -259,10 +325,12 @@ function frame(){
  document.querySelectorAll('.star').forEach(c=>c.setAttribute('opacity',.5+.5*Math.sin(t*2+ +c.dataset.i)))
  s.up&&s.up(t,li)
  frameScene(s,t)
+ artwork.paint()
  placeBubble()
  raf=requestAnimationFrame(frame)
 }
 function loadScene(i){
+ artwork.reset()
  sc=i;li=0;shownAt=[];sky.n=0;cam.innerHTML=STORY.scenes[i].bg();for(const k in st)delete st[k];t0=performance.now()/1000
  actors=Array.from(cam.querySelectorAll('.person'))
  if(STORY.id==='rain'){
@@ -276,7 +344,8 @@ function loadScene(i){
 }
 function words(t){return t.split(/\s+/).map(w=>`<span class="w">${w}</span>`).join(' ')}
 function lineId(){return `${sc+1}-${li+1}`}
-let ws=[],hlTok=0,runId=0,muted=false,utterance=null,watchdog=0
+let ws=[],hlTok=0,runId=0,muted=false
+let museLines={}
 function playLine(){
  if(paused){timer=setTimeout(playLine,120);return}
  const token=runId,s=STORY.scenes[sc],raw=s.lines[li],L=raw&&mode==='en'?{...raw,t:raw.en}:raw
@@ -291,21 +360,29 @@ function playLine(){
  const lens=ws.map(w=>.28+w.textContent.replace(/[ً-ْٰـ]/g,'').length*.075)
  let est=lens.reduce((a,b)=>a+b,0)+.4
  let done=false
- const fin=()=>{if(done||token!==runId)return;done=true;clearTimeout(watchdog);utterance=null;hlTok++;ws.forEach(w=>w.classList.remove('on'));cur=null;timer=setTimeout(()=>{li++;playLine()},L.after!=null?L.after*1000:650)}
+ const fin=()=>{if(done||token!==runId)return;done=true;hlTok++;ws.forEach(w=>w.classList.remove('on'));cur=null;timer=setTimeout(()=>{li++;playLine()},L.after!=null?L.after*1000:650)}
  const startHL=dur=>{const tok=++hlTok,tot=lens.reduce((a,b)=>a+b,0),cum=[];let a=0;lens.forEach(l=>{cum.push(a/tot);a+=l});let el=0,last=performance.now()
   const hl=()=>{if(tok!==hlTok)return;const n=performance.now();if(!paused)el+=(n-last)/1000;last=n;const e=el/dur;let k=0;for(let i=0;i<cum.length;i++)if(e>=cum[i])k=i;ws.forEach((w,i)=>w.classList.toggle('on',i===k&&e<1));requestAnimationFrame(hl)};hl()}
  const id=lineId(),M=MANI&&MANI[id]
- if(mode==='file'&&M){audio=new Audio(`voice/${STORY.id}/${M.file}`);audio.muted=muted;audio.onloadedmetadata=()=>startHL(audio.duration);audio.onended=fin;audio.onerror=()=>{startHL(est);timer=setTimeout(fin,est*1000)};audio.play().catch(()=>{startHL(est);timer=setTimeout(fin,est*1000)})}
- else if(mode==='en'&&!muted&&'speechSynthesis' in window&&!/[﴿﴾]/.test(L.t)){
-  startHL(est)
-  const u=utterance=new SpeechSynthesisUtterance(L.t)
-  u.lang='en-US';u.rate=.94
-  u.voice=speechSynthesis.getVoices().find(v=>/^en[-_]US/i.test(v.lang)&&v.localService)||null
-  u.onend=fin;u.onerror=()=>{if(token===runId&&!done)timer=setTimeout(fin,est*1000)}
-  speechSynthesis.speak(u)
-  function check(){if(token!==runId||done)return;if(paused||speechSynthesis.speaking)watchdog=setTimeout(check,1000);else fin()}
-  watchdog=setTimeout(check,(est*2+3)*1000)
+ if(mode==='en'){
+  const clip=museLines[id]
+  let failed=false
+  const captions=()=>{
+   if(failed||done||token!==runId)return
+   failed=true
+   startHL(est)
+   timer=setTimeout(fin,est*1000)
+  }
+  if(!clip||clip.text!==L.t||/[﴿﴾]/.test(L.t))return captions()
+  const a=audio=new Audio('voice/'+STORY.id+'/en/'+clip.file)
+  a.muted=muted
+  a.onloadedmetadata=()=>{if(!failed&&token===runId)startHL(a.duration)}
+  a.onended=fin
+  a.onerror=captions
+  a.play().catch(()=>{if(!paused&&token===runId)captions()})
+  return
  }
+ if(mode==='file'&&M){audio=new Audio(`voice/${STORY.id}/${M.file}`);audio.muted=muted;audio.onloadedmetadata=()=>startHL(audio.duration);audio.onended=fin;audio.onerror=()=>{startHL(est);timer=setTimeout(fin,est*1000)};audio.play().catch(()=>{startHL(est);timer=setTimeout(fin,est*1000)})}
  else{startHL(est);timer=setTimeout(fin,est*1000)}
 }
 function placeBubble(){
@@ -337,13 +414,14 @@ function finale(){
 }
 function start(m){
  stopAll();mode=m;$('#cover').classList.add('hidden');panel.classList.add('hidden');paused=false;$('#pp').textContent='❚❚'
- clearTimeout(timer);hlTok++;if('speechSynthesis' in window)speechSynthesis.cancel();if(audio){audio.pause();audio=null}
+ clearTimeout(timer);hlTok++;if(audio){audio.pause();audio=null}
  cancelAnimationFrame(raf);loadScene(0);frame()
 }
 function stopAll(){
- runId++;clearTimeout(timer);clearTimeout(watchdog);hlTok++
+ artwork.reset()
+ runId++;clearTimeout(timer);hlTok++
  if(audio){audio.onended=audio.onerror=audio.onloadedmetadata=null;audio.pause();audio=null}
- window.speechSynthesis?.cancel();utterance=null;cancelAnimationFrame(raf)
+ window.speechSynthesis?.cancel();cancelAnimationFrame(raf)
 }
 const Tales={async run(S){
  STORY=S
@@ -357,19 +435,19 @@ const Tales={async run(S){
  mute.onclick=()=>{
   muted=!muted;paint();try{sessionStorage.setItem('tales.muted',muted?'1':'0')}catch{}
   if(audio)audio.muted=muted
-  if(mode==='en'&&cur&&!paused){runId++;clearTimeout(timer);clearTimeout(watchdog);speechSynthesis.cancel();playLine()}
  }
  window.addEventListener('pagehide',()=>$('#close').click())
  document.addEventListener('visibilitychange',()=>{if(document.hidden&&!paused&&$('#cover').classList.contains('hidden')&&panel.classList.contains('hidden'))$('#pp').click()})
 document.title=S.title+' — حكايات هُدهُد'
  try{const r=await fetch(`voice/${S.id}/manifest.json`,{cache:'no-store'});if(r.ok)MANI=await r.json()}catch(e){}
  const has=MANI&&Object.keys(MANI).length
+ try{const r=await fetch('voice/'+S.id+'/en/manifest.json',{cache:'no-store'});museLines=r.ok?await r.json():{}}catch{museLines={}}
  $('#cover').innerHTML=`<h1>${S.title}</h1><h2>${S.sub}</h2><p>${S.len||'حوالي ٣ دقايق'} · من ٤ لـ١٢ سنة</p>
   <div class="row"><button class="big" id="playF">شاهد بالعربية</button><button class="big alt" id="playEN" lang="en">English</button></div>
-  <p class="src">الصوت العربي من Google AI Studio · الراوي الإنجليزي بصوت الجهاز</p><a class="back" href="index.html">← كل الحكايات</a>`
+  <p class="src">${has?'الصوت العربي من Google AI Studio':'العربية بالنص'} · ${Object.keys(museLines).length?'الراوي الإنجليزي بصوت موسى':'الإنجليزية بالنص'}</p><a class="back" href="index.html">← كل الحكايات</a>`
  $('#playF').onclick=()=>start(has?'file':'silent')
  $('#playEN').onclick=()=>start('en')
- $('#pp').onclick=()=>{if(!$('#cover').classList.contains('hidden')||!panel.classList.contains('hidden'))return;paused=!paused;if(paused){pauseAt=performance.now();window.speechSynthesis?.pause?.();audio?.pause()}else{t0+=(performance.now()-pauseAt)/1000;window.speechSynthesis?.resume?.();if(audio&&!audio.ended)audio.play().catch(()=>{})}$('#pp').textContent=paused?'▶':'❚❚'}
+ $('#pp').onclick=()=>{if(!$('#cover').classList.contains('hidden')||!panel.classList.contains('hidden'))return;paused=!paused;if(paused){pauseAt=performance.now();audio?.pause()}else{t0+=(performance.now()-pauseAt)/1000;if(audio&&!audio.ended)audio.play().catch(()=>{})}$('#pp').textContent=paused?'▶':'❚❚'}
  $('#close').onclick=()=>{stopAll();cap.innerHTML='';bubs.innerHTML='';panel.classList.add('hidden');$('#cover').classList.remove('hidden')}
  cam.innerHTML=S.scenes[0].bg();S.scenes[0].up&&S.scenes[0].up(0,0)
  window.__tales={S,jump(i){stopAll();$('#cover').classList.add('hidden');panel.classList.add('hidden');mode='silent';loadScene(i);frame()},get s(){return{sc,li,cur}}}

@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="only light"><title>الكلب العطشان</title></head>
+<body><script src="english.js"></script><script src="kit.js"></script><script>
+const movePart=(id,v)=>$('#'+id)?.setAttribute('transform',v)
+const chat=(t,x=564,y=810)=>{for(const [id,k] of [['kid',1],['dad',0]])pose(id,{x:k?x:1600-x,y,flip:!k,T:t,sc:k?.84:1,talk:talking(id),look:k?-2:2,tilt:(k?-5:4)+3*sn(t,2),armF:talking(id)?-61+12*sn(t,3):-12})}
+const flowers=(x,y,c='#ff9754')=>`<g transform="translate(${x} ${y})" stroke="#365441" stroke-width="4"><path d="M0 0Q-52 -38 -31 -41L-5 -17Q-4 -45 26 -38Q30 -12 0 0" fill="#56ad6f"/>${Array.from({length:6},(_,i)=>`<ellipse transform="translate(0 -57) rotate(${60*i})" cy="-13" ry="15" rx="9" fill="${c}"/>`).join('')}<circle cy="-57" r="11" fill="#ffdb49"/></g>`
+const garden=()=>sky('#5ec8e1','#fff5c7')+sun(1130,193)+smallCloud(475,198,.82)+town(785,645,1.23)+grass(620,'#a1d64b')+fence(50,1530,648)+tree(418,735,1.32)+bush(1190,713,1.15)+bush(320,740,.87)+`<ellipse cx="800" cy="874" rx="570" ry="129" fill="#88c247"/>`+[305,375,452,1149,1217,1285].map((x,i)=>flowers(x,810+i%3*38,i%2?'#ff9c8c':'#fffbe2')).join('')
+const pup=()=>`<g stroke="#432934" stroke-width="6" stroke-linejoin="round" fill="#d88338">
+<ellipse cx="-22" cy="1" rx="147" ry="16" fill="#ac5d38" opacity=".28" stroke="none"/>
+<path id="wag" d="M-79 -68Q-164 -58 -157 -143Q-121 -100 -83 -108Z" fill="#fff1c7"/>
+<path d="M-110 -16Q-135 -105 -67 -124L30 -155L61 -84L57 -24Q91 -21 78 0H17L8 -35H-51Q-27 -27 -34 0H-112Q-125 -6 -110 -16"/>
+<path d="M-8 -95Q34 -135 42 -81L34 -22Q64 -19 51 0H-4Z" fill="#fff1c7"/>
+<g id="snout"><path d="M-37 -154Q-36 -241 56 -212Q116 -198 95 -132Q97 -88 26 -84Q-41 -85 -37 -154"/>
+<path d="M-6 -200Q-27 -224 -66 -176Q-99 -128 -44 -120Q-21 -116 -6 -200" fill="#91432f"/>
+<path d="M31 -202Q63 -212 62 -152Q115 -163 114 -130Q109 -90 36 -105Q-7 -118 31 -161Z" fill="#fff1c7" stroke="none"/>
+<path d="M45 -121Q68 -123 79 -122L77 -93C75 -68 43 -71 45 -100Z" fill="#fa7789"/>
+<path d="M39 -127Q57 -113 80 -126Q122 -108 117 -149Q90 -177 78 -140L80 -126" fill="#fff1c7"/>
+<path d="M73 -150Q90 -165 103 -151Q105 -138 83 -136Z" fill="#352638"/>
+${[17,78].map(x=>`<ellipse cx="${x}" cy="-166" rx="9" ry="13" fill="#281b29"/><circle cx="${x+3}" cy="-171" r="4" fill="white" stroke="none"/>`).join('')}</g></g>`
+const bowl=full=>`<g stroke="#432934" stroke-width="6"><path d="M-103 0Q-95 70 -47 70H47Q95 70 103 0Z" fill="#e86242"/><path d="M-85 33Q0 68 85 33" stroke="#ffc662" fill="none" stroke-width="11"/><ellipse rx="103" ry="22" fill="${full?'#42cce6':'#a23d30'}"/>${full?'<ellipse id="rip" rx="57" ry="10" fill="none" stroke="white" stroke-width="4"/>':''}</g>`
+const bird=()=>`<g stroke="#432934" stroke-width="5" stroke-linejoin="round"><path d="M-6 0V-28M12 0V-22"/><path d="M-30 -35L-69 -63L-38 -56Q-25 -89 11 -80Q62 -76 39 -34Q18 6 -30 -35Z" fill="#ffc132"/><path d="M36 -58L62 -49L37 -42Z" fill="#ff6e44"/><path d="M0 -46Q-31 -67 -45 -37Q-15 -9 0 -46Z" fill="#de7634"/><circle cx="20" cy="-61" r="5"/></g>`
+const court=full=>garden()+person('kid','boy2')+person('dad','father')+`<g transform="translate(810 794) scale(.77)">${bowl(full)}</g><g id="bird">${bird()}</g>`
+function yardMove(t,l,full){chat(t);movePart('bird',`translate(${full?738:688} ${(full?789:819)-Math.max(0,sn(t,4))*22}) rotate(${full?18+18*sn(t,4):-8}) scale(.89)`);movePart('rip',`scale(${.8+.35*sn(t,4)})`)}
+const desert=()=>sky('#64c9e9','#fff0bc')+sun(1070,250)+dunes()+palm(377,716,.92)+rock(1190,756,.65)
+const well=()=>`<g transform="translate(956 772)" stroke="#543333" stroke-width="7" stroke-linejoin="round"><path d="M-117 -103V-369H117V-103" fill="none" stroke="#854530" stroke-width="19"/><path d="M-164 -352L0 -427L164 -352V-331H-164Z" fill="#d95d3f"/><path d="M0 -332V-126" stroke-width="9"/><circle cy="-326" r="28" fill="#f5b140"/><path d="M-151 -124V0Q-10 46 151 0V-124Z" fill="#ffdf9b"/><path d="M-151 -65Q0 -26 151 -65M-66 -100V-51M82 -100V-51M0 -48V17" fill="none"/><ellipse cy="-129" rx="158" ry="39" fill="#735042"/><ellipse cy="-121" rx="132" ry="24" fill="#34344a"/></g>`
+function wag(t,drink){movePart('wag',`rotate(${(drink?22:8)*sn(t,6)} -83 -83)`);movePart('snout',`rotate(${drink?23+7*sn(t,3):4*sn(t,4)} 0 -87)`)}
+const closePup=d=>desert()+`<g transform="translate(700 748) scale(1.41)">${pup()}</g>`+(d?`<g transform="translate(921 660)" stroke="#482a25" stroke-width="7"><path d="M-125 0H22V55Q158 51 132 126H-125Z" fill="#915035"/><ellipse cx="-51" rx="74" ry="20" fill="#48ccf1"/><ellipse id="rip" cx="-51" rx="39" ry="9" fill="none" stroke="white" stroke-width="4"/><path d="M-113 93H88" stroke="#efaf5f" stroke-dasharray="11 8"/></g>`:rock(978,727,.6))
+Tales.run({id:'dog',title:'الكلب العطشان',sub:'الرحمة بالحيوان',len:'حوالي دقيقتين',
+ chars:{n:{voice:'Sulafat',style:'راوية دافئة للأطفال'},kid:{name:'ياسر',voice:'Puck',style:'طفل فضولي'},dad:{name:'أبي',voice:'Charon',style:'أب حنون'}},
+ scenes:[
+ {bg:()=>court(false),cam:()=>[800,543,1.55],up:(t,l)=>yardMove(t,l,false),lines:[
+ {w:'n',t:'نَقْرَةٌ، ثُمَّ نَقْرَةٌ! مَا هَذَا الصَّوْتُ عِنْدَ طَبَقِ الْمَاءِ فِي الْحَدِيقَةِ؟'},
+ {w:'kid',t:'أَبِي، انْظُرْ! عُصْفُورٌ صَغِيرٌ، وَالطَّبَقُ فَارِغٌ!'},
+ {w:'dad',t:'هَيَّا نَمْلَؤُهُ. أَتَعْرِفُ حِكَايَةَ الْكَلْبِ الْعَطْشَانِ؟'}]},
+ {bg:()=>desert()+well()+person('walker','traveller',{prop:null}),bounds:[438,1133],cam:()=>[794,504,1.35],up(t){pose('walker',{x:537+120*ease(t/6),y:800,walk:t<6?.7:0,ph:6*t,T:t,look:2,tilt:8})},lines:[
+ {w:'n',t:'حَكَى لَنَا رَسُولُ اللهِ صَلَّى اللهُ عَلَيْهِ وَسَلَّمَ قِصَّةَ رَجُلٍ كَانَ يَمْشِي فِي الطَّرِيقِ.'},
+ {w:'n',t:'اِشْتَدَّ بِهِ الْعَطَشُ، فَوَجَدَ بِئْرًا.'},
+ {w:'n',t:'نَزَلَ الرَّجُلُ فِيهَا فَشَرِبَ، ثُمَّ خَرَجَ.'}]},
+ {bg:()=>closePup(false),cam:t=>[800,534,1.23+.05*sn(t,.42)],up:t=>wag(t,false),lines:[
+ {w:'n',t:'وَإِذَا بِكَلْبٍ يَلْهَثُ، وَيَأْكُلُ التُّرَابَ النَّدِيَّ مِنْ شِدَّةِ الْعَطَشِ.'},
+ {w:'kid',cap:1,t:'أَكَانَ عَطْشَانَ مِثْلَ الرَّجُلِ يَا أَبِي؟'},
+ {w:'dad',cap:1,t:'نَعَمْ، وَقَدْ تَذَكَّرَ الرَّجُلُ عَطَشَهُ.'}]},
+ {bg:()=>closePup(true),cam:()=>[800,534,1.22],up(t,l){wag(t,l>0);movePart('rip',`translate(0 ${4*sn(t,5)})`)},lines:[
+ {w:'n',t:'فَمَلَأَ خُفَّهُ مَاءً، وَأَمْسَكَهُ بِفَمِهِ، ثُمَّ صَعِدَ.'},
+ {w:'n',t:'وَسَقَى الْكَلْبَ، فَشَكَرَ اللهُ لَهُ وَغَفَرَ لَهُ.'},
+ {w:'kid',cap:1,t:'وَهَلْ لَنَا أَجْرٌ إِذَا سَقَيْنَا هَذَا الْعُصْفُورَ؟'}]},
+ {bg:()=>court(true),cam:()=>[800,548,1.58],up:(t,l)=>yardMove(t,l,true),lines:[
+ {w:'dad',t:'نَعَمْ يَا يَاسِرُ، نَرْجُو مِنَ اللهِ الْأَجْرَ عَلَى الرِّفْقِ بِالْحَيَوَانِ.'},
+ {w:'n',t:'وَضَعَ يَاسِرٌ طَبَقًا صَغِيرًا فِيهِ مَاءٌ نَظِيفٌ فِي الظِّلِّ، ثُمَّ ابْتَعَدَ.'},
+ {w:'kid',t:'هَا هُوَ يَشْرَبُ! سَأُغَيِّرُ الْمَاءَ كُلَّ صَبَاحٍ مَعَ أَبِي.'}]},
+ {bg:()=>garden()+`<g transform="translate(820 671) scale(1.85)">${bowl(true)}<g id="bird">${bird()}</g>${[-1,1].map(s=>`<g transform="scale(${s} 1)"><path class="drop" d="M88 -44Q64 -69 101 -94Q118 -60 88 -44" fill="#57dbf6" stroke="#25517c" stroke-width="3"/></g>`).join('')}</g>`,cam:()=>[800,550,1.35],up(t){movePart('bird',`translate(-32 ${-10*Math.abs(sn(t,4))}) rotate(${20+21*sn(t,4)})`);movePart('rip',`scale(${1+.42*sn(t,4)})`);document.querySelectorAll('.drop').forEach(el=>el.setAttribute('transform',`translate(0 ${18*sn(t,4)})`))},lines:[
+ {w:'n',t:'نَقْرَةٌ، ثُمَّ نَقْرَةٌ! هَذِهِ الْمَرَّةَ تَطَايَرَ الْمَاءُ!'},
+ {w:'kid',cap:1,t:'أَبِي، لَقَدْ حَوَّلَ طَبَقَنَا إِلَى بُحَيْرَةٍ صَغِيرَةٍ!'},
+ {w:'n',t:'مَا أَجْمَلَ أَنْ نَرْحَمَ كُلَّ مَخْلُوقٍ حَيٍّ!'}]}],
+ quiz:{q:'رَأَيْتَ عُصْفُورًا عَطْشَانَ، مَاذَا تَفْعَلُ؟',a:[['أُطَارِدُهُ لِأُمْسِكَهُ',false],['أَضَعُ لَهُ مَاءً نَظِيفًا وَأَبْتَعِدُ',true]],wrong:'كَيْفَ يَشْرَبُ وَهُوَ خَائِفٌ؟'},
+ quote:'«في كُلِّ كَبِدٍ رَطبةٍ أجرٌ»',src:'من حديث أبي هريرة · صحيح البخاري ٢٣٦٣، وصحيح مسلم ٢٢٤٤',task:'ضَعْ مَعَ أَهْلِكَ طَبَقًا ضَحْلًا لِلطُّيُورِ، وَاغْسِلْهُ وَغَيِّرِ الْمَاءَ كُلَّ يَوْمٍ.',
+ en:["Tap, tap! Who's tapping on the water dish in the garden?","Dad, look! A little sparrow! And the dish is empty!","Let's fill it. Have you heard the story of the thirsty dog?","The Messenger of Allah, peace be upon him, told us about a man walking along a road.","He was very thirsty. Then he found a well.","He climbed down, drank some water and climbed back up.","There was a dog, panting and eating damp earth because it was so thirsty.","Was the dog as thirsty as the man, Dad?","Yes. And the man remembered how thirsty he'd been.","He filled his leather shoe with water, held it in his mouth and climbed up.","He gave the dog a drink. Allah appreciated his kindness and forgave him.","Will we get a reward for giving this sparrow a drink, too?","Yes, Yasir. We hope Allah will reward us for being kind to animals.","Yasir set a little dish of clean water in the shade and stepped away.","Look, he's drinking! I'll change the water with Dad every morning.","Tap, tap! This time, water went flying!","Dad! He's turned our dish into a tiny lake!","How wonderful it is to be kind to every living creature!"]})
+
+</script></body></html>
