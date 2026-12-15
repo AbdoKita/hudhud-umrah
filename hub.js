@@ -5,7 +5,7 @@ window.homeHub=(()=>{
  const homePage=$('home'),hub=document.createElement('div'),C=hubCopy
  const ids=['umrah','prayer','prophets','madinah','aqsa','seerah','hijra','akhlaq']
  const available=ids.filter(worldEnabled)
- const text=k=>L(C[k]),worldName=k=>L(C.worldsList[ids.indexOf(k)]),number=n=>english?String(n):digits(n)
+ const text=k=>k==='tales'?(english?'Stories':'الحدوتة'):L(C[k]),worldName=k=>L(C.worldsList[ids.indexOf(k)]),number=n=>english?String(n):digits(n)
  const memory='fitra.home.1',get=k=>{try{return JSON.parse(localStorage.getItem(k))||{}}catch{return {}}}
  const data=get(memory)
  let session=0
@@ -44,6 +44,7 @@ window.homeHub=(()=>{
  const total=()=>available.reduce((s,id)=>s+gameFor(id).summary().stars,0)
  const streak=()=>Math.max(...available.map(id=>gameFor(id)?.streak()||0))
  const emblems={
+ tales:'M12 6Q8 3 2 5V19Q8 17 12 20Q16 17 22 19V5Q16 3 12 6V20M5 9L9 10M15 10L19 9M5 13L9 14M15 14L19 13',
  worlds:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M2 12h20M12 2q-9 10 0 20 9-10 0-20Z',
  discover:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M16.8 7.2l-2.9 6.7-6.7 2.9 2.9-6.7Z',
  passport:'M5 2h13a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2Zm10.7 8a3.8 3.8 0 1 1-7.6 0 3.8 3.8 0 1 1 7.6 0ZM9 10h6m-7 7h8',
@@ -54,7 +55,7 @@ window.homeHub=(()=>{
  }
  const svg=k=>emblems[k]?'<svg aria-hidden="true" viewBox="0 0 24 24" fill="'+(k==='star'?'#ffcd35':'none')+'" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2">'+ '<path d="'+emblems[k]+'"/></svg>':icon(k)
  const button=(id,key,ico,kind='ui-secondary')=>'<button id="'+id+'" class="ui-btn '+kind+'">'+svg(ico)+text(key)+'</button>'
- const heading=['worlds','discover','passport','adult']
+ const heading=['worlds','tales','discover','passport','adult']
  const installBox=$('installBox')
  hub.id='hub';homePage.append(hub);homePage.classList.add('hubMode')
  const currentName=()=>playerChoice.current()
@@ -92,6 +93,11 @@ window.homeHub=(()=>{
    restoreName=setTimeout(()=>{greet.classList.remove('hello');bubble.textContent=name},2600)
   }
   $('hubOptions').onclick=()=>settings(!document.body.classList.contains('hubSettings'))
+  $('hub-tales').onclick=()=>{
+   try{sessionStorage.setItem('tales.muted',sound?'0':'1')}catch{}
+   stopEffects();speak('')
+   location.assign('tales/islamona/index.html')
+  }
   $('hub-worlds').onclick=()=>homeHub.worlds()
   $('hub-discover').onclick=discover
   $('hub-passport').onclick=()=>dashboard(false)

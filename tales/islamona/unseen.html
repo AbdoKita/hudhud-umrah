@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>عالم الغيب</title></head>
+<body><script src="english.js"></script><script src="kit.js"></script><script>
+const street=()=>sky()+smallCloud(300,140,.9)+smallCloud(1100,120,.7)+town(400,640,1)+town(1300,640,.9)+`<path d="M-700 640 H2300 V1800 H-700Z" fill="#e2c08a" stroke="${O}" stroke-width="${SW}"/>`+palm(-80,700,.9)
+const tentOut=()=>`<g transform="translate(1250 860)"><path d="M-260 0 L0 -380 L260 0Z" fill="#6d4aa3" stroke="${O}" stroke-width="6" stroke-linejoin="round"/><path d="M-60 0 L0 -300 L60 0Z" fill="#2c1d48" stroke="${O}" stroke-width="5"/><path d="M0 -380 V-430" stroke="${O}" stroke-width="6"/><path d="M0 -430 L50 -414 L0 -398Z" fill="#ffd23f" stroke="${O}" stroke-width="4"/></g><g transform="translate(860 760)"><path d="M0 100 V0" stroke="${O}" stroke-width="10"/><rect x="-150" y="-80" width="300" height="90" rx="10" fill="#fff3c4" stroke="${O}" stroke-width="5"/><text x="0" y="-22" text-anchor="middle" font-family="Lalezar,Cairo" font-size="40" fill="#5a3a8a">العرّافُ يعرفُ كلَّ شيء!</text></g>`
+const well=(x,y)=>`<g transform="translate(${x} ${y})"><ellipse cx="0" cy="-120" rx="160" ry="40" fill="#2b2b2b" stroke="${O}" stroke-width="6"/><path d="M-160 -120 V0 Q0 40 160 0 V-120 Q0 -80 -160 -120Z" fill="#9a8f84" stroke="${O}" stroke-width="6"/>${[-110,-40,40,110].map(x=>`<path d="M${x} -100 V-10" stroke="#7d746b" stroke-width="6"/>`).join('')}<path d="M-140 -120 V-320 M140 -120 V-320 M-170 -320 H170" stroke="${O}" stroke-width="14"/><path d="M-140 -120 V-320 M140 -120 V-320 M-170 -320 H170" stroke="#8a5a2f" stroke-width="7"/></g>`
+Tales.run({
+ id:'unseen', title:'عالم الغيب', sub:'العرّاف قال إنه يعرف كل حاجة… صدق ولا كذب؟',
+ chars:{
+  n:{voice:'Sulafat',style:'راوٍ دافئ يحكي قصة للأطفال'},
+  man:{name:'سالم',voice:'Charon',style:'رجل طيب قلقان على حاجته الضايعة'},
+  tel:{name:'العرّاف',voice:'Enceladus',style:'دجّال مسرحي بيتكلم بغموض وتمثيل مبالغ فيه'},
+  gr:{name:'العمّ حمدان',voice:'Gacrux',style:'رجل كبير حكيم وحنون'}},
+ scenes:[
+ {bg:()=>street()+person('man','man'),
+  cam:t=>[700,520,1.1],
+  lines:[{w:'man',t:'أَيْنَ خَاتَمِي؟ لَقَدْ ضَاعَ خَاتَمِي الْجَمِيلُ!'},
+         {w:'n',t:'بَحَثَ سَالِمٌ فِي كُلِّ مَكَانٍ… فِي الطَّرِيقِ، وَتَحْتَ الْحِجَارَةِ… وَلَمْ يَجِدْهُ.'}],
+  up(t,L){pose('man',{x:400+sn(t,.5)*200,y:880,flip:Math.cos(t*.5)<0,walk:L>=1?.6:0,ph:t*5,T:t,talk:talking('man'),look:2,bend:L>=1?25+sn(t,2)*10:0,brow:1,armF:L>=1?-40:-120})}},
+ {bg:()=>street()+tentOut()+person('man','man'),
+  cam:t=>[900,500,1.02],
+  lines:[{w:'n',t:'فَرَأَى خَيْمَةً غَرِيبَةً، مَكْتُوبٌ عَلَيْهَا: الْعَرَّافُ يَعْرِفُ كُلَّ شَيْءٍ!'},
+         {w:'man',t:'رُبَّمَا يَعْرِفُ هَذَا الرَّجُلُ أَيْنَ خَاتَمِي!'}],
+  up(t){pose('man',{x:200+Math.min(t,5)*90,y:900,walk:t<5?1:0,ph:t*6,T:t,talk:talking('man'),look:t>5?-1:1})}},
+ {bg:()=>tent()+crystal(800,720)+person('tel','teller')+person('man','man'),
+  cam:t=>cur==='tel'?[980,520,1.2]:cur==='man'?[520,540,1.2]:[800,500,1.02],
+  lines:[{w:'tel',t:'أَهْلًا أَهْلًا! أَنَا أَعْرِفُ الْمَاضِيَ وَالْمُسْتَقْبَلَ… هَاتِ دِينَارًا وَأُخْبِرُكَ!'},
+         {w:'n',t:'فَأَعْطَاهُ سَالِمٌ دِينَارًا، فَنَظَرَ الْعَرَّافُ فِي كُرَتِهِ الزُّجَاجِيَّةِ…'},
+         {w:'tel',t:'أَرَى… أَرَى… خَاتَمَكَ فِي الْبِئْرِ الْقَدِيمَةِ خَارِجَ الْمَدِينَةِ!'}],
+  up(t,L){const o=$('#orb');o&&o.setAttribute('fill',`hsl(${200+sn(t,1.5)*40},70%,${70+sn(t,3)*10}%)`)
+   document.querySelectorAll('.puff').forEach(p=>{const k=(t*.6+p.dataset.i/3)%1;p.setAttribute('transform',`translate(${sn(t,2,+p.dataset.i)*20} ${-k*160})`);p.setAttribute('opacity',.5*(1-k))})
+   pose('tel',{x:1080,y:900,flip:true,T:t,talk:talking('tel'),look:L>=1?2:1,armF:L>=1?-70+sn(t,4)*15:-130,armB:L>=1?-70-sn(t,4)*15:null,brow:L===2?1:0})
+   pose('man',{x:500,y:900,T:t,talk:talking('man'),look:1,armF:L===1?-80:null})}},
+ {bg:()=>sky('#9ad6ef','#eef8fb')+dunes()+rock(1300,760,1.1,'#b9884a')+well(800,820)+person('man','man')+person('gr','grandpa',{prop:'staff'}),
+  cam:t=>cur==='gr'?[1000,520,1.15]:[760,520,1.08],
+  lines:[{w:'n',t:'فَذَهَبَ سَالِمٌ إِلَى الْبِئْرِ الْقَدِيمَةِ، وَنَظَرَ فِيهَا طَوِيلًا…'},
+         {w:'man',t:'لَا شَيْءَ هُنَا… لَقَدْ كَذَبَ عَلَيَّ!'},
+         {w:'gr',t:'مَا بِكَ يَا سَالِمُ؟ لِمَاذَا أَنْتَ حَزِينٌ؟'}],
+  up(t,L){pose('man',{x:560,y:840,T:t,talk:talking('man'),bend:L===0?40:0,look:L===0?2:1,brow:L>=1?1:0,tilt:L===1?10:0,armF:L===1?-100:-30})
+   pose('gr',{x:1600-Math.min(Math.max(0,since()*(L>=2)),4)*120-(L<2?0:0),y:860,flip:true,walk:L>=2&&since()<4?1:0,ph:t*5,T:t,talk:talking('gr'),look:1})}},
+ {wide:true,bg:()=>sky('#9ad6ef','#eef8fb')+dunes()+well(1350,800)+person('man','man')+person('gr','grandpa',{prop:'staff'}),
+  cam:t=>cur==='gr'?[980,520,1.15]:cur==='man'?[620,540,1.15]:[800,500,1.02],
+  lines:[{w:'man',t:'ذَهَبْتُ إِلَى الْعَرَّافِ لِيُخْبِرَنِي أَيْنَ خَاتَمِي، فَأَخَذَ دِينَارِي وَكَذَبَ عَلَيَّ.'},
+         {w:'gr',t:'يَا بُنَيَّ، لَا يَعْلَمُ الْغَيْبَ إِلَّا اللَّهُ. وَالْعَرَّافُ يَخْدَعُ النَّاسَ لِيَأْخُذَ أَمْوَالَهُمْ.'},
+         {w:'gr',t:'وَقَدْ قَالَ النَّبِيُّ ﷺ: مَنْ أَتَى عَرَّافًا فَسَأَلَهُ عَنْ شَيْءٍ، لَمْ تُقْبَلْ لَهُ صَلَاةٌ أَرْبَعِينَ لَيْلَةً.'},
+         {w:'man',t:'أَسْتَغْفِرُ اللَّهَ! لَنْ أَعُودَ إِلَيْهِ أَبَدًا.'}],
+  up(t,L){pose('man',{x:620,y:880,T:t,talk:talking('man'),look:1,brow:L<=1?1:0,tilt:L===3?8:0,armF:L===3?-150:-40,armB:L===3?-150:null})
+   pose('gr',{x:1000,y:880,flip:true,T:t,talk:talking('gr'),look:1,armF:cur==='gr'?-100+sn(t,2)*10:null})}},
+ {bg:()=>room('#f0dcb4')+windowBox(1100,140,360,300,sky()+smallCloud(1250,260,.6))+`<g transform="translate(450 700)"><path d="M-230 0 V-120 H230 V0Z" fill="#a8743f" stroke="${O}" stroke-width="5"/><path d="M-240 -120 H240 V-160 H-240Z" fill="#f4efe2" stroke="${O}" stroke-width="5"/><g id="pillow"><ellipse cx="-140" cy="-180" rx="90" ry="42" fill="#fff" stroke="${O}" stroke-width="5"/></g></g><g id="rg" opacity="0" transform="translate(320 520)">${ring(0,0,1.2)}<circle r="60" fill="none" stroke="#ffe27a" stroke-width="6" opacity=".7"/></g>`+person('man','man'),
+  cam:(t,L)=>L>=1?[480,560,1.25]:[760,500,1.02],
+  lines:[{w:'n',t:'وَعَادَ سَالِمٌ إِلَى بَيْتِهِ، وَدَعَا اللَّهَ أَنْ يَرُدَّ عَلَيْهِ خَاتَمَهُ، ثُمَّ بَحَثَ بِهُدُوءٍ…'},
+         {w:'man',t:'هَا هُوَ! كَانَ تَحْتَ الْوِسَادَةِ! الْحَمْدُ لِلَّهِ!'},
+         {w:'n',t:'فَالْغَيْبُ لَا يَعْلَمُهُ إِلَّا اللَّهُ، وَمَنِ احْتَاجَ شَيْئًا فَلْيَسْأَلِ اللَّهَ وَحْدَهُ.'}],
+  up(t,L){const f=L>=1;$('#pillow').setAttribute('transform',f?'translate(80 -30) rotate(12)':'');const r=$('#rg');r.setAttribute('opacity',f?1:0);r.setAttribute('transform',`translate(320 ${520-(f?ease(since()*2)*20:0)}) rotate(${sn(t,2)*8}) scale(${f?1+sn(t,4)*.05:1})`)
+   pose('man',{x:L===0?900-Math.min(t,4)*80:620,y:880,flip:true,walk:L===0&&t<4?1:0,ph:t*5,T:t,talk:talking('man'),look:1,armF:f?-150:null,brow:f?-1:0})}}
+ ],
+ quiz:{q:'مين اللي يعرف الغيب؟',a:[['الله وحده',true],['العرّاف',false]],wrong:'فكّر تاني… العرّاف كذب على سالم!'},
+ quote:'﴿قُل لَّا يَعْلَمُ مَن فِي السَّمَاوَاتِ وَالْأَرْضِ الْغَيْبَ إِلَّا اللَّهُ﴾',
+ src:'من سورة النمل، الآية ٦٥ · و«مَن أتى عرّافًا فسأله عن شيء لم تُقبل له صلاة أربعين ليلة» رواه مسلم (٢٢٣٠)',
+ task:'مهمة: الصلاة واجبة حتى لو أخطأنا. لو ضاعت منك حاجة، ادعي ربنا وبعدين دوّر بهدوء.'
+})
+</script></body></html>

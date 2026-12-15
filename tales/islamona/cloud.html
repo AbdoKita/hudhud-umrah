@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>صوت في سحابة</title></head>
+<body><script src="english.js"></script><script src="kit.js"></script><script>
+Tales.run({
+ id:'cloud', title:'صوت في سحابة', sub:'حكاية من حديث رسول الله ﷺ',
+ chars:{
+  n:{voice:'Sulafat',style:'راوٍ دافئ يحكي قصة للأطفال بهدوء وتشويق'},
+  tr:{name:'المسافر',voice:'Charon',style:'رجل مسافر طيب، صوته متعجب ومهذب'},
+  fa:{name:'صاحب الحديقة',voice:'Algenib',style:'رجل كبير هادئ وكريم'},
+  bigC:{name:'',cloud:true,voice:'Zephyr',style:'صوت قوي يأتي من السماء بصدى خفيف'}},
+ scenes:[
+ {bg:()=>sky()+sun(1320,170)+smallCloud(300,170,1)+smallCloud(900,120,.8)+smallCloud(1450,260,.7)+dunes()+cloudShape('bigC',800,330,1.25)+rain('rn',560,1060,420,900,30),
+  cam:t=>[800,450,1],
+  lines:[{w:'n',t:'هَذِهِ حِكَايَةٌ حَكَاهَا لَنَا رَسُولُ اللَّهِ ﷺ، عَنْ رَجُلٍ وَسَحَابَةٍ.'}],
+  up(t){rainOn('rn',t,1);$('#bigC').setAttribute('transform',`translate(${800+sn(t,.6)*12} 330) scale(1.25)`)}},
+ {bg:()=>sky('#86cdea','#e6f6fb')+sun(1280,150)+smallCloud(300,170,1)+smallCloud(1000,110,.8)+dunes()+rock(1200,700,1.2,'#b9884a')+rock(250,820,.9,'#c49250')+person('tr','traveller'),
+  cam:t=>[700+t*14,470,1.05],
+  lines:[{w:'n',t:'كَانَ رَجُلٌ مُسَافِرٌ يَمْشِي فِي صَحْرَاءَ وَاسِعَةٍ… لَا شَجَرَ فِيهَا، وَلَا مَاءَ.'},
+         {w:'n',t:'الشَّمْسُ حَارَّةٌ، وَالطَّرِيقُ طَوِيلٌ، وَهُوَ يَمْشِي وَيَمْشِي.'}],
+  up(t){pose('tr',{x:300+t*70,y:760,walk:1,ph:t*6,T:t,look:1})}},
+ {bg:()=>sky('#86cdea','#e6f6fb')+smallCloud(250,150,.9)+dunes()+cloudShape('bigC',1700,200,1.1)+person('tr','traveller'),
+  cam:t=>[800,420,1],
+  lines:[{w:'n',t:'وَفَجْأَةً… مَرَّتْ فَوْقَهُ سَحَابَةٌ كَبِيرَةٌ.'},
+         {w:'bigC',t:'اسْقِ حَدِيقَةَ فُلَانٍ!'},
+         {w:'tr',t:'صَوْتٌ… مِنَ السَّحَابَةِ؟! سُبْحَانَ اللَّهِ!'}],
+  up(t,L){$('#bigC').setAttribute('transform',`translate(${Math.max(1000,1700-t*150)} ${200+sn(t)*8}) scale(1.1)`)
+   const s=L>=1;pose('tr',{x:520,y:760,walk:L<1?Math.max(0,1-t*.5):0,ph:t*6,T:t,look:s?-2:1,tilt:s?-12:0,armF:s?-150:null,brow:s?1:0,talk:talking('tr')})}},
+ {bg:()=>sky('#7fb7d2','#cfe6ee')+`<path d="M-600 600 Q400 540 1000 600 T2200 580 V1800 H-600Z" fill="#6d6872" stroke="${O}" stroke-width="${SW}"/>`+
+   [[150,700,1.4],[420,760,1],[700,690,1.6],[980,780,1.1],[1250,700,1.5],[1480,770,1],[300,880,1.3],[1100,900,1.4]].map(a=>rock(...a)).join('')+
+   `<path d="M-100 880 Q300 820 600 860 T1200 830 T1800 860" fill="none" stroke="${O}" stroke-width="64" stroke-linecap="round"/><path id="chanW" d="M-100 880 Q300 820 600 860 T1200 830 T1800 860" fill="none" stroke="#4aa8e8" stroke-width="48" stroke-linecap="round" stroke-dasharray="2400" stroke-dashoffset="2400"/><path id="chanF" d="M-100 880 Q300 820 600 860 T1200 830 T1800 860" fill="none" stroke="#bfe6ff" stroke-width="8" stroke-dasharray="40 60" opacity="0"/>`+
+   cloudShape('bigC',800,180,1.4,'#e9eef3')+rain('rn',380,1240,300,880,60),
+  cam:t=>[800,520,1.05-Math.min(t,8)*.004],
+  lines:[{w:'n',t:'فَتَحَرَّكَتِ السَّحَابَةُ، وَأَنْزَلَتْ مَطَرَهَا عَلَى أَرْضٍ فِيهَا حِجَارَةٌ سَوْدَاءُ.'},
+         {w:'n',t:'وَتَجَمَّعَ الْمَاءُ كُلُّهُ، وَسَالَ فِي طَرِيقٍ وَاحِدٍ!'}],
+  up(t,L){rainOn('rn',t,1);$('#bigC').setAttribute('transform',`translate(${800+sn(t,.7)*14} 180) scale(1.4)`)
+   const k=L>=1?Math.min(1,since()/4):0;$('#chanW').setAttribute('stroke-dashoffset',2400*(1-k))
+   const f=$('#chanF');f.setAttribute('opacity',k>.9?.8:0);f.setAttribute('stroke-dashoffset',-t*120)}},
+ {bg:()=>sky('#8fd3ee','#e2f4fa')+smallCloud(400,150,.9)+smallCloud(1200,120,.7)+
+   `<path d="M-600 560 Q300 500 900 560 T2600 540 V1800 H-600Z" fill="#c9b07a" stroke="${O}" stroke-width="${SW}"/>`+
+   rock(200,640,1,'#6d6872')+rock(900,620,.8,'#6d6872')+bush(1500,640,1)+bush(1900,630,1.2)+palm(2100,640,.9)+
+   `<path d="M-600 840 Q300 780 900 830 T2600 800" fill="none" stroke="${O}" stroke-width="70" stroke-linecap="round"/><path d="M-600 840 Q300 780 900 830 T2600 800" fill="none" stroke="#4aa8e8" stroke-width="54" stroke-linecap="round"/><path id="flow" d="M-600 840 Q300 780 900 830 T2600 800" fill="none" stroke="#c8ecff" stroke-width="8" stroke-dasharray="40 70"/>`+person('tr','traveller'),
+  cam:t=>[700+t*42,480,1.05],
+  lines:[{w:'n',t:'فَمَشَى الرَّجُلُ وَرَاءَ الْمَاءِ… يُرِيدُ أَنْ يَعْرِفَ: إِلَى أَيْنَ يَذْهَبُ؟'},
+         {w:'tr',t:'لَا بُدَّ أَنْ أَعْرِفَ مَنْ هُوَ فُلَانٌ هَذَا!'}],
+  up(t){$('#flow').setAttribute('stroke-dashoffset',-t*140);pose('tr',{x:360+t*95,y:780,walk:1,ph:t*7,T:t,look:1,talk:talking('tr')})}},
+ {bg:()=>sky('#8fd3ee','#e8f7fc')+smallCloud(300,130,.8)+smallCloud(1300,160,.9)+grass(560)+
+   house(1420,580)+palm(260,620,1.1)+palm(520,600,.9)+palm(1120,610,1.05)+tree(820,600,.9)+bush(140,700,1)+bush(1300,700,1.1)+
+   `<path d="M-600 900 Q300 840 800 870 Q1100 890 1300 860" fill="none" stroke="${O}" stroke-width="64" stroke-linecap="round"/><path d="M-600 900 Q300 840 800 870 Q1100 890 1300 860" fill="none" stroke="#4aa8e8" stroke-width="48" stroke-linecap="round"/><path id="flow" d="M-600 900 Q300 840 800 870 Q1100 890 1300 860" fill="none" stroke="#c8ecff" stroke-width="7" stroke-dasharray="40 70"/>`+
+   fence(-300,1800,1000)+person('fa','farmer')+person('tr','traveller'),
+  cam:t=>t<6?[800-t*20,520,1.15-t*.02]:[700,520,1.03],
+  lines:[{w:'n',t:'فَوَصَلَ إِلَى حَدِيقَةٍ خَضْرَاءَ جَمِيلَةٍ، فِيهَا نَخْلٌ وَشَجَرٌ.'},
+         {w:'n',t:'وَفِيهَا رَجُلٌ يَعْمَلُ بِنَفْسِهِ، يُوَجِّهُ الْمَاءَ إِلَى زَرْعِهِ بِمِسْحَاتِهِ.'}],
+  up(t){$('#flow').setAttribute('stroke-dashoffset',-t*140)
+   pose('fa',{x:1000,y:900,flip:true,T:t,armF:-30+sn(t,2.4)*22,tilt:8,look:-1})
+   pose('tr',{x:-200+Math.min(t,5)*60,y:930,walk:t<5?1:0,ph:t*6,T:t,look:1})}},
+ {wide:true,bg:()=>sky('#8fd3ee','#e8f7fc')+smallCloud(800,120,.8)+grass(560)+
+   palm(120,620,1.1)+tree(800,600,.95)+palm(1480,620,1.05)+bush(400,690,1)+bush(1200,700,1.1)+fence(-300,1900,1030)+person('tr','traveller')+person('fa','farmer'),
+  cam:t=>cur==='tr'?[640,560,1.18]:cur==='fa'?[960,560,1.18]:[800,520,1.02],
+  lines:[{w:'tr',t:'يَا عَبْدَ اللَّهِ، مَا اسْمُكَ؟'},
+         {w:'fa',t:'اسْمِي فُلَانٌ.'},
+         {w:'n',t:'إِنَّهُ نَفْسُ الِاسْمِ الَّذِي سَمِعَهُ فِي السَّحَابَةِ!'},
+         {w:'fa',t:'يَا عَبْدَ اللَّهِ، لِمَاذَا تَسْأَلُنِي عَنِ اسْمِي؟'},
+         {w:'tr',t:'سَمِعْتُ صَوْتًا فِي السَّحَابَةِ الَّتِي جَاءَ مِنْهَا هَذَا الْمَاءُ يَقُولُ: اسْقِ حَدِيقَةَ فُلَانٍ… بِاسْمِكَ!'},
+         {w:'tr',t:'فَمَاذَا تَصْنَعُ فِي حَدِيقَتِكَ؟'}],
+  up(t,L){pose('tr',{x:560,y:920,sc:1.05,T:t,talk:talking('tr'),look:1,tilt:L===2?-10:0,brow:L===2?1:0,armF:cur==='tr'?-60+sn(t,3)*12:null})
+   pose('fa',{x:1040,y:920,sc:1.05,flip:true,T:t,talk:talking('fa'),look:1,tilt:L===3?6:0,armF:-10})}},
+ {wide:true,bg:()=>`<rect x="-600" y="-700" width="2800" height="2600" fill="#fff4d6"/>`+
+   `<g id="th0" opacity="0"><circle r="190" fill="#ffe2a6" stroke="${O}" stroke-width="${SW}"/>${dates(0,40,9)}<g transform="translate(0 -70)"><path d="M-50 40 Q-56 -20 -20 -30 L20 -30 Q56 -20 50 40Z" fill="#f4efe2" stroke="${O}" stroke-width="5"/><circle cy="-60" r="34" fill="${SK}" stroke="${O}" stroke-width="5"/><path d="M-30 -72 Q0 -106 30 -72Z" fill="#7a6a5a" stroke="${O}" stroke-width="5"/></g></g>`+
+   `<g id="th1" opacity="0"><circle r="190" fill="#d8f0c2" stroke="${O}" stroke-width="${SW}"/>${dates(0,40,9)}<g transform="translate(0 -60) scale(.5)">${house(0,0)}</g></g>`+
+   `<g id="th2" opacity="0"><circle r="190" fill="#cfe9f7" stroke="${O}" stroke-width="${SW}"/><path d="M-120 60 Q0 20 120 60 V100 H-120Z" fill="#8a5a2f" stroke="${O}" stroke-width="5"/><g transform="translate(0 60) scale(.45)">${palm(0,0,1)}</g>${dates(0,130,4,'#9c3a22')}</g>`+
+   ['صَدَقَةٌ','لِأَهْلِهِ','لِلْأَرْضِ'].map((w,i)=>`<text id="tl${i}" x="${1200-i*400}" y="820" text-anchor="middle" font-family="Lalezar,Cairo" font-size="54" fill="#3a2a1a" opacity="0">${w}</text>`).join(''),
+  cam:t=>[800,470,1],
+  lines:[{w:'fa',cap:1,t:'أَنْظُرُ إِلَى مَا يَخْرُجُ مِنْهَا، فَأَقْسِمُهُ ثَلَاثَةَ أَقْسَامٍ.'},
+         {w:'fa',cap:1,t:'فَأَتَصَدَّقُ بِثُلُثِهِ عَلَى الْفُقَرَاءِ وَالْمُحْتَاجِينَ،',show:0},
+         {w:'fa',cap:1,t:'وَآكُلُ أَنَا وَأَوْلَادِي ثُلُثًا،',show:1},
+         {w:'fa',cap:1,t:'وَأَرُدُّ ثُلُثَهُ فِي الْأَرْضِ، أَزْرَعُ بِهِ مِنْ جَدِيدٍ.',show:2}],
+  up(t,L){for(let i=0;i<3;i++){const on=L>=i+1,g=$('#th'+i);if(!g)continue;g.setAttribute('opacity',on?1:0);const k=on?ease((t-(shownAt[i]??t))*2.5):0
+    g.setAttribute('transform',`translate(${1200-i*400} 560) scale(${.6+.4*k+(on?sn(t,2,i)*.015:0)})`);$('#tl'+i).setAttribute('opacity',on?1:0)}}},
+ {bg:()=>sky('#8fd3ee','#e8f7fc')+cloudShape('bigC',800,230,1.2)+grass(600)+palm(200,700,1.1)+palm(1400,700,1)+tree(800,690,1)+bush(500,760,1)+bush(1100,760,1)+rain('rn',560,1040,380,700,24),
+  cam:t=>[800,460,1.08-Math.min(t,10)*.006],
+  lines:[{w:'n',t:'كَانَ صَاحِبُ الْحَدِيقَةِ يَتَصَدَّقُ… فَأَرْسَلَ اللَّهُ لَهُ السَّحَابَ يَسْقِي حَدِيقَتَهُ.'},
+         {w:'n',t:'وَقَالَ رَسُولُ اللَّهِ ﷺ: «مَا نَقَصَتْ صَدَقَةٌ مِنْ مَالٍ».'}],
+  up(t){rainOn('rn',t,.7);$('#bigC').setAttribute('transform',`translate(${800+sn(t,.6)*10} 230) scale(1.2)`)}}
+ ],
+ quiz:{q:'صاحب الحديقة كان بيعمل إيه بتُلت الثمر؟',a:[['بيتصدّق بيه',true],['بيرميه',false]],wrong:'لأ، فكّر تاني… كان بيدّيه للمحتاجين.'},
+ quote:'«بَيْنَا رَجُلٌ بِفَلَاةٍ مِنَ الْأَرْضِ، فَسَمِعَ صَوْتًا فِي سَحَابَةٍ: اسْقِ حَدِيقَةَ فُلَانٍ…»',
+ src:'رواه مسلم (٢٩٨٤) عن أبي هريرة رضي الله عنه · و«ما نقصت صدقة من مال» رواه مسلم (٢٥٨٨)',
+ task:'مهمة مع ماما أو بابا: اختاروا حاجة صغيرة تتصدّقوا بيها النهارده.'
+})
+</script></body></html>

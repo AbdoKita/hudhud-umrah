@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>الطمأنينة في الصلاة</title></head>
+<body><script src="english.js"></script><script src="kit.js"></script><script>
+const inside=()=>mosqueIn()+rug(600,700,280)
+Tales.run({
+ id:'calm', title:'الطمأنينة في الصلاة', sub:'خالد كان بيصلّي بسرعة… لحد ما سمع الحكاية دي',
+ chars:{
+  n:{voice:'Sulafat',style:'راوٍ دافئ يحكي قصة للأطفال'},
+  kh:{name:'خالد',voice:'Puck',style:'ولد صغير عمره ٩ سنين، مستعجل ثم هادئ'},
+  sa:{name:'سعد',voice:'Fenrir',style:'ولد صغير عمره ٩ سنين، مستغرب'},
+  dad:{name:'أبو خالد',voice:'Charon',style:'أب حنون يحكي لابنه بهدوء'}},
+ scenes:[
+ {wide:true,bg:()=>inside()+person('sa','boy2')+person('kh','boy'),
+  cam:(t,L)=>L>=2?[800,470,1.1]:[640,470,1.2],
+  lines:[{w:'n',t:'دَخَلَ خَالِدٌ وَصَدِيقُهُ سَعْدٌ الْمَسْجِدَ، وَقَامَ خَالِدٌ يُصَلِّي.'},
+         {w:'n',t:'لَكِنَّهُ كَانَ يُصَلِّي بِسُرْعَةٍ كَبِيرَةٍ… يَرْكَعُ وَيَسْجُدُ كَأَنَّهُ فِي سِبَاقٍ!'},
+         {w:'sa',t:'مَا هَذَا يَا خَالِدُ؟ لَقَدْ صَلَّيْتَ فِي دَقِيقَةٍ وَاحِدَةٍ!'}],
+  up(t,L){const fast=L<2?salah((t*1.6)%6):{bend:0,kneel:0,armF:-30}
+   pose('kh',Object.assign({x:600,y:700,sc:.8,T:t,look:1},fast,L>=2?{flip:false,look:1}:{}))
+   pose('sa',{x:1050,y:700,sc:.8,flip:true,T:t,talk:talking('sa'),look:1,brow:L>=1?1:0,armF:cur==='sa'?-110:-40,tilt:L===1?8:0})}},
+ {wide:true,bg:()=>inside()+person('kh','boy')+person('sa','boy2')+person('dad','father'),
+  cam:t=>cur==='dad'?[1000,440,1.12]:cur==='kh'?[600,470,1.2]:[800,440,1.02],
+  lines:[{w:'kh',t:'أُرِيدُ أَنْ أَنْتَهِيَ بِسُرْعَةٍ لِأَعُودَ إِلَى اللَّعِبِ.'},
+         {w:'dad',t:'يَا بُنَيَّ، اسْمَعْ هَذِهِ الْقِصَّةَ الَّتِي حَدَثَتْ فِي زَمَنِ النَّبِيِّ ﷺ.'}],
+  up(t){pose('kh',{x:600,y:700,sc:.8,T:t,talk:talking('kh'),look:1,armF:cur==='kh'?-100:-40})
+   pose('sa',{x:820,y:700,sc:.8,T:t,look:1})
+   pose('dad',{x:1150,y:700,flip:true,T:t,talk:talking('dad'),look:1,armF:cur==='dad'?-70:null})}},
+ {wide:true,bg:()=>`<g style="filter:sepia(.55)">`+sky('#e9d9b0','#f6eed6')+`<path d="M-700 640 H2300 V1800 H-700Z" fill="#d9bd85" stroke="${O}" stroke-width="5"/>`+palm(150,660,1)+palm(1450,660,.95)+
+   `<g transform="translate(800 660)"><path d="M-380 0 V-260 H380 V0Z" fill="#c9a46a" stroke="${O}" stroke-width="6"/><path d="M-380 -260 H380 V-230 H-380Z" fill="#8a6a3a" stroke="${O}" stroke-width="5"/>${[-280,-140,0,140,280].map(x=>`<path d="M${x-14} 0 V-230" stroke="${O}" stroke-width="30"/><path d="M${x-14} 0 V-230" stroke="#9a7a4a" stroke-width="18"/>`).join('')}<path d="M-60 0 V-150 Q0 -200 60 -150 V0Z" fill="#5a3a1a" stroke="${O}" stroke-width="5"/></g></g>`+
+   `<rect x="-700" y="-700" width="2800" height="2600" fill="none" stroke="#5a3a1a" stroke-width="40" opacity=".35"/>`,
+  cam:t=>[800,480,1.15-Math.min(t,24)*.006],
+  lines:[{w:'dad',cap:1,t:'دَخَلَ رَجُلٌ الْمَسْجِدَ فَصَلَّى بِسُرْعَةٍ، ثُمَّ جَاءَ فَسَلَّمَ عَلَى النَّبِيِّ ﷺ.'},
+         {w:'dad',cap:1,t:'فَقَالَ لَهُ النَّبِيُّ ﷺ: ارْجِعْ فَصَلِّ، فَإِنَّكَ لَمْ تُصَلِّ.'},
+         {w:'dad',cap:1,t:'فَرَجَعَ الرَّجُلُ وَصَلَّى مِثْلَ صَلَاتِهِ الْأُولَى… ثَلَاثَ مَرَّاتٍ!'},
+         {w:'dad',cap:1,t:'فَقَالَ الرَّجُلُ: عَلِّمْنِي يَا رَسُولَ اللَّهِ.'},
+         {w:'dad',cap:1,t:'فَعَلَّمَهُ أَنْ يَرْكَعَ حَتَّى يَطْمَئِنَّ رَاكِعًا، وَيَسْجُدَ حَتَّى يَطْمَئِنَّ سَاجِدًا.'}]},
+ {wide:true,bg:()=>inside()+person('kh','boy')+person('dad','father'),
+  cam:t=>cur==='dad'?[960,440,1.15]:[640,470,1.2],
+  lines:[{w:'kh',t:'يَعْنِي الصَّلَاةُ السَّرِيعَةُ جِدًّا لَيْسَتْ صَلَاةً صَحِيحَةً؟!'},
+         {w:'dad',t:'نَعَمْ يَا خَالِدُ. الطُّمَأْنِينَةُ أَنْ يَهْدَأَ كُلُّ عُضْوٍ فِي مَكَانِهِ، وَقَدْ أَمَرَ بِهَا النَّبِيُّ ﷺ.'}],
+  up(t){pose('kh',{x:640,y:700,sc:.8,T:t,talk:talking('kh'),look:1,brow:1,tilt:-6,armF:-60})
+   pose('dad',{x:1050,y:700,flip:true,T:t,talk:talking('dad'),look:1,armF:cur==='dad'?-80+sn(t,2)*10:null})}},
+ {wide:true,bg:()=>inside()+person('kh','boy'),
+  cam:t=>[620,500,1.3-Math.min(t,16)*.01],
+  lines:[{w:'n',t:'فَقَامَ خَالِدٌ يُصَلِّي مِنْ جَدِيدٍ… يَرْكَعُ بِهُدُوءٍ… وَيَسْجُدُ بِهُدُوءٍ…'},
+         {w:'kh',cap:1,t:'سُبْحَانَ رَبِّيَ الْأَعْلَى… سُبْحَانَ رَبِّيَ الْأَعْلَى…',after:2}],
+  up(t){const p=Math.max(0,(t-1)/3.2);pose('kh',Object.assign({x:600,y:700,sc:.8,T:t,look:1,closed:p>.8},salah(p)))}},
+ {wide:true,bg:()=>inside()+person('kh','boy')+person('dad','father')+person('sa','boy2'),
+  cam:t=>cur==='dad'?[980,440,1.12]:cur==='kh'?[620,470,1.2]:[800,440,1.02],
+  lines:[{w:'kh',t:'يَا أَبِي، أَشْعُرُ بِرَاحَةٍ كَبِيرَةٍ فِي قَلْبِي!'},
+         {w:'dad',t:'هَذِهِ هِيَ الطُّمَأْنِينَةُ يَا بُنَيَّ… الصَّلَاةُ رَاحَةٌ لِلْقَلْبِ.'},
+         {w:'n',t:'فَمَنْ صَلَّى بِهُدُوءٍ وَطُمَأْنِينَةٍ، كَانَتْ صَلَاتُهُ كَمَا يُحِبُّ اللَّهُ.'}],
+  up(t){pose('kh',{x:620,y:700,sc:.8,T:t,talk:talking('kh'),look:1,armF:cur==='kh'?-130:-40})
+   pose('sa',{x:380,y:720,sc:.8,T:t,look:1})
+   pose('dad',{x:1050,y:700,flip:true,T:t,talk:talking('dad'),look:1,armF:-70})}}
+ ],
+ quiz:{q:'إزاي نصلّي صح؟',a:[['بهدوء وطمأنينة',true],['بسرعة عشان نلحق نلعب',false]],wrong:'فكّر تاني… النبي ﷺ قال للراجل: ارجع فصلّ.'},
+ quote:'«ثُمَّ ارْكَعْ حَتَّى تَطْمَئِنَّ رَاكِعًا، ثُمَّ ارْفَعْ حَتَّى تَعْتَدِلَ قَائِمًا، ثُمَّ اسْجُدْ حَتَّى تَطْمَئِنَّ سَاجِدًا»',
+ src:'من حديث البخاري (٧٥٧)، وأصله في مسلم (٣٩٧) عن أبي هريرة رضي الله عنه',
+ task:'مهمة: في صلاتك الجاية، قول «سبحان ربي العظيم» ٣ مرات بهدوء في الركوع.'
+})
+</script></body></html>

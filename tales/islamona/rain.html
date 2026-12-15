@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>البرق والرعد والمطر</title></head>
+<body><script src="english.js"></script><script src="kit.js"></script><script>
+const stormSky=()=>`<rect x="-200" y="-200" width="2000" height="1400" fill="#2c3e64"/>`+cloudShape('c1',500,180,1.3,'#7d8aa8')+cloudShape('c2',1150,140,1.1,'#6b7896')+bolt('b1',700,260,1.4)+bolt('b2',1250,220,1)+rain('rn',-100,1700,200,1000,70,'#9fd2f2')+town(800,1000,1.3)
+const flashAt=(t,list)=>list.some(a=>t>a&&t<a+.12||t>a+.22&&t<a+.3)
+Tales.run({
+ id:'rain', title:'البرق والرعد والمطر', sub:'حكاية عن نعمة المطر ودعائه',
+ chars:{
+  n:{voice:'Sulafat',style:'راوٍ دافئ يحكي قصة للأطفال'},
+  boy:{name:'يوسف',voice:'Puck',style:'طفل صغير عمره ٧ سنين، فضولي'},
+  girl:{name:'سلمى',voice:'Leda',style:'طفلة صغيرة عمرها ٦ سنين، خائفة ثم فرحانة'},
+  dad:{name:'بابا',voice:'Charon',style:'أب حنون هادئ يطمئن أولاده'}},
+ scenes:[
+ {bg:()=>room('#f4d9a6')+windowBox(560,120,480,380,stormSky())+shelf(200,600)+lamp(1350,240)+rug(800,700,620)+person('boy','boy')+person('girl','girl'),
+  cam:(t,L)=>L>=2?[700,520,1.2]:[800,480,1],
+  lines:[{w:'n',t:'فِي لَيْلَةٍ مِنْ لَيَالِي الشِّتَاءِ، كَانَ يُوسُفُ وَأُخْتُهُ سَلْمَى يَلْعَبَانِ فِي غُرْفَتِهِمَا.'},
+         {w:'n',t:'وَفِي لَحْظَةٍ لَمَعَ الْبَرْقُ، وَدَوَّى الرَّعْدُ!'},
+         {w:'boy',t:'آهْ! مَا هَذَا الضَّوْءُ الْقَوِيُّ؟!'},
+         {w:'girl',t:'وَهَذَا الصَّوْتُ الْعَالِي… أَنَا خَائِفَةٌ!'}],
+  up(t,L){rainOn('rn',t,1);const f=L>=1&&flashAt(since()+(L>1?5:0),[.3,3.1,6.4]);flash(f);['b1','b2'].forEach((b,i)=>{const e=$('#'+b);e&&e.setAttribute('opacity',f&&(i===((t*2|0)%2))?1:0)})
+   const scared=L>=1;pose('boy',{x:620,y:800,sc:.78,T:t,talk:talking('boy'),look:scared?-1:1,brow:scared?1:0,armF:scared?-120:-40+sn(t,3)*20,shake:f?3:0})
+   pose('girl',{x:900,y:800,sc:.74,flip:true,T:t,talk:talking('girl'),look:scared?-1:1,brow:scared?1:0,armF:scared?-150:-30,armB:scared?-150:null,shake:L>=3?2:0})}},
+ {bg:()=>room('#f4d9a6')+windowBox(560,120,480,380,stormSky())+shelf(200,600)+lamp(1350,240)+rug(800,700,620)+person('boy','boy')+person('girl','girl')+person('dad','father'),
+  cam:t=>[800,500,1.05],
+  lines:[{w:'n',t:'فَدَخَلَ أَبُوهُمَا الْغُرْفَةَ مُبْتَسِمًا.'},
+         {w:'dad',t:'لَا تَخَافَا، نَحْنُ فِي الْبَيْتِ. تَعَالَيَا نَجْلِسْ مَعًا بَعِيدًا عَنِ النَّوَافِذِ.'}],
+  up(t){rainOn('rn',t,1);flash(flashAt(t,[4.5]))
+   pose('dad',{x:1500-Math.min(t,3)*120,y:820,flip:true,walk:t<3?1:0,ph:t*6,T:t,talk:talking('dad'),look:1,armF:cur==='dad'?-70:null})
+   pose('boy',{x:620,y:800,sc:.78,T:t,look:1,armF:-60})
+   pose('girl',{x:880,y:800,sc:.74,T:t,look:1,armF:-40})}},
+ {wide:true,bg:()=>stormSky(),
+  cam:t=>[800,450,1.15-Math.min(t,14)*.008],
+  lines:[{w:'dad',cap:1,t:'انْظُرَا… هَذَا الْبَرْقُ وَهَذَا الرَّعْدُ مِنْ آيَاتِ اللَّهِ الْعَظِيمَةِ.'},
+         {w:'boy',cap:1,t:'وَمِنْ أَيْنَ يَأْتِي الْمَطَرُ يَا أَبِي؟'},
+         {w:'dad',cap:1,t:'يَسُوقُ اللَّهُ السَّحَابَ، فَيُنْزِلُ مِنْهُ الْمَطَرَ رَحْمَةً لِلنَّاسِ وَالْأَرْضِ.'}],
+  up(t){rainOn('rn',t,1);const f=flashAt(t,[1,5.5,10]);flash(f*.6);$('#b1').setAttribute('opacity',flashAt(t,[1,10])?1:0);$('#b2').setAttribute('opacity',flashAt(t,[5.5])?1:0)
+   $('#c1').setAttribute('transform',`translate(${500+sn(t,.4)*20} 180) scale(1.3)`);$('#c2').setAttribute('transform',`translate(${1150-sn(t,.3)*20} 140) scale(1.1)`)}},
+ {wide:true,bg:()=>sky('#8fb4cc','#dbe9ef')+cloudShape('c1',800,140,1.2,'#d9e2ea')+rain('rn',300,1300,200,700,46)+
+   `<path d="M-700 640 Q400 600 1000 640 T2300 620 V1800 H-700Z" fill="#b08550" stroke="${O}" stroke-width="${SW}" id="soil"/>`+
+   [200,420,640,860,1080,1300].map((x,i)=>`<g class="sprout" data-i="${i}" transform="translate(${x} 680) scale(0)"><path d="M0 0 V-120" stroke="${O}" stroke-width="14"/><path d="M0 0 V-120" stroke="#4f9a2e" stroke-width="8"/><path d="M0 -70 Q-60 -110 -70 -60 Q-30 -50 0 -70Z M0 -90 Q60 -140 74 -86 Q30 -74 0 -90Z" fill="#5fae38" stroke="${O}" stroke-width="4"/><circle cy="-130" r="${i%2?22:18}" fill="${['#e74c3c','#f1c40f','#ff8fb0'][i%3]}" stroke="${O}" stroke-width="4"/></g>`).join(''),
+  cam:t=>[800,480,1.05],
+  lines:[{w:'dad',cap:1,t:'بِالْمَطَرِ تَشْرَبُ الْأَرْضُ، فَتَنْبُتُ الْأَشْجَارُ وَالزُّهُورُ، وَيَشْرَبُ النَّاسُ وَالْحَيَوَانَاتُ.'},
+         {w:'girl',cap:1,t:'يَعْنِي الْمَطَرُ نِعْمَةٌ… وَلَيْسَ شَيْئًا مُخِيفًا!'}],
+  up(t){rainOn('rn',t,1);const g=Math.min(1,Math.max(0,(t-1)/6));$('#soil').setAttribute('fill',`rgb(${176-g*80},${133+g*60},${80-g*10})`)
+   document.querySelectorAll('.sprout').forEach(s=>{const k=ease((t-1.5-s.dataset.i*.6)/2);s.setAttribute('transform',`translate(${s.getAttribute('transform').match(/translate\(([-\d.]+)/)[1]} 680) scale(${k}) rotate(${sn(t,2,+s.dataset.i)*4})`)})}},
+ {bg:()=>room('#f4d9a6')+windowBox(560,120,480,380,sky('#7fa2bb','#c7dbe6')+rain('rn',500,1100,100,520,24))+shelf(200,600)+lamp(1350,240)+rug(800,700,620)+person('boy','boy')+person('girl','girl')+person('dad','father'),
+  cam:t=>cur==='dad'?[1000,520,1.15]:cur==='boy'?[600,560,1.2]:cur==='girl'?[820,560,1.2]:[800,500,1.02],
+  lines:[{w:'dad',t:'وَكَانَ النَّبِيُّ ﷺ إِذَا رَأَى الْمَطَرَ قَالَ: اللَّهُمَّ صَيِّبًا نَافِعًا.'},
+         {w:'boy',t:'اللَّهُمَّ صَيِّبًا نَافِعًا!'},
+         {w:'girl',t:'اللَّهُمَّ صَيِّبًا نَافِعًا! لَمْ أَعُدْ خَائِفَةً.'}],
+  up(t){rainOn('rn',t,.8)
+   pose('dad',{x:1100,y:820,flip:true,T:t,talk:talking('dad'),look:1,armF:cur==='dad'?-100:null})
+   pose('boy',{x:600,y:800,sc:.78,T:t,talk:talking('boy'),look:1,armF:cur==='boy'?-160:-40,armB:cur==='boy'?-160:null})
+   pose('girl',{x:820,y:800,sc:.74,T:t,talk:talking('girl'),look:1,armF:cur==='girl'?-160:-40,armB:cur==='girl'?-160:null})}},
+ {bg:()=>sky('#8fd3ee','#e8f7fc')+sun(1350,160)+`<g id="rb" opacity="0">${['#e74c3c','#f39c12','#f1c40f','#2ecc71','#3498db','#8e44ad'].map((c,i)=>`<path d="M100 640 A700 560 0 0 1 1500 640" fill="none" stroke="${c}" stroke-width="22" transform="translate(${i*20} ${i*18}) scale(${1-i*.025})"/>`).join('')}</g>`+
+   smallCloud(400,160,.9)+grass(600)+tree(250,640,.9)+tree(1350,650,.8)+bush(700,690,1,'#6cc040')+
+   [300,560,950,1200].map((x,i)=>`<g transform="translate(${x} ${760+i%2*40})"><path d="M0 0 V-60" stroke="#3d8a2a" stroke-width="7"/><circle cy="-66" r="16" fill="${['#e74c3c','#f1c40f','#ff8fb0','#9b59b6'][i]}" stroke="${O}" stroke-width="4"/></g>`).join('')+
+   `<ellipse cx="820" cy="920" rx="160" ry="26" fill="#8fd0ef" stroke="${O}" stroke-width="5"/>`+person('girl','girl')+person('boy','boy'),
+  cam:t=>[800,500,1.1-Math.min(t,10)*.008],
+  lines:[{w:'n',t:'وَفِي الصَّبَاحِ… أَشْرَقَتِ الشَّمْسُ، وَظَهَرَ قَوْسٌ جَمِيلٌ فِي السَّمَاءِ، وَالْأَرْضُ خَضْرَاءُ تَلْمَعُ.'},
+         {w:'girl',t:'الْحَمْدُ لِلَّهِ عَلَى نِعْمَةِ الْمَطَرِ!'},
+         {w:'n',t:'فَالْمَطَرُ رَحْمَةٌ مِنَ اللَّهِ، وَنَدْعُو عِنْدَ نُزُولِهِ: اللَّهُمَّ صَيِّبًا نَافِعًا.'}],
+  up(t){$('#rb').setAttribute('opacity',Math.min(1,t/3)*.85)
+   pose('boy',{x:200+Math.min(t,5)*80,y:900,sc:.78,walk:t<5?1:0,ph:t*7,T:t,look:-1})
+   pose('girl',{x:420+Math.min(t,5)*80,y:900,sc:.74,walk:t<5?1:0,ph:t*7+1,T:t,look:-1,talk:talking('girl'),armF:t>5?-150:null})}}
+ ],
+ quiz:{q:'بنقول إيه لما المطر ينزل؟',a:[['اللهمّ صيّبًا نافعًا',true],['يا خوفي!',false]],wrong:'فكّر تاني… بابا علّمهم دعاء النبي ﷺ.'},
+ quote:'«كَانَ إِذَا رَأَى المَطَرَ، قَالَ: اللَّهُمَّ صَيِّبًا نَافِعًا»',
+ src:'رواه البخاري (١٠٣٢) عن عائشة رضي الله عنها',
+ task:'مهمة: المرة الجاية لما المطر ينزل، قول الدعاء مع أهلك.'
+})
+</script></body></html>

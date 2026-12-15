@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>المبادرة إلى الصلاة</title></head>
+<body><script src="english.js"></script><script src="kit.js"></script><script>
+const park=(mx=1500)=>sky()+smallCloud(300,150,.9)+smallCloud(1000,110,.7)+mosque(mx,560,.9)+`<path d="M-700 560 H2300 V600 H-700Z" fill="#e6d3a8" stroke="${O}" stroke-width="5"/>`+grass(600,'#86c855')+tree(150,640,.8)+bush(900,680,.9)
+Tales.run({
+ id:'prayer', title:'المبادرة إلى الصلاة', sub:'لما الأذان ينادي… نسيب اللعب ولا لأ؟',
+ chars:{
+  n:{voice:'Sulafat',style:'راوٍ دافئ يحكي قصة للأطفال'},
+  omar:{name:'عمر',voice:'Puck',style:'ولد صغير عمره ٨ سنين، نشيط وفرحان'},
+  ali:{name:'علي',voice:'Fenrir',style:'ولد صغير عمره ٨ سنين، بيحب اللعب'},
+  adhan:{name:'',cloud:true,voice:'Iapetus',style:'مؤذن بصوت هادئ وجميل من بعيد'}},
+ scenes:[
+ {bg:()=>park(1700)+toyCar('car',700,900,.9)+person('omar','boy',{prop:'remote'})+person('ali','boy2'),
+  cam:t=>[700,560,1.08],
+  lines:[{w:'n',t:'كَانَ عُمَرُ يَلْعَبُ بِسَيَّارَتِهِ الْجَدِيدَةِ فِي الْحَدِيقَةِ، وَهُوَ سَعِيدٌ جِدًّا.'},
+         {w:'omar',t:'انْظُرْ يَا عَلِيُّ! إِنَّهَا سَرِيعَةٌ جِدًّا!'},
+         {w:'ali',t:'رَائِعَةٌ! دَعْنِي أُجَرِّبُهَا بَعْدَكَ!'}],
+  up(t){const cx=700+sn(t,.8)*380,dir=Math.cos(t*.8)>0;$('#car').setAttribute('transform',`translate(${cx} 920) scale(${dir?.9:-.9} .9)`);document.querySelectorAll('#car .wh').forEach(w=>w.setAttribute('transform',`rotate(${t*400} ${w.dataset.x} -14)`))
+   pose('omar',{x:300,y:880,sc:.8,T:t,talk:talking('omar'),look:1,armF:-70})
+   pose('ali',{x:1150,y:880,sc:.8,flip:true,T:t,talk:talking('ali'),look:dir?-1:1,armF:cur==='ali'?-120:null})}},
+ {bg:()=>park(900),
+  cam:t=>[1200,300,1.25-Math.min(t,8)*.02],
+  lines:[{w:'n',t:'وَفَجْأَةً… ارْتَفَعَ صَوْتُ الْأَذَانِ مِنَ الْمَسْجِدِ الْقَرِيبِ:'},
+         {w:'n',cap:1,t:'اللَّهُ أَكْبَرُ، اللَّهُ أَكْبَرُ…',after:1.2}],
+  up(t){const g=$('#minGlow');g.setAttribute('opacity',.4+.6*Math.abs(sn(t,2)));g.setAttribute('transform',`scale(${1+(t%1.5)*.2})`);g.style.transformOrigin='0px -470px'}},
+ {bg:()=>park(1700)+toyCar('car',760,930,.9)+person('omar','boy',{prop:'remote'})+person('ali','boy2')+thought('th',560,280,`<g transform="translate(-10 120) scale(.3)">${mosque(0,0)}</g>`),
+  cam:(t,L)=>cur==='omar'?[520,560,1.2]:cur==='ali'?[980,560,1.2]:[760,520,1.05],
+  lines:[{w:'omar',t:'إِنَّهُ الْأَذَانُ! هَيَّا بِنَا إِلَى الصَّلَاةِ.'},
+         {w:'ali',t:'انْتَظِرْ قَلِيلًا! نَلْعَبُ خَمْسَ دَقَائِقَ فَقَطْ، ثُمَّ نَذْهَبُ.'},
+         {w:'n',t:'وَقَفَ عُمَرُ يُفَكِّرُ… اللَّعِبُ جَمِيلٌ، وَلَكِنْ…'},
+         {w:'omar',t:'تَذَكَّرْتُ مَا عَلَّمَنِي أَبِي: سُئِلَ النَّبِيُّ ﷺ: أَيُّ الْعَمَلِ أَحَبُّ إِلَى اللَّهِ؟ فَقَالَ: الصَّلَاةُ عَلَى وَقْتِهَا.'},
+         {w:'ali',t:'صَدَقْتَ! الصَّلَاةُ أَوَّلًا، وَاللَّعِبُ بَعْدَهَا!'}],
+  up(t,L){$('#th').setAttribute('opacity',L===2?1:0)
+   pose('omar',{x:520,y:880,sc:.8,T:t,talk:talking('omar'),look:L===2?-2:1,tilt:L===2?-8:0,armF:L===2?-20:cur==='omar'?-110:-60})
+   pose('ali',{x:980,y:880,sc:.8,flip:true,T:t,talk:talking('ali'),look:1,armF:cur==='ali'?-120:null,tilt:L===4?6:0})}},
+ {bg:()=>park(1500)+person('omar','boy')+person('ali','boy2'),
+  cam:t=>[700+t*60,520,1.05],
+  lines:[{w:'n',t:'فَحَمَلَ عُمَرُ سَيَّارَتَهُ، وَمَشَى مَعَ عَلِيٍّ إِلَى الْمَسْجِدِ بِهُدُوءٍ.'}],
+  up(t){
+   pose('omar',{x:300+t*170,y:880,sc:.8,walk:1.3,ph:t*10,T:t,look:1})
+   pose('ali',{x:130+t*170,y:900,sc:.8,walk:1.3,ph:t*10+1.5,T:t,look:1})}},
+ {wide:true,bg:()=>mosqueIn()+rug(560,700,260)+rug(860,700,260)+person('omar','boy')+person('ali','boy2'),
+  cam:t=>[720,470,1.15],
+  lines:[{w:'n',t:'تَوَضَّآ، وَوَقَفَا فِي الصَّفِّ مَعَ الْمُصَلِّينَ…'},
+         {w:'n',t:'وَصَلَّيَا بِخُشُوعٍ وَطُمَأْنِينَةٍ.',after:2.5}],
+  up(t){const p=Math.max(0,(t-1.5)/1.8),a=salah(p)
+   pose('omar',Object.assign({x:560,y:700,sc:.8,T:t,look:1},a));pose('ali',Object.assign({x:860,y:700,sc:.8,T:t,look:1},a))}},
+ {bg:()=>park(1700)+ball(700,900,36)+person('omar','boy')+person('ali','boy2'),
+  cam:t=>cur==='omar'?[560,560,1.15]:cur==='ali'?[940,560,1.15]:[760,520,1.05],
+  lines:[{w:'ali',t:'مَا أَجْمَلَ اللَّعِبَ بَعْدَ الصَّلَاةِ!'},
+         {w:'omar',t:'لِأَنَّنَا أَطَعْنَا اللَّهَ أَوَّلًا.'},
+         {w:'n',t:'فَالصَّلَاةُ فِي وَقْتِهَا مِنْ أَحَبِّ الْأَعْمَالِ إِلَى اللَّهِ.'}],
+  up(t){const b=document.querySelector('.ball');b&&b.setAttribute('transform',`translate(${sn(t,1.6)*180} ${-Math.abs(sn(t,3.2))*120})`)
+   pose('omar',{x:440,y:880,sc:.8,T:t,talk:talking('omar'),look:1,armF:-90+sn(t,3.2)*30})
+   pose('ali',{x:1060,y:880,sc:.8,flip:true,T:t,talk:talking('ali'),look:1,armF:-90-sn(t,3.2)*30})}}
+ ],
+ quiz:{q:'لما عمر سمع الأذان عمل إيه؟',a:[['راح يصلّي على طول',true],['كمّل لعب',false]],wrong:'فكّر تاني… عمر افتكر كلام النبي ﷺ.'},
+ quote:'«سَأَلْتُ النَّبِيَّ ﷺ: أَيُّ العَمَلِ أَحَبُّ إِلَى اللَّهِ؟ قَالَ: الصَّلَاةُ عَلَى وَقْتِهَا»',
+ src:'رواه البخاري (٥٢٧) ومسلم (٨٥) عن عبد الله بن مسعود رضي الله عنه',
+ task:'مهمة: الصلاة الجاية، أول ما تسمع الأذان سيب اللي في إيدك وقوم اتوضّى.'
+})
+</script></body></html>

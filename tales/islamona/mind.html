@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>العقل يعرف وجود الله</title></head>
+<body><script src="english.js"></script><script src="kit.js"></script><script>
+const shore=(sx=1300)=>sky()+sun(sx,160)+smallCloud(300,140,.9)+smallCloud(900,110,.7)+sea(620)+`<path d="M-700 760 Q300 700 900 740 T2300 720 V1800 H-700Z" fill="#f2c46b" stroke="${O}" stroke-width="${SW}"/>`+palm(120,800,.9)+palm(1500,790,.85)
+Tales.run({
+ id:'mind', title:'العقل يعرف وجود الله', sub:'قارب بيمشي لوحده؟! حكاية عن عالِم ذكي',
+ chars:{
+  n:{voice:'Sulafat',style:'راوٍ دافئ يحكي قصة للأطفال'},
+  sch:{name:'العالِم',voice:'Gacrux',style:'عالم حكيم كبير في السن، هادئ وواثق'},
+  d1:{name:'رجلٌ من القوم',voice:'Algenib',style:'رجل متكبر بيتريق'},
+  d2:{name:'رجلٌ آخر',voice:'Orus',style:'رجل مستعجل بيضحك'}},
+ scenes:[
+ {wide:true,bg:()=>shore()+town(1250,760,.9),
+  cam:t=>[600+t*25,460,1.1],
+  lines:[{w:'n',t:'عَلَى شَاطِئِ نَهْرٍ كَبِيرٍ، كَانَتْ مَدِينَةٌ جَمِيلَةٌ، يَعِيشُ فِيهَا عَالِمٌ حَكِيمٌ يُحِبُّهُ النَّاسُ.'},
+         {w:'n',t:'وَفِي يَوْمٍ مِنَ الْأَيَّامِ، جَاءَ رِجَالٌ يَقُولُونَ: هَذَا الْكَوْنُ لَيْسَ لَهُ خَالِقٌ! وَطَلَبُوا أَنْ يُنَاظِرُوا الْعَالِمَ.'}]},
+ {bg:()=>shore(1300)+person('d1','doubter1')+person('d2','doubter2'),
+  cam:t=>cur==='d1'?[620,560,1.2]:cur==='d2'?[960,560,1.2]:[800,500,1.02],
+  lines:[{w:'d1',t:'أَيْنَ هَذَا الْعَالِمُ؟ لَقَدْ تَأَخَّرَ كَثِيرًا!'},
+         {w:'d2',t:'لَعَلَّهُ خَافَ مِنْ أَسْئِلَتِنَا! هَا هَا!'},
+         {w:'n',t:'وَانْتَظَرُوا… وَانْتَظَرُوا… وَالشَّمْسُ تَمْشِي فِي السَّمَاءِ.'}],
+  up(t,L){const s=document.querySelector('.sun');s&&s.setAttribute('transform',`translate(${L>=2?-since()*90:0} ${L>=2?since()*30:0})`)
+   pose('d1',{x:620,y:900,T:t,talk:talking('d1'),look:L>=2?-1:1,armF:-40+(L>=2?sn(t,6)*10:0),brow:-.5})
+   pose('d2',{x:960,y:900,flip:true,T:t,talk:talking('d2'),look:1,shake:cur==='d2'?1.5:0,armF:cur==='d2'?-140:null})}},
+ {bg:()=>shore(1100)+person('d1','doubter1')+person('d2','doubter2')+person('sch','scholar',{prop:'staff'}),
+  cam:t=>cur==='sch'?[500,540,1.15]:[800,500,1.02],
+  lines:[{w:'sch',t:'السَّلَامُ عَلَيْكُمْ. أَعْتَذِرُ عَنْ تَأَخُّرِي… فَقَدْ رَأَيْتُ أَمْرًا عَجِيبًا!'},
+         {w:'d1',t:'وَمَا هُوَ هَذَا الْأَمْرُ الْعَجِيبُ؟'}],
+  up(t){const w=Math.min(t,4);pose('sch',{x:-100+w*130,y:900,walk:t<4?1:0,ph:t*6,T:t,talk:talking('sch'),look:1,armF:cur==='sch'?-90:null})
+   pose('d1',{x:900,y:900,flip:true,T:t,talk:talking('d1'),look:1})
+   pose('d2',{x:1150,y:900,flip:true,T:t,look:1})}},
+ {wide:true,bg:()=>sky('#9ad6ef','#e6f6fb')+sun(1300,150)+smallCloud(500,140,.8)+`<path d="M-700 520 Q300 480 900 510 T2300 500 V560 H-700Z" fill="#9bc46a" stroke="${O}" stroke-width="5"/>`+palm(200,540,.5)+palm(1300,540,.45)+sea(560)+boat('bt',0,700,.9),
+  cam:t=>[800,500,1.05],
+  lines:[{w:'sch',cap:1,t:'كُنْتُ عَلَى الضِّفَّةِ الْأُخْرَى، وَلَمْ أَجِدْ قَارِبًا أَعْبُرُ بِهِ النَّهْرَ.'},
+         {w:'sch',cap:1,t:'وَفَجْأَةً… رَأَيْتُ قَارِبًا يَأْتِي وَحْدَهُ، بِلَا مَلَّاحٍ يَقُودُهُ!'},
+         {w:'sch',cap:1,t:'فَرَكِبْتُهُ، فَعَبَرَ بِي النَّهْرَ وَحْدَهُ، حَتَّى وَصَلْتُ إِلَيْكُمْ!'}],
+  up(t){$('#bt').setAttribute('transform',`translate(${-200+t*95} ${720+sn(t,2)*10}) rotate(${sn(t,1.6)*3}) scale(.9)`)}},
+ {bg:()=>shore(1100)+person('d1','doubter1')+person('d2','doubter2')+person('sch','scholar',{prop:'staff'}),
+  cam:t=>cur==='d1'?[860,540,1.2]:cur==='d2'?[1120,540,1.2]:[800,500,1.02],
+  lines:[{w:'d1',t:'هَا هَا هَا! هَذَا كَلَامٌ لَا يُصَدِّقُهُ عَاقِلٌ! الْقَارِبُ لَا يَتَحَرَّكُ وَحْدَهُ أَبَدًا!'},
+         {w:'d2',t:'لَا بُدَّ لَهُ مِنْ أَحَدٍ يَصْنَعُهُ وَيَقُودُهُ!'}],
+  up(t){pose('sch',{x:420,y:900,T:t,look:1,armF:-20})
+   pose('d1',{x:880,y:900,flip:true,T:t,talk:talking('d1'),look:1,shake:cur==='d1'?2:0,armF:-150,armB:-150})
+   pose('d2',{x:1130,y:900,flip:true,T:t,talk:talking('d2'),look:1,shake:cur==='d1'?2:0,armF:cur==='d2'?-110:null})}},
+ {wide:true,bg:()=>shore(1250)+tree(380,780,.9)+person('sch','scholar',{prop:'staff'}),
+  cam:(t,L)=>L===0?[560,560,1.2]:[800-sn(since(),.35)*300,420-Math.min(since(),5)*20,1.08],
+  lines:[{w:'sch',t:'صَدَقْتُمْ! فَإِذَا كَانَ قَارِبٌ صَغِيرٌ لَا يَتَحَرَّكُ وَحْدَهُ…'},
+         {w:'sch',cap:1,t:'فَكَيْفَ بِهَذِهِ السَّمَاءِ، وَالشَّمْسِ، وَالْبِحَارِ، وَالْأَشْجَارِ… هَلْ خُلِقَتْ وَحْدَهَا؟!'}],
+  up(t,L){pose('sch',{x:560,y:900,T:t,talk:talking('sch'),look:L?-2:1,armF:L?-165:-90})}},
+ {bg:()=>shore(1100)+person('d1','doubter1')+person('d2','doubter2')+person('sch','scholar',{prop:'staff'}),
+  cam:t=>cur==='d1'?[860,540,1.2]:cur==='d2'?[1120,540,1.2]:[800,500,1.02],
+  lines:[{w:'d1',t:'صَدَقْتَ… لَا بُدَّ لِهَذَا الْكَوْنِ مِنْ خَالِقٍ عَظِيمٍ.'},
+         {w:'d2',t:'إِنَّهُ اللَّهُ… لَا إِلَهَ إِلَّا هُوَ.'},
+         {w:'n',t:'وَهَكَذَا عَرَفُوا أَنَّ لِهَذَا الْكَوْنِ خَالِقًا عَظِيمًا، وَهُوَ اللَّهُ.'}],
+  up(t,L){pose('sch',{x:420,y:900,T:t,look:1,armF:-30,tilt:-4})
+   pose('d1',{x:880,y:900,flip:true,T:t,talk:talking('d1'),look:-1,tilt:8,armF:-60})
+   pose('d2',{x:1130,y:900,flip:true,T:t,talk:talking('d2'),look:-2,armF:cur==='d2'?-160:null})}}
+ ],
+ quiz:{q:'ينفع القارب يمشي لوحده من غير حد يصنعه ويقوده؟',a:[['لأ، لازم حد يصنعه ويقوده',true],['أيوه، يمشي لوحده',false]],wrong:'فكّر تاني… هل لعبتك بتتعمل لوحدها؟'},
+ quote:'﴿أَمْ خُلِقُوا مِنْ غَيْرِ شَيْءٍ أَمْ هُمُ الْخَالِقُونَ﴾',
+ src:'سورة الطور: ٣٥ · والحكاية مثال تعليمي متخيَّل، وليست حديثًا.',
+ task:'مهمة: بصّ على حاجة حواليك (شجرة، وردة، نملة) وقول: سبحان الله الخالق.'
+})
+</script></body></html>

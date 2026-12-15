@@ -138,6 +138,10 @@ window.visitWelcome=(()=>{
   if(launch){
    pop.classList.add('worldOverview')
    $('heading').textContent=t('خريطة العوالم','World map')
+   const stories=$('hub-tales').cloneNode(true)
+   stories.id='mapStories'
+   stories.onclick=$('hub-tales').onclick
+   $('heading').append(stories)
    for(const b of sc.querySelectorAll('.isle'))b.style.removeProperty('top')
    sc.scrollTop=0
    requestAnimationFrame(()=>{if(active?.isConnected&&active.offsetTop+active.offsetHeight>sc.clientHeight)active.scrollIntoView({block:'nearest'})})

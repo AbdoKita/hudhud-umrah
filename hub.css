@@ -46,13 +46,13 @@ html[lang=en] #hub h1{font:1000 clamp(32px,min(5.7vw,8dvh),72px)/1 system-ui;let
 #hubPlay{width:min(82%,375px);font-size:clamp(25px,4.1dvh,40px);line-height:1;min-height:clamp(62px,9dvh,86px);margin:1dvh 0 12px;border:4px solid #fff7ca}
 #hubPlay svg{width:.91em;height:.91em}
 #hubLast{background:#075247e6;color:white;border-radius:20px;padding:2px 14px;font-size:clamp(14px,1.9dvh,19px);max-width:100%}
-#hubNav{display:grid;grid-template-columns:repeat(4,1fr);width:min(100%,826px);height:100%;border-radius:32px;padding:5px;background:#fff9eb;border:3px solid white;box-shadow:0 5px #085759,0 11px 25px #00455b55}
+#hubNav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));width:min(100%,826px);height:100%;border-radius:32px;padding:5px;background:#fff9eb;border:3px solid white;box-shadow:0 5px #085759,0 11px 25px #00455b55}
 #hubNav button{border:0;box-shadow:none;border-radius:22px;background:transparent;padding:0;flex-direction:column;gap:4px;font-size:clamp(15px,2.28dvh,21px)}
 #hubNav button:hover{background:#ffeab2}
 #hubNav svg{width:clamp(26px,4.3dvh,37px);height:clamp(26px,4.3dvh,37px);color:#08865b;fill:#5cce8d4a;margin:0}
-#hubNav button:nth-child(2) svg{color:#1771bf;fill:#5abbff38}
-#hubNav button:nth-child(3) svg{color:#8754b5;fill:#c27cfa32}
-#hubNav button:nth-child(4) svg{color:#c86123;fill:#ffb73033}
+#hubNav button:nth-child(3) svg{color:#1771bf;fill:#5abbff38}
+#hubNav button:nth-child(4) svg{color:#8754b5;fill:#c27cfa32}
+#hubNav button:nth-child(5) svg{color:#c86123;fill:#ffb73033}
 #popup.hubPanel{border:3px solid white;border-radius:28px;background:var(--ui-cream);width:min(94vw,490px)}
 #popup.hubPanel .head{background:#087359;color:white;padding:10px 15px}
 #popup.hubPanel #content{display:grid;grid-template-columns:minmax(0,1fr);padding:17px;gap:13px;text-align:center}
@@ -551,3 +551,12 @@ body.cityMode #tools,body.cityMode #walkers,body.cityMode #routeDial,body.cityMo
 #popup.j-map .j-nav #cityFive{font-size:15px;min-height:44px;line-height:1.25;padding:6px 13px}
 @media(max-width:390px){#popup.j-map[data-world=prayer] .j-nav{padding-inline:5px;gap:5px}}
 @media(max-height:530px) and (orientation:landscape){#popup.j-map[data-world=prayer] .j-nav{gap:4px;padding:5px}#popup.j-map .j-nav #cityFive{font-size:14px;padding-inline:6px}}
+
+#hubNav button.ui-btn{min-width:0;padding-inline:1px}
+#hubNav #hub-tales svg{color:#ae4b24;fill:#ffcc79}
+@media(max-width:490px){#hubNav button.ui-btn{font-size:min(3.35vw,15px)}html[lang=en] #hubNav button.ui-btn{font-size:min(2.95vw,14px)}}
+@media(max-height:540px) and (max-width:790px){#hubNav button.ui-btn{font-size:13px;gap:3px}#hubNav svg{width:21px;height:21px}}
+
+#popup.worldOverview #heading{display:flex;align-items:center;gap:clamp(5px,2vw,16px);font-size:clamp(15px,4.2vw,21px)}
+#popup #mapStories{display:inline-flex;align-items:center;gap:4px;font-size:15px;padding:3px 9px;border-radius:14px;background:#ffdf83;color:#663711;min-height:38px;border:2px solid #fff0bf;box-shadow:0 2px #b17a32}
+#mapStories svg{width:20px;height:20px;fill:none;margin:0}
