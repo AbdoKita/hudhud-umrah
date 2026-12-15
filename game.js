@@ -332,6 +332,7 @@ function celebrateAnswer(button,next){
  clearTimeout(restore)
  if(stage==='clothes'){world.set('miqat',gender,undefined,playerId,companions);$('game').classList.add('outfitOn')}
  praiseNext=next
+ placeCards.umrahStop(null)
  if($('stepBack'))$('stepBack').disabled=true
  for(const b of $('choices').querySelectorAll('button'))b.disabled=true
  button.classList.add('aqua','j-right')
@@ -419,6 +420,7 @@ function toggleLanguage(){
  guideClips=english?narrationEn:narration
  refresh()
  world?.relabel()
+ if(active&&!free&&!praiseNext)placeCards.umrahStop(stage,f)
  if(globalThis.prayerWorld?.playing()){prayerWorld.refresh();return}
  if(globalThis.storyPlayer?.playing()){storyPlayer.refresh();return}
  if(!active||free)return
@@ -681,7 +683,7 @@ function go(next,round=0,progress=0,valleySave,repetitions=0,position){
  setInputMode(inputMode)
  $('choices').dataset.step=stage
  $('game').dataset.umrah=stage
- placeCards.umrahStop(stage)
+ placeCards.umrahStop(stage,f)
  const scene=stage==='clothes'?'clothes':n===1?'miqat':stage==='rounds'?'arrival':stage
  world.set(scene,gender,undefined,playerId,companions)
  $('speak').firstElementChild.src=stage==='hajar'?friendImages.hakim:originalBird
@@ -1142,6 +1144,7 @@ function frame(now){
   }
  }
  walkingSound(dt,moving)
+ if(stage==='tawaf')placeCards.umrahStop(stage,f)
  showRoute()
  world.draw(dt,f+behind,lane,lap,moving,turn,null,elderGap,inputMode==='joystick'&&walking()?{heading}:null)
 }

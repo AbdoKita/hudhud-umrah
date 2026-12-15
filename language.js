@@ -584,7 +584,7 @@ const journeyText={
  newsVersion:['الإصدار','Version'],
  newsMap:['هتلاقي صور المدينة في «ألبوم الصور الحقيقية» على شاشة المحطّات.','In Madinah, choose Real photo album on the stops screen.'],
  newsVoice:['من «العوالم» افتح «رحلتي للعمرة» واختار «صور حقيقية» عشان تشوف صور مكة.','In Worlds, open My Umrah journey and choose Real photos to see Makkah.'],
- newsUpdates:['لفّ الموبايل بالعرض عشان تشوف الصور أكبر.','Turn your phone sideways for a bigger view of the photos.'],
+ newsUpdates:['وإنت ماشي في العمرة، دوس على «شوف المكان الحقيقي». اقفل الصورة وكمّل من مكانك.','Tap “See the real place” on your Umrah walk. Close the photo to continue where you stopped.'],
  newsPlay:['يلا نلعب','Let’s play'],
  newsReady:['التحديث جاهز! اضغط هنا','Tap to update!'],
  newsLater:['تقدر تكمّل اللعب وتحدّث بعدين','Keep playing or update now'],

@@ -301,6 +301,7 @@ function visit(key,index=0){
  $('real').textContent=place.city===2?'الأقصى ٣٦٠°':'بانوراما ٣٦٠°'
  $('real').href=place.city===2?aqsa360:scenes[place.stops[index][5]][1]
  world.set('roam',gender,key)
+ placeCards.explore(free)
  world.draw(0,0,0,0,false,0,free)
  if(key==='pillars')showInfo()
  else note('اسحب لتلتفت • تحرّك بالعصا أو الأسهم')
@@ -437,6 +438,7 @@ function tickTour(dt){
    $('portal').dataset.to=doorway[0];$('portal').textContent='إلى '+places[doorway[0]].title
    $('portal').onclick=()=>visit(...doorway)
  }
+ placeCards.explore(c)
  world.draw(dt,0,0,0,false,0,c)
 }
 function bindExplorer(){

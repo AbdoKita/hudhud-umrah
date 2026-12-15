@@ -81,8 +81,9 @@ window.placeCards=(()=>{
    retry.hidden=false
   }
   const row=make('div','placeNav')
-  const back=document.documentElement.hasAttribute('data-photo-review')?
-   say('نرجع للصور','Back to photos'):say('نرجع للجولة','Back to the tour')
+  const back=album
+   ? Object.hasOwn(window.umrahPhotos,id) ? say('نرجع للمراحل','Back to stages') : say('نرجع للمحطّات','Back to stops')
+   : say('نرجع للجولة','Back to the tour')
   const close=button(back,()=>viewer.close(),'placeBack')
   if(album){
    const prev=button(say('السابق','Previous'),()=>open(ids[(idx+ids.length-1)%ids.length],true))
@@ -99,6 +100,7 @@ window.placeCards=(()=>{
   if(!viewer.open){
    lastTrigger=document.activeElement
    if(typeof clearInputs==='function')clearInputs()
+   if(free&&!free.trip)free.dx=free.dz=0
    viewer.showModal()
   }
   viewer.scrollTop=0
@@ -123,12 +125,38 @@ window.placeCards=(()=>{
   b.dataset.photo=id
   return b
  }
- function umrahStop(stage){
-  const guide=document.getElementById('guide')
-  guide.querySelector('.placeCard')?.remove()
-  const id=({enter:'haram',arrival:'kaaba',pray:'maqam',safa:'sai'})[stage]
-  if(id)guide.append(card(id))
+ // Only replace a card when the destination or language changes. Never interrupt a lap.
+ const stops={approach:'haram',enter:'haram',arrival:'kaaba',stone:'kaaba',align:'kaaba',
+  direction:'kaaba',tawaf:'kaaba',pray:'maqam',safa:'sai',sai:'sai'}
+ const mounted=new WeakMap()
+ function display(host,id){
+  const old=mounted.get(host),lang=language()
+  if(!old&&!id||old?.id===id&&old?.lang===lang)return
+  old?.node.remove()
+  if(!id){mounted.delete(host);return}
+  const node=card(id)
+  host.append(node)
+  mounted.set(host,{id,lang,node})
  }
- return {card,open,umrahStop,active:()=>viewer.open,album:()=>open('quba',true),umrahAlbum:()=>open('haram',true)}
+ function umrahStop(stage,progress=0){
+  // Maqam Ibrahim is just ahead after the Black Stone, on every lap.
+  const byMaqam=stage==='tawaf'&&progress>=.035&&progress<=.16
+  display(document.getElementById('guide'),byMaqam?'maqam':stops[stage])
+ }
+ const walkPhotos={market:['haram','haram','haram'],haram:['kaaba','kaaba','maqam','maqam','kaaba'],gallery:['sai','sai','sai']}
+ function explore(c){
+  const ids=walkPhotos[c.key]
+  let closest=4.5,id
+  if(ids&&!c.flight&&!c.orbit&&c.y<3.3){
+   for(let i=0;i<ids.length;i++){
+    const [,x,z]=places[c.key].stops[i],distance=Math.hypot(c.x-x,c.z-z)
+    if(distance<closest){id=ids[i];closest=distance}
+   }
+  }
+  if(c.photo===id&&c.photoLang===language())return
+  c.photo=id;c.photoLang=language()
+  display(document.querySelector('#freeUI .tourInfo'),id)
+ }
+ return {card,open,umrahStop,explore,active:()=>viewer.open,album:()=>open('quba',true),umrahAlbum:()=>open('haram',true)}
 })()
 
