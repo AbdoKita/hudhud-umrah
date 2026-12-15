@@ -7,6 +7,12 @@
 #cityTrip button.placeCard{position:absolute;left:50%;top:calc(max(12px,var(--top)) + 74px);transform:translateX(-50%);z-index:2}
 .placePhoto{flex:0 0 29%;height:71px;display:block;border-radius:15px;overflow:hidden}
 .placePhoto img{width:100%;height:100%;object-fit:cover;display:block}
+.placePhoto:not([data-state=ready]){display:grid;place-items:center;background:#e6f3e8}
+.placePhoto:not([data-state=ready]) img{display:none}
+.placePhoto:not([data-state])::before,.placeFrame[data-state=loading] .placeStatus::before{content:"";display:block;margin:auto;width:20px;height:20px;border-radius:50%;border:3px solid #a4d9c7;border-top-color:#11695b;animation:photoTurn .9s linear infinite}
+.placePhoto[data-state=error]{display:none}
+@keyframes photoTurn{to{transform:rotate(1turn)}}
+@media(prefers-reduced-motion:reduce){.placePhoto:not([data-state])::before,.placeFrame[data-state=loading] .placeStatus::before{animation:none}}
 .placeDetails{flex:1;display:grid;gap:2px;color:#185448;text-shadow:none}
 #cityTrip .placeDetails strong,.placeCard .placeDetails strong{color:#125b4b;font-size:clamp(14px,4vw,17px);text-shadow:none;line-height:1.45}
 .placeDetails>span{font-size:14px;color:#7b461a;line-height:1.4}
@@ -18,8 +24,17 @@ dialog.placeViewer{margin:auto;width:min(94vw,570px);max-height:94dvh;overflow:a
 .placeViewer::backdrop{background:#032622cf;backdrop-filter:blur(4px)}
 dialog.placeViewer h2{color:#155849;font-size:23px;line-height:1.45;margin:0 0 10px;text-shadow:none}
 .placeViewer button{font:inherit;font-weight:bold;cursor:pointer;min-height:56px;margin:0;border:0}
-.placeViewer .placeZoom{display:block;padding:0;width:100%;background:#123e36;border-radius:16px;overflow:hidden;cursor:zoom-in}
-.placeZoom img{width:100%;height:auto;max-height:47dvh;object-fit:contain;display:block}
+.placeViewer{--photo-height:47dvh}
+.placePicture{margin:0;min-width:0}
+.placeFrame{margin:auto;width:min(100%,calc(var(--photo-height) * var(--photo-ratio)));position:relative}
+.placeViewer:not(.placeLarge) .placeFrame{aspect-ratio:var(--photo-ratio)}
+.placeViewer .placeZoom{display:block;padding:0;width:100%;background:transparent;border-radius:16px;overflow:hidden;cursor:zoom-in;transform:none}
+.placeZoom img{width:100%;height:auto;display:block}
+.placeFrame:not([data-state=ready]) .placeZoom{visibility:hidden;position:absolute;inset:0}
+.placeFrame[data-state=ready] .placeFeedback{display:none}
+.placeFeedback{position:absolute;inset:0;display:grid;align-content:center;justify-items:center;gap:6px;background:linear-gradient(145deg,#fff0cd,#dbf1e7);border-radius:16px;color:#115749;font-weight:700;font-size:16px}
+.placeFrame[data-state=loading] .placeStatus::before{width:30px;height:30px;margin-bottom:10px;border-width:4px;border-inline-end-color:#e99b24}
+.placeViewer .placeRetry{background:#12695c;color:white;border-radius:22px;padding:4px 14px;min-height:44px;font-size:15px}
 .placeViewer .placeCredit{font:12px/1.7 Arial,sans-serif;color:#474338;margin-top:7px}
 .placeCount{min-width:55px;font-weight:700}
 #cityTrip #mdArrival{position:absolute;top:calc(max(12px,var(--top)) + 74px);left:50%;transform:translateX(-50%);width:min(92%,380px);display:grid;gap:9px;justify-items:center}
@@ -29,27 +44,50 @@ dialog.placeViewer h2{color:#155849;font-size:23px;line-height:1.45;margin:0 0 1
 .placeViewer .placeNav button{font-size:15px;background:#d8efe5;color:#10574a;border-radius:16px;flex:1;padding:5px 8px}
 .placeViewer .placeBack{width:100%;border-radius:18px;background:linear-gradient(#ffe680,#ffc125);color:#623800;box-shadow:0 4px #d57d19;font-size:18px}
 .placeViewer.placeLarge{width:min(98vw,1180px);padding:8px}
+.placeLarge .placeFrame{width:100%}
 .placeLarge .placeZoom{overflow:auto;max-height:62dvh;touch-action:pan-x pan-y pinch-zoom;cursor:zoom-out}
 .placeLarge img{width:max(100%,min(170vw,1100px));max-width:none;max-height:none}
 .placeLarge .placeQuestion{display:none}
-.dateDishes{position:relative;display:block;width:min(100%,59.8dvh);margin:auto}
+.dateDishes{position:relative;display:block;width:100%;margin:auto}
 .placeLarge .dateDishes{width:max(100%,min(170vw,1100px))}
 .placeViewer .dateDishes img{width:100%;height:auto;max-height:none}
 .ajwaPin{position:absolute;left:65%;top:1%;transform:translateX(-50%);border-radius:16px;background:#07594e;color:#fff;font:700 clamp(12px,2dvh,17px)/1.35 Tahoma,Arial,sans-serif;padding:2px 10px;box-shadow:0 2px 5px #10362d50;pointer-events:none}
 .ajwaPin:after{content:"";position:absolute;top:98%;left:50%;transform:translateX(-50%);border:6px solid transparent;border-top:8px solid #07594e}
 .placeCard:focus-visible,.placeViewer button:focus-visible{outline:3px solid #6c4498;outline-offset:2px}
+@media(orientation:portrait) and (max-height:720px){
+ dialog.placeViewer{max-width:96vw;max-height:96dvh;padding:10px;--photo-height:44dvh}
+ dialog.placeViewer h2{font-size:19px;line-height:1.25;margin-bottom:7px}
+ .placeViewer .placeCredit{margin-top:5px;line-height:1.35}
+ .placeViewer .placeQuestion{font-size:16px;line-height:1.4;margin:7px 0 9px}
+ .placeViewer .placeNav:not(:empty){margin-bottom:8px}
+ .placeViewer .placeNav button,.placeViewer .placeBack{min-height:46px}
+ .placeViewer.placeLarge .placeZoom{max-height:53dvh}
+}
 @media(max-height:500px) and (orientation:landscape){
  #cityTrip button.placeCard{top:9px;width:min(52%,368px)}
  #cityTrip #mdArrival{top:9px;width:min(53%,368px);gap:5px}
  #cityTrip #mdArrival .mdHint{font-size:13px;padding:4px 10px}
  #cityTrip #mdArrival .mdHint img{width:33px;height:33px}
  .placePhoto{height:52px}
- .placeViewer .placeQuestion{font-size:15px;margin:3px}
- dialog.placeViewer{padding:9px;max-height:96dvh}
- .placeViewer .placeZoom img{max-height:37dvh}
- .placeViewer:not(.placeLarge) .dateDishes{width:min(100%,47dvh)}
- .placeViewer.placeLarge img{max-height:none}
- .placeViewer .placeBack{position:sticky;bottom:1px}
+}
+@media(orientation:landscape) and (max-height:600px){
+ dialog.placeViewer[open]{
+  --side:clamp(200px,32vw,288px);--photo-height:calc(96dvh - 68px);
+  display:grid;grid-template-columns:minmax(0,1fr) var(--side);grid-template-rows:auto auto auto auto;
+  width:min(97vw,calc(var(--side) + var(--photo-height) * var(--photo-ratio) + 40px));
+  max-width:97vw;max-height:96dvh;padding:10px;column-gap:14px;align-items:center}
+ .placePicture{grid-area:1/1/5/2;align-self:center}
+ dialog.placeViewer h2,.placeQuestion,.placeNav,.placeBack{grid-column:2}
+ dialog.placeViewer h2{font-size:clamp(17px,5.5dvh,22px);line-height:1.3;margin:0 0 4px}
+ .placeViewer .placeQuestion{display:block;font-size:clamp(14px,4.3dvh,17px);line-height:1.4;margin:0 0 8px}
+ .placeViewer .placeCredit{margin-top:5px;line-height:1.4}
+ .placeViewer .placeNav:not(:empty){gap:5px;margin-bottom:8px}
+ .placeViewer .placeCount{min-width:41px;font-size:14px}
+ .placeViewer .placeNav button{font-size:14px;padding:5px 3px}
+ .placeViewer .placeNav button,.placeViewer .placeBack{min-height:clamp(44px,13dvh,55px)}
+ .placeViewer .placeBack{font-size:16px}
+ dialog.placeViewer.placeLarge[open]{width:97vw}
+ .placeLarge .placeZoom{max-height:var(--photo-height)}
 }
 
 #game #guide .placeCard{display:none}

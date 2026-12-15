@@ -4,6 +4,9 @@ window.placeCards=(()=>{
  const language=()=>+(document.documentElement.lang==='en')
  const say=(ar,en)=>language()?en:ar
  const src=id=>'photos/places/'+id+'.webp'
+ // Reserve the photo area before the first bytes arrive, including when the phone rotates.
+ const ratios={quba:4/3,courtyard:684/960,dome:1120/672,hall:4/3,shades:1120/586,dates:1080/848,uhud:4/3,
+  haram:4/3,kaaba:3/4,maqam:1120/770,sai:1034/960}
  const make=(tag,cls,text)=>{
   const n=document.createElement(tag)
   if(cls)n.className=cls
@@ -33,7 +36,7 @@ window.placeCards=(()=>{
   const title=make('h2','',pic.title[lang]);title.id='placeName'
   const hint=make('p','placeQuestion',pic.question[lang])
   const img=make('img')
-  img.src=src(id);img.alt=pic.title[lang]
+  img.alt=pic.title[lang]
   const zoom=button('',()=>{const big=viewer.classList.toggle('placeLarge')
    zoom.setAttribute('aria-pressed',String(big))
    zoom.setAttribute('aria-label',big?say('تصغير الصورة','Reduce picture'):say('تكبير الصورة','Enlarge picture'))
@@ -51,7 +54,32 @@ window.placeCards=(()=>{
    frame.append(img,label)
    zoom.append(frame)
   }else zoom.append(img)
-  img.onerror=()=>{zoom.disabled=true;zoom.textContent=say('تعذّر فتح الصورة. نقدر نكمّل الجولة.','The photo could not load. You can keep exploring.')}
+  const picture=make('figure','placePicture')
+  const frameBox=make('div','placeFrame')
+  const status=make('div','placeStatus')
+  status.setAttribute('role','status')
+  const retry=button(say('نجرّب تاني','Try again'),load,'placeRetry')
+  const feedback=make('div','placeFeedback')
+  feedback.append(status,retry)
+  frameBox.append(zoom,feedback)
+  picture.append(frameBox,credit(pic))
+  function load(){
+   frameBox.dataset.state='loading'
+   status.textContent=say('بنحمّل الصورة…','Loading photo…')
+   zoom.disabled=true
+   retry.hidden=true
+   img.src=src(id)
+  }
+  img.onload=()=>{
+   frameBox.dataset.state='ready'
+   zoom.disabled=false
+   status.textContent=''
+  }
+  img.onerror=()=>{
+   frameBox.dataset.state='error'
+   status.textContent=say('الصورة ما فتحتش','Couldn’t load the photo')
+   retry.hidden=false
+  }
   const row=make('div','placeNav')
   const back=document.documentElement.hasAttribute('data-photo-review')?
    say('نرجع للصور','Back to photos'):say('نرجع للجولة','Back to the tour')
@@ -65,7 +93,9 @@ window.placeCards=(()=>{
    row.append(prev,count,next)
   }
   viewer.classList.remove('placeLarge')
-  viewer.replaceChildren(title,zoom,credit(pic),hint,row,close)
+  viewer.style.setProperty('--photo-ratio',ratios[id]||4/3)
+  viewer.replaceChildren(title,picture,hint,row,close)
+  load()
   if(!viewer.open){
    lastTrigger=document.activeElement
    if(typeof clearInputs==='function')clearInputs()
@@ -80,7 +110,10 @@ window.placeCards=(()=>{
   const pic=data[id]
   const b=button('',()=>open(id),'placeCard')
   const frame=make('span','placePhoto'),img=make('img')
-  img.src=src(id);img.alt=''
+  img.alt=''
+  img.onload=()=>{frame.dataset.state='ready'}
+  img.onerror=()=>{frame.dataset.state='error'}
+  img.src=src(id)
   frame.append(img)
   const text=make('span','placeDetails')
   text.append(make('strong','',say('شوف المكان الحقيقي','See the real place')),make('span','',pic.title[language()]))
