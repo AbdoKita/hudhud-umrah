@@ -22,7 +22,7 @@
 #popup.worldOverview #seaPath .isle[aria-current]{background:#ffffff50;box-shadow:inset 0 0 0 2px #ffed9a}
 #popup.worldOverview #seaPath .isle img{width:38px;top:8%;left:3px;right:auto;animation:none}
 #popup.worldOverview #seaPath .isle[data-soon]{opacity:.78}
-#releasePrompt{width:min(90vw,345px);max-height:92dvh;overflow:auto;box-sizing:border-box;background:#fff8e8;border:4px solid #ffcb4b;border-radius:32px;text-align:center;padding:18px;color:#085854}
+#releasePrompt{position:fixed;inset:0;margin:auto;width:min(90vw,345px);max-height:92dvh;overflow:auto;box-sizing:border-box;background:#fff8e8;border:4px solid #ffcb4b;border-radius:32px;text-align:center;padding:18px;color:#085854}
 #releasePrompt::backdrop{background:#092e43b8;backdrop-filter:blur(3px)}
 #releasePrompt img,.qudsFinish{width:82px;height:82px;object-fit:contain}
 #releasePrompt h2,#releasePrompt p{margin:6px auto 10px}
@@ -45,6 +45,20 @@
 #qudsStops{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:100%}
 #qudsStops button{margin:0;padding:7px;min-height:58px;font-size:16px;display:flex;justify-content:start;align-items:center;gap:6px}
 #qudsStops strong{background:#fff6c7;color:#07544f;border-radius:50%;min-width:27px;line-height:27px}
+#qudsActivities{display:grid;grid-template-columns:1fr 1fr;gap:9px;width:100%;margin:6px auto}
+#qudsActivities button{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:5px;min-height:88px;line-height:1.35;white-space:normal;padding:8px 4px;margin:0;border-radius:20px;border:2px solid #fff6cf;font-size:16px;color:#fffbea;background:linear-gradient(150deg,#118477,#07554f);box-shadow:0 4px #05483e}
+#qudsActivities svg{width:46px;height:38px}
+#qudsActivities #qudsPray{background:linear-gradient(150deg,#376da1,#1d416e);box-shadow:0 4px #173756}
+#qudsActivities button:active{transform:translateY(2px)}
+#popup.qudsPanel #qudsStart.qudsResume{font-size:17px}
+@media (orientation:landscape) and (max-height:550px){
+ #releasePrompt{width:min(92vw,490px);padding:10px 16px}
+ #releasePrompt img{width:52px;height:52px}
+ #releasePrompt h2,#releasePrompt p{margin:3px}
+ #releasePrompt button{display:inline-block;width:46%;margin:8px 1%}
+ #popup.qudsPanel .qudsHero{height:64px}
+ #qudsActivities button{flex-direction:row;min-height:62px}
+}
 .inQuds #game #freeUI>:not(#qudsGuide),.inQuds #game :is(#tour,#note,#placeCard,.placeCard,#homeButton){display:none!important}
 #qudsGuide{position:absolute;inset:0;pointer-events:none;z-index:25;display:flex;flex-direction:column;align-items:center;gap:9px;padding:var(--top,10px) var(--right,10px) var(--bottom,10px) var(--left,10px);box-sizing:border-box;color:#084e52}
 #qudsGuide button{pointer-events:auto;margin:0;min-height:56px;padding:7px 13px;border-radius:20px;font-size:16px}

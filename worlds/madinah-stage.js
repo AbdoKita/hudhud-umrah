@@ -58,11 +58,12 @@ function createMadinahSet({T,scene,group,box,ball,cyl,shape,paint,flat,shadow,so
  function enter(id,key){
   hide();lastMode=null;oldBricks=-1;seconds=0
   who=id;adult=players[id].gender==='girl'?'mama':'dad'
-  if(key==='pillars')worshippers(adult)
-  inside.visible=key==='pillars';outside.visible=key==='madina'
+  inside.visible=key==='pillars'||key==='qibli';outside.visible=key==='madina'
+  if(inside.visible)worshippers(adult)
+  water.visible=pulpit.visible=green.visible=key==='pillars'
   const p=parentFor(adult)
   p.root.visible=true
-  for(const l of p.legs)if(l.userData.street!=null)for(const shoe of l.children.slice(l.userData.street))shoe.visible=key!=='pillars'
+  for(const l of p.legs)if(l.userData.street!=null)for(const shoe of l.children.slice(l.userData.street))shoe.visible=!inside.visible
   return p
  }
  // A low wooden stand with a hinged page. Arabic text is rendered by the accessible reading panel.
@@ -272,6 +273,12 @@ function createMadinahSet({T,scene,group,box,ball,cyl,shape,paint,flat,shadow,so
     if(action==='read'){
      eye.set(3.35+offset*.66,2.06,2.05-offset*.65)
      target.set(2.93,portrait?.18:.5,2.28)
+     // Frame the book and both readers in the open half on short screens.
+     if(sidePanel.matches){
+      const shift=Math.min(1.85,.73*camera.aspect)
+      eye.x-=shift*.68;target.x-=shift*.68
+      eye.z-=shift*.73;target.z-=shift*.73
+     }
     }else if(action==='water'){
      eye.set(3+offset*.83,1.88,-1.62-offset*.38)
      target.set(2.85,portrait?.33:.63,-1.94)

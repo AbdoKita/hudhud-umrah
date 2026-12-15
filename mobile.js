@@ -126,6 +126,7 @@ const mobile=(()=>{
   const rows=[[originalBird,'newsUpdates'],['','newsVoice'],['','newsMap']]
   const body=rows.map(([src,key])=>'<li>'+(src?'<img src="'+src+'" alt="">':icon('map'))+'<span>'+jt(key)+'</span></li>').join('')
   modal(jt(upgraded?'newsUpdated':'newsTitle'),'<div class="releaseNum">'+jt('newsVersion')+' '+(english?version:digits(version))+'</div><ul>'+body+'</ul><div class="releaseActions"><button id="readNews">'+icon('sound')+jt('newsListen')+'</button><button class="sunrise" id="doneNews">'+icon('play')+jt('newsPlay')+'</button></div>','releaseNotes')
+  const feature=document.createElement('li');feature.textContent=english?'Read Al-Fatihah and practise prayer with your family in the Qibli prayer hall.':'في الجامع القِبلي، نقرأ الفاتحة ونتدرّب على الصلاة مع أهلنا.';pop.querySelector('ul').prepend(feature)
   byId('doneNews').onclick=()=>pop.close()
   byId('readNews').onclick=()=>{
    if(!sound)setSound(true)
@@ -248,7 +249,7 @@ const mobile=(()=>{
   document.addEventListener('visibilitychange',prompt)
   if(!sw)return
   sw.addEventListener('controllerchange',identifyController)
-  sw.addEventListener('message',e=>{if(e.data?.type==='SHOW_NOTICE'&&atHome()){if(e.data.kind==='update'){offered=false;checkRelease(true);prompt()}else openIslands(true)}})
+  sw.addEventListener('message',e=>{if(e.data?.type==='SHOW_NOTICE'&&(atHome()||pop.open&&pop.classList.contains('islandPanel'))){if(e.data.kind==='update'){offered=false;checkRelease(true);prompt()}else if(atHome())openIslands(true)}})
   window.addEventListener('online',()=>checkRelease(true))
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkRelease()})
   window.addEventListener('pageshow',()=>{confirmReload();checkRelease()})

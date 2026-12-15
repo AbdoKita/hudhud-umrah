@@ -821,7 +821,7 @@ function createWorld() {
   parent=visitSet().enter(id,area)
  }
  function drawVisit(c,eye,target,dt,phase,portrait){
-  const inside=c.key==='pillars',s=sin(c.a),co=cos(c.a)
+  const inside=c.key==='pillars'||c.key==='qibli',s=sin(c.a),co=cos(c.a)
   kid.root.visible=true;parent.root.visible=true
   if(visitKit.draw(c,eye,target,camera,dt,kid,parent))return
   kid.root.position.set(c.x,.046,c.z)
@@ -1060,7 +1060,7 @@ function createWorld() {
   rim.intensity=colors&&!inside?.73:1.42
  }
  function set(next,gender,freeArea,id=gender==='girl'?'maryam':'adam',family=[]){
-   daylight(next==='visit'?free?.prayerTime:null,freeArea==='pillars')
+   daylight(next==='visit'?free?.prayerTime:null,freeArea==='pillars'||freeArea==='qibli')
    visitKit?.hide()
    const was=mode
    mode=next;shoulder=mode==='tawaf'
@@ -1088,7 +1088,7 @@ function createWorld() {
    kid.root.visible=mode!=='choose'&&mode!=='roam'
    if(mode==='visit')setupVisit(id)
    for(const leg of kid.legs)if(leg.userData.street!=null){
-    for(const shoe of leg.children.slice(leg.userData.street))shoe.visible=mode!=='visit'||area!=='pillars'
+    for(const shoe of leg.children.slice(leg.userData.street))shoe.visible=mode!=='visit'||(area!=='pillars'&&area!=='qibli')
    }
    if(kid.wrap)kid.wrap.visible=!['stone','tawaf'].includes(mode)
    kid.root.position.set(0,0,0);kid.root.rotation.y=0
