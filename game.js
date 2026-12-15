@@ -681,6 +681,7 @@ function go(next,round=0,progress=0,valleySave,repetitions=0,position){
  setInputMode(inputMode)
  $('choices').dataset.step=stage
  $('game').dataset.umrah=stage
+ placeCards.umrahStop(stage)
  const scene=stage==='clothes'?'clothes':n===1?'miqat':stage==='rounds'?'arrival':stage
  world.set(scene,gender,undefined,playerId,companions)
  $('speak').firstElementChild.src=stage==='hajar'?friendImages.hakim:originalBird
@@ -899,7 +900,7 @@ $('view').onclick=()=>note(['خلف الشخصية','بعينيك','من أعل�
 let drag=null
 $('world').onpointerdown=e=>{
  if(!pop.open&&globalThis.storyPlayer?.tapAt(e))return
- if(!active||pop.open)return
+ if(!active||pop.open||window.placeCards?.active())return
  if(stage==='stone'&&!free&&world.onStone(e.clientX,e.clientY))stoneTap=[e.clientX,e.clientY]
  drag=[e.clientX,e.clientY];hint.hidden=true;$('world').setPointerCapture(e.pointerId)
 }
@@ -993,7 +994,7 @@ function tickRing(dt){
 
 window.addEventListener('keydown',e=>{
  if(e.target.closest?.('.padKey')&&['Space','Enter'].includes(e.code))return
- if(!active||pop.open)return
+ if(!active||pop.open||window.placeCards?.active())return
  if(free){
   if(e.code==='Escape'){if(free.trip)home();else locations();return}
   if(['KeyW','KeyA','KeyS','KeyD','KeyQ','KeyE','PageUp','PageDown','ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.code)){keys.add(e.code);e.preventDefault()}
@@ -1120,7 +1121,7 @@ function frame(now){
  const elapsed=Math.max(0,(now-last)/1000),dt=Math.min(elapsed,.1);last=now
  tickRing(dt)
  if(globalThis.prayerWorld?.playing()||globalThis.storyPlayer?.playing()){if(!pop.open)world.draw(dt,0,0,0,false);return}
- if(!active||pop.open||document.hidden||document.body.classList.contains('parentTour'))return
+ if(!active||pop.open||window.placeCards?.active()||document.hidden||document.body.classList.contains('parentTour'))return
  if(free?.trip){madinahTrip.tick(dt);return}
  if(free){tickTour(dt);return}
  if(entryTime){

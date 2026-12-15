@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#207fc5">
-<meta name="game-version" content="30">
+<meta name="game-version" content="31">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -20,6 +20,8 @@
 <link rel="stylesheet" href="worlds/story-walk.css">
 <link rel="stylesheet" href="worlds/challenge.css">
 <link rel="stylesheet" href="worlds/prayer.css">
+<link rel="stylesheet" href="worlds/madinah.css">
+<link rel="stylesheet" href="place-cards.css">
 <link rel="stylesheet" href="worlds/hajar.css">
 <link rel="stylesheet" href="hub.css">
 <link rel="stylesheet" href="ui.css">
@@ -156,10 +158,24 @@
 <script src="worlds/prayer-wudu.js"></script>
 <script src="wardrobe.js"></script>
 <script src="name.js"></script>
+<script src="places-data.js"></script>
+<script src="place-cards.js"></script>
+<script src="worlds/madinah-actor.js"></script>
+<script src="worlds/madinah-stage.js"></script>
 <script src="worlds/madinah-trip.js"></script>
 <script src="hub.js"></script>
 <script src="report.js"></script>
 <script src="daily.js"></script>
 <script src="buddy.js"></script>
 <script src="photo.js"></script>
+<script>
+if(location.hash==='#madinah')window.addEventListener('load',()=>{
+ const show=()=>{
+  if(document.getElementById('fitraSplash')?.getClientRects().length)return setTimeout(show,150)
+  madinahTrip.choose()
+ }
+ show()
+},{once:true})
+</script>
 </body></html>
+

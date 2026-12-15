@@ -378,6 +378,7 @@ function orbit(){
 function permitted(key,x,z,h){
  const dist=(a,b)=>Math.hypot(x-a,z-b)
  switch(key){
+  case 'quba':case 'souq':return Math.abs(x)<6.4&&z>1.6&&z<17
   case 'aqsa':
    return Math.abs(x)<51&&Math.abs(z)<51&&(h>21||dist(0,-13)>13.7)&&(h>18||Math.abs(x)>19.4||z<30)
   case 'madina':return Math.abs(x)<50&&z<49&&z>(h>23?-45:-20)&&!(h<12&&[...Array(6)].some((_,i)=>[-3,13,29,45].some(b=>(b>=20||Math.abs(-40+16*i)>8)&&dist(-40+i*16,b)<1.12)))

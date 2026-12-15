@@ -1,118 +1,59 @@
-// Local tour prototype. Its clock and wudu prompt apply only to this visit.
-// ar702 is the unedited human call by Aaqib Azeez, uploaded by Atcovi.
-// https://commons.wikimedia.org/wiki/File:The_Adhan_-_Muslim_Call_to_Prayer_-_Aaqib_Azeez.mp3
+// Madinah visit. The itinerary is a teaching model, not a live timetable or floor plan.
+// REVIEW all devotional wording and poses with the designated specialist before release.
 window.madinahTrip=(()=>{
- const C=cityCopy,t=k=>C[k][+english],prayerName=()=>C.names[slot][+english]
- const root=document.createElement('div')
+ const C=cityCopy,L=(ar,en)=>english?en:ar,t=k=>C[k][+english],num=n=>english?String(n):digits(n)
+ const child=()=>playerChoice.current()||playerId||'adam'
+ const girl=()=>players[child()].gender==='girl',parent=()=>girl()?L('ماما','Mom'):L('بابا','Dad')
+ const root=document.createElement('section')
+ const photoAt={bricks:'quba',road:'courtyard',door:'dome',garden:'hall',dates:'dates',shade:'shades'}
+ function showPhoto(id){
+  root.querySelector('.placeCard')?.remove()
+  if(id)($('mdArrival')||root).append(placeCards.card(id))
+ }
  root.id='cityTrip';root.hidden=true;$('game').append(root)
- let direct=false,slot=1,washed=false,goal='book',elapsed=0,called=false,onVisit=false,verseNo=0,lastNear
- const btn=(id,txt,action,main=false)=>{
-  const b=document.createElement('button')
-  b.id='city'+id;b.className='ui-btn '+(main?'ui-primary':'ui-secondary')
-  b.textContent=txt;b.onclick=action
-  return b
+ const clip=new Audio()
+ clip.preload='none'
+ let onVisit=false,slot=1,route=[],near=false,lastNear,goal,station,verseNo,cover,orders=[],orderIndex,elapsed=0,autoPrayer=false,autoVerse=false
+ const saveKey='fitra.madinah.1'
+ function load(){try{return JSON.parse(localStorage.getItem(saveKey))||{}}catch{return {}}}
+ function save(values){try{localStorage.setItem(saveKey,JSON.stringify({...load(),...values}));return true}catch{return false}}
+ const stops=()=>[L('مسجد قباء','Quba Mosque'),L('المسجد النبوي','The Prophet’s Mosque'),L('سوق المدينة','Madinah market')]
+ const el=(tag,cls,text)=>{
+  const node=document.createElement(tag);node.className=cls
+  if(text!=null)node.textContent=text
+  return node
  }
- function open(title,copy,...actions){
+ function btn(id,label,action,main=false){
+  const b=el('button','ui-btn '+(main?'ui-primary':'ui-secondary'),label)
+  b.id='city'+id;b.type='button';b.onclick=action;return b
+ }
+ function silence(){clip.onended=clip.onerror=null;clip.pause();speak('')}
+ function audio(src,after){
+  silence()
+  const retry=()=>{if(onVisit)note(L('الصوت مش متاح دلوقتي. ممكن نجرّب تاني.','Recording unavailable. Try again.'))}
+  clip.src='voice/'+src+'.mp3';clip.onended=after||null;clip.onerror=retry
+  clip.play().catch(e=>{if(e.name!=='AbortError')retry()})
+ }
+ function dialog(title,copy,...buttons){
   modal(title,'','cityPopup')
-  if(copy){const p=document.createElement('p');p.textContent=copy;$('content').append(p)}
-  $('content').append(...actions)
+  if(copy)$('content').append(el('p','',copy))
+  $('content').append(...buttons)
  }
- function choose(shortcut=false){
-  direct=shortcut===true
-  open(direct?salahSteps.map[+english]:t('title'),direct?salahSteps.pick[+english]:t('sim'),...C.names.map((name,i)=>btn('Prayer'+i,name[+english],()=>{
-   slot=i;washed=called=false;goal='book';elapsed=0;verseNo=0;onVisit=true
-   if(!direct){enter(false);return}
-   goal='row';called=true
-   const run=()=>{
-    if(!onVisit||!pop.open||!$('cityPrayer'+i))return
-    enter(true,{x:-3,z:4,face:Math.PI})
-    check(row)
+ const prayerName=()=>C.names[slot][+english]
+ function practicePicker(){
+  dialog(salahSteps.map[+english],salahSteps.pick[+english],...C.names.map((n,i)=>btn('Prayer'+i,n[+english],()=>{
+   slot=i
+   const start=wash=>{
+    onVisit=true;station=1;autoPrayer=false
+    if(wash){
+     pop.close();$('home').hidden=true
+     prayerWorld.practice(child(),()=>{if(onVisit)enter('pillars','practice')})
+    }else enter('pillars','practice')
    }
-   if(typeof landmarkData==='undefined')mobile.whenReady(run);else run()
+   dialog(t('wudu'),t('pure'),btn('Wash',t('wudu'),()=>start(true)),btn('Already',t('ready'),()=>start(false),true))
   })))
  }
- function enter(inside,at=null){
-  if(typeof landmarkData==='undefined')return mobile.whenReady(()=>{if(onVisit)enter(inside,at)})
-  if(!onVisit)return
-  world??=createWorld()
-  if(pop.open)pop.close()
-  clearInputs();speak('');clearTimeout(restore);clearTimeout(cameraHint)
-  document.body.classList.add('roaming','cityMode')
-  $('home').hidden=$('guide').hidden=$('progress').hidden=$('view').hidden=$('choices').hidden=$('walkers').hidden=$('map').hidden=$('freeUI').hidden=$('tour').hidden=true
-  $('game').hidden=$('controls').hidden=root.hidden=false
-  $('note').hidden=hint.hidden=true
-  active=true;lastNear=null
-  const id=playerChoice.current()||playerId||'adam'
-  const key=inside?'pillars':'madina'
-  free={key,trip:true,x:inside?3:0,z:inside?10:14,a:0,b:inside?.04:.35,face:Math.PI,y:1.67,fov:65,...at}
-  world.set('visit',players[id].gender,key,id)
-  root.replaceChildren(
-   btn('Home',t('home'),home),
-   btn('Call',prayerName()+' · '+t(slot?'call':'fajr'),call),
-   btn('Water',t('wudu'),()=>wudu()),
-   btn('Focus','',act,true)
-  )
-  if(inside)root.append(btn('Out',t('out'),()=>enter(false,{z:-13,a:Math.PI,b:.15,face:0})))
-  const dial=document.createElement('i');dial.setAttribute('aria-hidden','true')
-  $('cityFocus').prepend(dial,document.createElement('span'))
-  tick(0)
-  if(!at){
-   const girl=players[id].gender==='girl'
-   note(t(inside?'watch':'plaza'))
-   if(!inside&&!english&&!girl)speak(t('welcome'),false,'voice/ar700.mp3')
-   else speak(t(inside?'watch':girl?'welcomeGirl':'welcome'),true)
-  }
- }
- function stop(){
-  if(!onVisit)return
-  onVisit=false;root.hidden=true;root.replaceChildren()
-  if(free?.trip)free=null
-  document.body.classList.remove('roaming','cityMode')
-  $('walkers').hidden=$('guide').hidden=$('map').hidden=false
-  active=false;speak('')
- }
- function wudu(next){
-  const c=free,at={x:c.x,z:c.z,a:c.a,b:c.b,face:c.face}
-  if(pop.open)pop.close()
-  speak('');root.hidden=true;active=false;free=null
-  document.body.classList.remove('roaming','cityMode')
-  prayerWorld.practice(playerChoice.current()||playerId||'adam',()=>{
-   if(!onVisit)return
-   washed=true;enter(c.key==='pillars',at);next?.()
-  })
- }
- function check(next){
-  if(washed)return next()
-  open(t('wudu'),t('pure'),btn('Wash',t('wudu'),()=>wudu(next),true),btn('Already',t('ready'),()=>{washed=true;next()}),btn('Cancel',t('back'),()=>pop.close()))
-  speak(t('pure'),true)
- }
- function book(){
-  const v=document.createElement('p');v.lang='ar';v.dir='rtl';v.id='cityVerse'
-  v.textContent=C.verses[verseNo]+' ﴿'+String(verseNo+1).replace(/\d/g,n=>'٠١٢٣٤٥٦٧٨٩'[n])+'﴾'
-  const previous=btn('Previous',t('previous'),()=>{verseNo--;book()})
-  previous.disabled=verseNo===0
-  const next=btn('Next',t(verseNo===6?(slot?'call':'fajr'):'next'),()=>{
-   if(verseNo===6)call();else{verseNo++;book()}
-  },true)
-  open(t('verse'),null,v,previous,next,btn('Return',t('back'),()=>pop.close()))
- }
- function call(){
-  called=true
-  const play=()=>{
-   if(!sound)setSound(true)
-   speak(t('call'),false,slot?'voice/ar702.mp3':'voice/ar421.mp3')
-   narrationAudio.playbackRate=1
-  }
-  open(prayerName(),t(slot?'listen':'fajrNote'),btn('Listen',t('again'),play),
-    btn('Prepare',t('pray'),()=>check(()=>{
-     goal='row';pop.close();lastNear=null
-     if(free.key==='pillars')faceGoal()
-     tick(0)
-    }),true),btn('Return',t('back'),()=>pop.close()))
-  play()
- }
- // Teach a sequence at the child's pace. No timers, recording of worship or stars.
- function lesson(){
+ function practiceLesson(){
   const n=[2,4,4,3,4][slot],sequence=[]
   for(let unit=1;unit<=n;unit++){
    const steps=['stand','bow','rise','down','sit','second']
@@ -128,7 +69,7 @@ window.madinahTrip=(()=>{
   panel.id='cityPractice'
   panel.innerHTML='<div class="unitProgress"></div><div class="stepCopy" aria-live="polite"></div><div class="lessonActions"></div>'
   const actions=panel.lastChild,progress=panel.firstChild,copy=panel.children[1]
-  const close=()=>{delete c.practice;enter(true,{x:c.x,z:c.z,a:0,b:.04,face:Math.PI})}
+  const close=()=>{home();prayerWorld.journey.showMap()}
   const back=btn('PrevStep',txt('back'),()=>paint(index-1))
   const next=btn('NextStep',txt('next'),()=>paint(index+1),true)
   const replay=btn('StepVoice',txt('again'),()=>{if(!sound)setSound(true);speak(copy.textContent,true)})
@@ -138,13 +79,15 @@ window.madinahTrip=(()=>{
   function paint(i){
    if(i<0)return
    if(i===sequence.length){
-    goal='book';close()
-    open(prayerName(),txt('end'),btn('Other',txt('choose'),()=>{home();choose(direct)},true),btn('Done',txt('close'),()=>pop.close()))
+    home()
+    dialog(prayerName(),txt('end'),btn('Other',txt('choose'),practicePicker,true),btn('Done',txt('close'),()=>prayerWorld.journey.showMap()))
     return
    }
    index=i
    const {unit,step}=sequence[i]
-   c.practice=step;c.walking=false
+   c.practice=step;c.walking=false;c.action='pray'
+   const keys={open:'takbir',stand:unit>1?'rise':'qiyam',bow:'ruku',rise:'itidal',down:'sujud',sit:'jalsa',second:'sujud2',first:'tashahhud',last:'tashahhud',peace:'taslim'}
+   c.order={key:keys[step],unit}
    back.disabled=!i
    progress.textContent=prayerName()+' · '+txt('unit')+' '+num(unit)+' '+txt('of')+' '+num(n)
    copy.textContent=salahSteps.steps[step][+english]
@@ -153,67 +96,415 @@ window.madinahTrip=(()=>{
   paint(0)
  }
 
- function row(){
-  free.a=0;free.b=.045;free.face=Math.PI;tick(0)
-  const count=[2,4,4,3,4][slot]
-  open(prayerName(),t('count')+' · '+(english?count:digits(count)),btn('Try',salahSteps.try[+english],lesson,true),btn('OK',t('back'),()=>{goal='book';lastNear=null;pop.close()}))
-  const dots=document.createElement('div');dots.id='cityUnits'
-  for(let i=0;i<count;i++){const s=document.createElement('b');s.textContent=english?String(i+1):digits(i+1);dots.append(s)}
-  const p=document.createElement('p');p.textContent=t('learn')
-  $('cityTry').before(dots,p)
- }
- function point(c){return c.key==='madina'?[0,-17]:goal==='book'?[3,2.74]:[-3,4]}
- function faceGoal(){
-  const c=free,[x,z]=point(c)
-  c.a=Math.atan2(x-c.x,c.z-z);c.b=.06
- }
- function act(){
-  if(!free?.trip)return
-  if(!lastNear){faceGoal();return}
-  if(free.key==='madina')enter(true)
-  else check(goal==='row'?row:book)
- }
- function tick(dt){
-  const c=free,inside=c.key==='pillars'
-  if(c.practice){world.draw(dt,0,0,0,false,0,c);return}
-  const key=(a,b)=>Number(keys.has(a)||keys.has(b))
-  const forward=joyY+key('ArrowUp','KeyW')-key('ArrowDown','KeyS')
-  const side=joyX+key('ArrowRight','KeyD')-key('ArrowLeft','KeyA')
-  const mag=Math.hypot(forward,side),speed=(inside?2.85:4.8)/Math.max(1,mag)
-  const dx=(Math.sin(c.a)*forward+Math.cos(c.a)*side)*speed*dt
-  const dz=(-Math.cos(c.a)*forward+Math.sin(c.a)*side)*speed*dt
-  const can=(x,z)=>permitted(c.key,x,z,1.67)&&(!inside||Math.hypot(x-3,z-1.6)>.88)
-  const x0=c.x,z0=c.z
-  if(mag>.09){
-   if(can(c.x+dx,c.z))c.x+=dx
-   if(can(c.x,c.z+dz))c.z+=dz
-  }
-  c.walking=Math.hypot(c.x-x0,c.z-z0)>.0001
-  if(c.walking){
-   const angle=Math.atan2(c.x-x0,c.z-z0)-c.face
-   c.face+=Math.atan2(Math.sin(angle),Math.cos(angle))*(calmJourney()?1:1-Math.exp(-dt*17))
-  }
-  c.goalPoint=point(c)
-  const [x,z]=c.goalPoint
-  const near=Math.hypot(x-c.x,z-c.z)<(inside?1.55:3.2)
-  const b=$('cityFocus')
-  if(lastNear!==near){
-   lastNear=near
-   const text=t(near?(inside?(goal==='book'?'sit':'start'):'door'):(inside?goal:'doorTarget'))
-   b.lastChild.textContent=text;b.ariaLabel=near?text:t('turn')+' · '+text
-   b.firstChild.hidden=near
-  }
-  b.firstChild.style.transform='rotate('+(Math.atan2(x-c.x,c.z-z)-c.a)+'rad)'
-  world.draw(dt,0,0,0,c.walking,0,c)
-  if(inside&&!called&&(elapsed+=dt)>45&&sound)call()
- }
-
  // Add optional practice to the prayer map only. Leave lesson progression and locks alone.
  new MutationObserver(()=>{
   if(!pop.open||!pop.classList.contains('j-map')||pop.dataset.world!=='prayer'||active||prayerWorld.playing()||$('cityFive'))return
   const resume=$('j-resume')
   if(!resume)return
-  resume.before(btn('Five',salahSteps.map[+english],()=>choose(true),true))
+  resume.before(btn('Five',salahSteps.map[+english],practicePicker,true))
  }).observe($('content'),{childList:true})
- return {choose,stop,tick}
+ function choose(){
+  if(onVisit)home()
+  const data=load()
+  dialog(L('رحلة المدينة المنوّرة','Madinah adventure'),'')
+  pop.classList.add('mdMap')
+  const banner=el('div','mdBanner')
+  banner.innerHTML='<img alt="" src="guide.svg"><div><strong></strong><small></small></div>'
+  banner.querySelector('strong').textContent=L('يوم في المدينة مع '+parent(),'A day with '+parent())
+  banner.querySelector('small').textContent=L('نمشي ونكتشف سوا','Let’s explore together')
+  $('content').append(banner)
+  const descriptions=[L('نبني نموذج بالطوب سوا','Build a model together'),L('من الساحات للمصحف وصفّ الصلاة','Explore, read and join the row'),L('نوزن التمر بأمانة','Weigh dates fairly')]
+  stops().forEach((label,i)=>{
+   const b=btn('Stop'+i,'',()=>{station=i;if(i===1)prepare();else begin(i)})
+   b.className='mdStop';b.innerHTML='<i></i><span><strong></strong><small></small></span><b></b>'
+   b.querySelector('i').textContent=num(i+1)
+   b.querySelector('strong').textContent=label;b.querySelector('small').textContent=descriptions[i]
+   b.querySelector('b').textContent=data[i]?'✓':L('‹','›')
+   $('content').append(b)
+  })
+  $('content').append(btn('Album',L('ألبوم الصور الحقيقية','Real photo album'),placeCards.album))
+  if(data[1])$('content').append(btn('Passport',L('ختم المدينة في جوازي','Madinah stamp'),()=>stamp(choose)))
+ }
+ function prepare(){
+  const id=child();playerChoice.select(id)
+  dialog(L('نستعدّ للزيارة','Get ready'),L('نختار لبس نضيف ونستعدّ مع '+parent()+' للوضوء.','Let’s choose clean clothes and get ready with '+parent()+'.'))
+  const pic=el('img','mdChild');pic.src=players[id].picture;pic.alt=tr(players[id].label)
+  $('content').append(pic,btn('Clothes',L('أختار لبسي','Choose clothes'),()=>wardrobe.open(prepare)),
+   btn('Continue',L('جاهزين','Ready'),times,true),btn('Back',L('المحطّات','Stops'),choose))
+ }
+ function times(){
+  dialog(t('title'),t('sim'),...C.names.map((n,i)=>btn('Prayer'+i,n[+english],()=>{
+   slot=i
+   dialog(t('wudu'),t('pure'),btn('Wash',t('wudu'),()=>begin(1,true)),btn('Already',t('ready'),()=>begin(1),true))
+  })))
+ }
+ function begin(i,wash=false){
+  station=i;onVisit=true;verseNo=0;cover='green'
+  if(wash){
+   pop.close();$('home').hidden=true
+   prayerWorld.practice(child(),()=>{if(onVisit)enter('madina','road')})
+  }else if(i===1)enter('madina','road')
+  else enter(i?'souq':'quba',i?'dates':'bricks')
+ }
+ function enter(key,dest){
+  if(!onVisit)return
+  if(typeof landmarkData==='undefined')return mobile.whenReady(()=>{if(onVisit)enter(key,dest)})
+  world??=createWorld()
+  if(pop.open)pop.close()
+  clearInputs();silence();clearTimeout(restore);clearTimeout(cameraHint)
+  document.body.classList.add('roaming','cityMode')
+  for(const id of ['home','guide','progress','view','choices','walkers','map','freeUI','tour','note'])$(id).hidden=true
+  hint.hidden=true;$('game').hidden=root.hidden=false
+  active=true
+  const inside=key==='pillars',yard=key==='madina',young=ageBand()==='4-6'
+  free={key,trip:true,x:inside?-3:0,z:inside?10:yard?17:9,a:0,b:inside?.06:yard?.42:.24,face:Math.PI,y:1.67,fov:65,
+   prayerTime:station===1?slot:1,walking:false,bricks:0,amount:0,weight:young?2:3,straight:false,drink:0,pageTime:0}
+  world.set('visit',players[child()].gender,key,child())
+  root.replaceChildren(btn('Home',t('home'),home),btn('Map',L('المحطّات','Stops'),choose))
+  const activity=el('section','mdPanel');activity.id='mdPanel';activity.setAttribute('aria-live','polite')
+  root.append(activity)
+  if(dest==='practice'){
+   const n=[2,4,4,3,4][slot]
+   free.straight=true
+   panel('row',prayerName(),L('صلاة '+C.names[slot][0]+' '+({2:'ركعتين',3:'تلات ركعات',4:'أربع ركعات'})[n]+'.',prayerName()+' is '+n+' rakʿahs.'),btn('Try',salahSteps.try[+english],practiceLesson,true))
+  }else if(dest==='shade')shade()
+  else walk(dest)
+  tick(0)
+ }
+ function stop(){
+  if(!onVisit)return
+  onVisit=false;route=[];autoVerse=autoPrayer=false
+  silence();root.hidden=true;root.replaceChildren()
+  if(free?.trip)free=null
+  document.body.classList.remove('roaming','cityMode')
+  $('walkers').hidden=$('guide').hidden=$('map').hidden=false
+  active=false
+ }
+ function panel(action,title,copy,...buttons){
+  showPhoto(null)
+  silence();clearInputs();route=[];free.walking=false;free.action=action
+  $('controls').hidden=true
+  $('cityFocus')?.remove();$('mdArrival')?.remove()
+  const box=$('mdPanel');box.hidden=false;box.className='mdPanel md-'+action
+  const row=el('div','mdActions');row.append(...buttons)
+  box.replaceChildren(el('h2','',title))
+  if(copy)box.append(el('p','',copy))
+  box.append(row)
+  return box
+ }
+ const points={bricks:[0,2.57],dates:[0,2.63],road:[0,5.44],door:[0,-16.8],garden:[-3,-8.15],book:[3,2.89],water:[3,-1.9],row:[-3,4]}
+ function targetName(){
+  return {bricks:L('طوب البناء','Bricks'),dates:L('الميزان','Scales'),road:L('نخلّي الطريق آمن','Clear the path'),door:t('doorTarget'),
+   garden:L('نكتشف الروضة','Explore the Rawdah'),book:t('book'),water:L('ماء زمزم','Zamzam water'),row:t('row')}[goal]
+ }
+ function walk(dest){
+  silence();clearInputs();route=[];near=false;lastNear=null
+  goal=free.goal=dest;free.action=null;free.goalPoint=points[goal];free.walking=false
+  showPhoto(null);free.photoPoint=!!photoAt[goal]
+  free.arrowOrigin=null
+  $('controls').hidden=false;$('mdPanel').hidden=true
+  $('cityFocus')?.remove();$('mdArrival')?.remove()
+  const arrival=el('div','mdArrival');arrival.id='mdArrival'
+  const guide=el('div','mdHint');guide.id='mdHint'
+  const bird=el('img','');bird.src='guide.svg';bird.alt='هُدهُد'
+  const line=goal==='road'?L('جارنا بيسلّم علينا. نقرب من الغصن على الطريق.','A neighbor says hello. Find the little branch.'):
+   goal==='door'?L('شايفين القبّة الخضرا؟ يلا ناحية الباب.','See the green dome? Let’s go to the door.'):
+   goal==='garden'?L((girl()?'مصلّى السيدات':'مصلّى الرجال')+' · ندوّر على السجادة الخضرا قرب المنبر.',(girl()?'Women’s area':'Men’s area')+' · Look for the green carpet near the pulpit.'):
+   goal==='book'?L('نروح لرف المصاحف ونختار مصحف.','Find the shelf and choose a Mushaf.'):
+   goal==='row'?L('نمشي بهدوء لحد الصف.','Walk quietly to the prayer row.'):
+   L('نمشي بالأسهم أو نضغط «امشِ معايا».','Use the arrows or tap “Walk with me”.')
+  guide.append(bird,el('span','',line))
+  arrival.append(guide)
+  root.append(arrival,btn('Focus','',focus,true))
+  faceGoal()
+  if(!['road','row'].includes(goal))speak(line,true)
+ }
+ function faceGoal(){
+  const [x,z]=points[goal];free.a=Math.atan2(x-free.x,free.z-z)
+  free.b=free.key==='madina'?.42:free.key==='pillars'?.095:.23
+ }
+ function can(x,z){
+  return permitted(free.key,x,z,1.67)&&(free.key!=='pillars'||(Math.hypot(x-3,z-1.6)>.94&&Math.hypot(x-5,z-3.55)>1.01&&Math.hypot(x-3,z+3.45)>1.46&&Math.hypot(x+4.5,z+10)>1.89))
+ }
+ // Short grid search only on a request to walk together. Avoid the hall columns and book stand.
+ function findRoute(){
+  const [gx,gz]=points[goal],queue=[[free.x,free.z,null]],seen=new Set()
+  const count=Math.max(1,Math.ceil(Math.hypot(gx-free.x,gz-free.z)*3))
+  const straight=Array.from({length:count},(_,i)=>[free.x+(gx-free.x)*(i+1)/count,free.z+(gz-free.z)*(i+1)/count])
+  if(straight.every(([x,z])=>can(x,z)))return straight
+  for(let i=0;i<queue.length&&i<25000;i++){
+   const n=queue[i],[x,z]=n
+   if(Math.hypot(gx-x,gz-z)<.66){
+    const path=[];for(let b=n;b[2];b=b[2])path.push(b)
+    return path.reverse()
+   }
+   for(const [dx,dz] of [[0,-.5],[.5,0],[0,.5],[-.5,0],[.5,.5],[-.5,-.5],[-.5,.5],[.5,-.5]]){
+    const key=Math.round((x+dx)*2)+','+Math.round((z+dz)*2)
+    if(!seen.has(key)&&can(x+dx,z+dz)&&can(x+dx/2,z+dz/2)){seen.add(key);queue.push([x+dx,z+dz,n])}
+   }
+  }
+  return []
+ }
+ function arrows(c){
+  if(near){c.chevrons=[];c.arrowOrigin=null;return}
+  if(c.arrowOrigin&&Math.hypot(c.x-c.arrowOrigin[0],c.z-c.arrowOrigin[1])<.64)return
+  c.arrowOrigin=[c.x,c.z]
+  const path=route.length?route:findRoute()
+  c.chevrons=[]
+  let x=c.x,z=c.z,dist=0
+  for(const [nx,nz] of path){
+   dist+=Math.hypot(nx-x,nz-z)
+   if(dist>=1.6&&Math.hypot(nx-c.goalPoint[0],nz-c.goalPoint[1])>1.06){
+    const rot=Math.atan2(nx-x,nz-z)
+    const ax=nx+.58*Math.cos(rot),az=nz-.58*Math.sin(rot)
+    c.chevrons.push(can(ax,az)?[ax,az,rot]:[nx,nz,rot])
+    if(c.chevrons.length===11)break
+    dist=0
+   }
+   x=nx;z=nz
+  }
+ }
+ function focus(){
+  if(!free?.trip||free.action)return
+  if(near){({bricks:build,dates:weigh,road:road,door:door,garden:garden,book:pickBook,water:drink,row:lineUp})[goal]();return}
+  if(route.length)route=[]
+  else{faceGoal();route=findRoute();if(!route.length)note(L('نقرّب شوية بالعصاية','Move a little closer with the stick'))}
+  lastNear=null
+ }
+ function move(dt){
+  const c=free
+  const key=(a,b)=>Number(keys.has(a)||keys.has(b))
+  let f=joyY+key('ArrowUp','KeyW')-key('ArrowDown','KeyS'),s=joyX+key('ArrowRight','KeyD')-key('ArrowLeft','KeyA')
+  const len=Math.hypot(f,s),inside=c.key==='pillars'
+  if(len>.09&&route.length){route=[];lastNear=null}
+  const speed=inside?2.65:4.7
+  let dx=(Math.sin(c.a)*f+Math.cos(c.a)*s)*speed*dt/Math.max(1,len)
+  let dz=(-Math.cos(c.a)*f+Math.sin(c.a)*s)*speed*dt/Math.max(1,len)
+  if(route.length){
+   const [x,z]=route[0],d=Math.hypot(x-c.x,z-c.z)
+   const step=Math.min(1,speed*dt/(d||1))
+   dx=(x-c.x)*step;dz=(z-c.z)*step
+   if(step===1)route.shift()
+  }
+  const x=c.x,z=c.z
+  if(can(x+dx,z+dz)){c.x+=dx;c.z+=dz}
+  else if(can(x+dx,z))c.x+=dx
+  else if(can(x,z+dz))c.z+=dz
+  c.walking=Math.hypot(c.x-x,c.z-z)>.0001
+  if(c.walking){
+   const angle=Math.atan2(c.x-x,c.z-z)-c.face
+   c.face+=Math.atan2(Math.sin(angle),Math.cos(angle))*(calmJourney()?1:1-Math.exp(-dt*15))
+  }
+  const [gx,gz]=points[goal]
+  near=Math.hypot(gx-c.x,gz-c.z)<(inside?1.08:1.22)
+  arrows(c)
+  if(near&&route.length){route=[];c.face=c.a+Math.PI}
+  if(lastNear!==near){
+   showPhoto(near?photoAt[goal]:null)
+   c.photoPoint=!near&&!!photoAt[goal]
+   const b=$('cityFocus')
+   b.textContent=near?targetName():route.length?L('نقف شوية','Pause'):L('امشِ معايا','Walk with me')
+   if(!near)b.append(el('small','',targetName()),el('i','mdDial'))
+   lastNear=near
+  }
+  if(!near){
+   const [ax,az]=c.chevrons[0]||points[goal]
+   $('cityFocus').lastChild.style.transform='rotate('+(Math.atan2(ax-c.x,c.z-az)-c.a)+'rad)'
+  }
+ }
+ function build(){
+  // REVIEW Quba during the Hijrah, Bukhari 3906 and Saudipedia /en/quba-mosque.
+  if(!free.introduced){
+   free.introduced=true
+   panel('build',stops()[0],L('قباء أول مسجد بناه النبي ﷺ لما وصل منطقة المدينة في الهجرة. يلا نعمل نموذج صغير بالطوب.','Quba was the first mosque the Prophet ﷺ built on arriving in the Madinah area. Let’s build a little model.'),
+    btn('Model',L('نبني سوا','Build together'),build,true))
+   return
+  }
+  const end=free.bricks>=4
+  panel('build',stops()[0],end?L('كل واحد حطّ طوبة، وكملنا الحيطة سوا!','Together we finished the wall!'):L('ده نموذج صغير. نحطّ طوبة و'+parent()+' يشاركنا.','Let’s lay bricks with '+parent()+' on our little model.'),
+   btn('Build',end?L('كارت قباء','Quba card'):L('نحطّ طوبة','Lay a brick'),()=>{
+    if(end)return quiz(0)
+    free.bricks=Math.min(4,free.bricks+(ageBand()==='4-6'?2:1));chime([392,523]);build()
+   },true))
+ }
+ function weigh(){
+  const {amount,weight}=free
+  const minus=btn('Minus',L('نشيل تمرة','Remove one'),()=>{free.amount--;weigh()})
+  const plus=btn('Plus',L('نضيف تمرة','Add one'),()=>{free.amount++;weigh()},true)
+  minus.disabled=amount===0;plus.disabled=amount===5
+  const text=amount===weight?L('الكفّتين اتساووا!','The pans are level!'):amount>weight?L('كفّة التمر أتقل. نشيل تمرة؟','Too heavy. Take one off?'):L('نحطّ التمر لحد ما الكفّتين يتساووا.','Add dates until the pans are level.')
+  panel('weigh',L('الميزان الأمين','Fair scales'),text,minus,plus,...(amount===weight?[btn('Sell',L('نشوف التمر','Check the dates'),sale,true)]:[]))
+ }
+ // REVIEW Muslim 102, fictional market example.
+ function sale(){
+  panel('sale',L('بصّوا على صينيّة التمر','Look at the tray'),L('البياع غطّى التمر المبلول بالناشف. إزاي نخلّي المشتري يشوفه؟','The seller covered the wet dates with dry ones. How can the buyer see them?'),
+   btn('Again',L('نسيبه تحت','Leave it hidden'),()=>{$('mdPanel').querySelector('p').textContent=L('المشتري مش شايف اللي تحت. نعمل إيه؟','The buyer can’t see underneath. Try again.')}),
+   btn('Reveal',L('نطلّعه فوق','Bring it to the top'),()=>{
+    free.revealed=true
+    panel('sale',L('كده التمر باين','Now it’s visible'),L('الأمانة إننا نبيّن للمشتري حالة التمر.','Honesty means showing the buyer the condition of the dates.'),
+     btn('Good',L('كارت السوق','Market card'),()=>{save({2:true});choose()},true))
+   },true))
+ }
+ // REVIEW Bukhari 2989. A harmless branch on a pedestrian path.
+ function road(){
+  panel('pause',L('سلام عليكم!','Peace be upon you!'),L('جارنا سلّم علينا، وفيه غصن صغير في الطريق.','A neighbor greeted us. There’s a little branch on the path.'),
+   btn('Hello',L('وَعَلَيْكُمُ السَّلَامُ','And peace be upon you'),()=>{
+    panel('pause',L('نساعد اللي ماشي','Help others pass'),L('نشيل الغصن الصغير مع '+parent()+' ونسيب الطريق فاضي.','Clear the small branch with '+parent()+'.'),
+     btn('Clear',L('نبعد الغصن','Move the branch'),()=>{
+      free.goal='door'
+      panel('pause',L('قال النبي ﷺ','The Prophet ﷺ said'),L('«وَيُمِيطُ الأَذَى عَنِ الطَّرِيقِ صَدَقَةٌ»','Removing harm from the road is charity.'),btn('ToDoor',t('doorTarget'),()=>walk('door'),true))
+     },true))
+   },true))
+ }
+ // REVIEW Muslim 713a (entrance), Bukhari 168 (right side).
+ function door(){
+  panel('pause',t('doorTarget'),L('نخلّي المدخل فاضي ونحطّ الجزمة على الرف.','Leave the entrance clear and put the shoes on the rack.'),
+   btn('Shoes',L('على الرفّ','Use the rack'),()=>{
+    const open=()=>enter('pillars','garden')
+    const box=panel('pause',L('ندخل برجلنا اليمين','Right foot first'),L('نهدّي صوتنا ونمشي براحة.','Keep our voices low and walk gently.'),btn('Enter',t('door'),open,true))
+    const prayer=el('p','mdArabic','اللَّهُمَّ افْتَحْ لِي أَبْوَابَ رَحْمَتِكَ')
+    prayer.lang='ar';prayer.dir='rtl';box.lastChild.before(prayer)
+   },true))
+ }
+ // REVIEW Bukhari 1196. This is a model and does not promise access to any particular area.
+ function garden(){
+  panel('pause',L('الروضة الشريفة','The Rawdah'),L('قال النبي ﷺ «ما بين بيتي ومنبري روضة من رياض الجنة».','The Prophet ﷺ said, “Between my house and my pulpit is a garden of the gardens of Paradise.”'),
+   btn('Respect',L('نكمّل بهدوء','Continue quietly'),()=>{
+    panel('pause',parent(),L('نمشي بهدوء، ونسيب مساحة للناس.','We walk quietly and give others space.'),
+     btn('ToBook',L('نروح لركن المصاحف','Find the Quran shelf'),()=>walk('book'),true))
+   },true))
+ }
+ function pickBook(){
+  const box=panel('pause',L('ركن المصاحف','Quran shelf'),L('نختار مصحف ونقعد نقرا سوا.','Choose a Mushaf and sit together.'),
+    ...['green','blue'].map((color,i)=>btn('Book'+i,L(i?'الأزرق':'الأخضر',i?'Blue':'Green'),()=>{cover=color;verseNo=0;autoVerse=false;read()})))
+  box.classList.add('mdShelf')
+ }
+ // REVIEW Al-Fatiha 1–7. Local Husary clips only. Never synthesize these verses.
+ function read(play=false){
+  free.pageTime=0
+  const prev=btn('Previous',t('previous'),()=>{autoVerse=false;verseNo--;read()});prev.disabled=verseNo===0
+  const next=btn('Next',verseNo===6?L('نرجّع المصحف','Return the Mushaf'):t('next'),()=>{
+   autoVerse=false
+   if(verseNo===6){walk('water');return}
+   verseNo++;read(false)
+  },true)
+  const replay=btn('Verse',L('اسمع الآية','Listen'),()=>{autoVerse=false;read(true)})
+  const all=btn('All',autoVerse?L('إيقاف','Stop'):L('اسمع السورة','Play surah'),()=>{
+   autoVerse=!autoVerse
+   if(autoVerse)verseNo=0
+   read(autoVerse)
+  })
+  const box=panel('read',t('verse'),'',prev,replay,all,next)
+  box.dataset.cover=cover
+  const page=el('button','mdPage',C.verses[verseNo]+' ﴿'+digits(verseNo+1)+'﴾')
+  page.lang='ar';page.dir='rtl';page.onclick=replay.onclick;page.id='cityPage'
+  page.classList.toggle('reading',play)
+  box.lastChild.before(page)
+  if(play)audio('fatiha/00100'+(verseNo+1),()=>{
+   if(autoVerse&&verseNo<6){verseNo++;read(true)}
+   else{autoVerse=false;read()}
+  })
+ }
+ // REVIEW Muslim 2020a (right hand), Bukhari 1637 (Zamzam). No prescribed posture.
+ function drink(){
+  free.drink=0
+  panel('water',L('ماء زمزم','Zamzam water'),L('نقول «بِسْمِ اللَّهِ» ونشرب بإيدنا اليمين.','We say Bismillah and drink with our right hand.'),
+   btn('Drink',L('نشرب','Drink'),()=>{
+    free.drink=1
+    panel('water',L('كوب تاني عشان '+parent(),'Another cup for '+parent()),'',btn('Give',L('نسمع الأذان','Listen to the adhan'),()=>call(true),true))
+   },true))
+ }
+ // ar702 is the human call by Aaqib Azeez, uploaded by Atcovi on Wikimedia Commons.
+ function call(requested=false){
+  const play=()=>audio(slot?'ar702':'ar421')
+  panel('pause',C.names[slot][+english],t(slot?'listen':'fajrNote'),btn('Listen',t('again'),play),
+   btn('Prepare',t('pray'),()=>walk('row'),true))
+  if(sound||requested)play()
+ }
+ function lineUp(){
+  free.straight=false
+  panel('row',L('نسوّي الصف','Straighten the row'),L('نقرّب خطوة ونقف جنب '+parent()+'.','Take a step and stand beside '+parent()+'.'),
+   btn('Align',L('نقف جنب بعض','Stand side by side'),()=>{
+    free.straight=true
+    const units=[2,4,4,3,4][slot]
+    panel('row',L('جاهزين للصلاة','Ready to pray'),L('صلاة '+C.names[slot][0]+' '+({2:'ركعتين',3:'تلات ركعات',4:'أربع ركعات'})[units]+'.',C.names[slot][1]+' is '+units+' rakʿahs.'),btn('Pray',L('نصلّي سوا','Pray together'),lesson,true))
+   },true))
+ }
+ // REVIEW Bukhari 757, Muslim 498 and 582. A guided rehearsal, never a score.
+ function lesson(){
+  const count=[2,4,4,3,4][slot]
+  orders=[]
+  for(let unit=1;unit<=count;unit++){
+   const moves=['qiyam','ruku','itidal','sujud','jalsa','sujud2']
+   if(unit===1)moves.unshift('takbir')
+   if(unit===count)moves.push('tashahhud','taslim')
+   else if(unit===2)moves.push('tashahhud')
+   for(const key of moves)orders.push({key:key==='qiyam'&&unit>1?'rise':key,unit})
+  }
+  orderIndex=0;autoPrayer=true;pose()
+ }
+ function pose(){
+  if(orderIndex>=orders.length){autoPrayer=false;enter('madina','shade');return}
+  const step=orders[orderIndex]
+  const words={takbir:['التكبير','Opening takbir'],qiyam:['القيام','Standing'],rise:['القيام','Standing'],ruku:['الركوع','Bowing'],itidal:['الرفع من الركوع','Standing upright'],sujud:['السجود','Prostrating'],jalsa:['الجلوس بين السجدتين','Sitting'],sujud2:['السجدة الثانية','Second prostration'],tashahhud:['التشهّد','Tashahhud'],taslim:['التسليم','Taslim']}
+  free.order=step;elapsed=0
+  const back=btn('PrevStep',L('السابق','Back'),()=>{orderIndex--;pose()})
+  back.disabled=orderIndex===0
+  const play=btn('Play',autoPrayer?L('وقفة','Pause'):L('كمّل','Continue'),()=>{autoPrayer=!autoPrayer;play.textContent=autoPrayer?L('وقفة','Pause'):L('كمّل','Continue')})
+  panel('pray',words[step.key][+english],C.names[slot][+english]+' · '+L('ركعة ','Unit ')+num(step.unit)+' / '+num(orders.at(-1).unit),back,play,
+   btn('NextStep',orderIndex===orders.length-1?L('الساحات','Courtyard'):L('التالي','Next'),()=>{orderIndex++;pose()},true))
+ }
+ function shade(){
+  panel('shade',L('مظلّات الساحة','Courtyard canopies'),L('المظلّات بتفتح فوقنا! نتفرّج على الحمام من بعيد.','The canopies are opening! Watch the pigeons from a distance.'),
+    btn('Remember',L('كارت المدينة','Madinah card'),()=>quiz(1),true))
+  showPhoto(photoAt.shade)
+ }
+ function quiz(i){
+  const questions=[
+   [L('إيه اللي ساعدنا نكمّل الحيطة؟','How did we finish the wall?'),L('التعاون','Helping each other'),L('كل واحد يشتغل لوحده','Working alone')],
+   [L('لما المكان يبقى زحمة نعمل إيه؟','What do we do in a crowd?'),L('نسيب مساحة للناس','Give others space'),L('نزاحم عشان نسبق','Push ahead')],
+  ]
+  const [question,yes,no]=questions[i]
+  const choices=[btn('Good',yes,()=>{
+   const saved=save({[i]:true})
+   if(i===1)return stamp(()=>choose(),saved)
+   panel('pause',stops()[i],L('في قباء تعلّمنا إن إيد مع إيد تقدر تبني.','In Quba we learned to build together.'),
+    btn('Stations',L('محطّات الرحلة','Journey stops'),choose,true))
+  }),btn('Again',no,()=>{
+   $('mdPanel').querySelector('p').textContent=[L('مين كان بيساعدنا؟','Who was helping us?'),L('نفكّر في راحة اللي جنبنا.','Think of the person beside us.')][i]
+  })]
+  if(i!==1)choices.reverse()
+  panel('pause',stops()[i],question,...choices)
+ }
+ function stamp(back,saved=true){
+  const title=L('ختم المدينة المنوّرة','Madinah stamp')
+  const task=L('مهمّة للبيت مع الأهل · نصلّي سوا النهارده ونتكلّم عن أجمل حاجة شفناها.','Family activity · Pray together today and share a favorite memory.')
+  const paper=el('div','mdPost')
+  const field=el('textarea','');field.maxLength=140;field.placeholder=L('دعاء لأهلي بخطّي…','My prayer for my family…')
+  field.setAttribute('aria-label',field.placeholder);field.value=load().message||''
+  const status=el('small','',saved?L('الكارت بيتحفظ على الجهاز ده بس.','This card stays on this device.'):L('تعذّر الحفظ على الجهاز.','Could not save.'))
+  const keep=btn('Save',L('احفظ الكارت','Save card'),()=>{
+   status.textContent=save({message:field.value})?L('الكارت اتحفظ في جوازي.','Card saved in my passport.'):L('تعذّر الحفظ.','Could not save.')
+  })
+  paper.append(field,keep,status)
+  const done=btn('Done',L('رجوع','Back'),back,true)
+  if(onVisit){const box=panel('stamp',title,task,done);box.lastChild.before(paper)}
+  else dialog(title,task,paper,done)
+ }
+ function passport(grid){
+  if(grid&&load()[1])grid.append(btn('Stamp',L('ختم المدينة','Madinah stamp'),()=>stamp(choose)))
+ }
+ function tick(dt){
+  if(!onVisit||!free?.trip||placeCards.active())return
+  if(!free.action)move(dt)
+  if(free.action==='read')free.pageTime+=dt
+  if(free.action==='pray'&&autoPrayer){
+   elapsed+=dt
+   const key=free.order.key
+   if(elapsed>({taslim:3.4,rise:2.8,sujud:2.7,tashahhud:2.7}[key]||2.18)){orderIndex++;pose()}
+  }
+  world.draw(dt,0,0,0,free.walking,0,free)
+ }
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)clip.pause()})
+ return {choose,stop,tick,passport,can}
 })()

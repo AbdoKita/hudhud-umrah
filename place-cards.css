@@ -1,0 +1,59 @@
+.placeCard,.placeViewer,.placeViewer *{box-sizing:border-box}
+.placeCard,#cityTrip button.placeCard{
+ display:flex;align-items:center;justify-content:flex-start;text-align:start;gap:10px;pointer-events:auto;cursor:pointer;
+ width:min(92%,380px);margin:0;padding:6px 12px 6px 6px;border:2px solid white;border-radius:22px;
+ color:#115749;background:#fff9e9;box-shadow:0 4px 0 #bd8e4d,0 9px 23px #19362d40;font:inherit;line-height:1.4}
+[dir=rtl] .placeCard,#cityTrip[dir=rtl] button.placeCard{padding:6px 6px 6px 12px}
+#cityTrip button.placeCard{position:absolute;left:50%;top:calc(max(12px,var(--top)) + 74px);transform:translateX(-50%);z-index:2}
+.placePhoto{flex:0 0 29%;height:71px;display:block;border-radius:15px;overflow:hidden}
+.placePhoto img{width:100%;height:100%;object-fit:cover;display:block}
+.placeDetails{flex:1;display:grid;gap:2px;color:#185448;text-shadow:none}
+#cityTrip .placeDetails strong,.placeCard .placeDetails strong{color:#125b4b;font-size:clamp(14px,4vw,17px);text-shadow:none;line-height:1.45}
+.placeDetails>span{font-size:14px;color:#7b461a;line-height:1.4}
+.placeLens{width:34px;height:34px;flex:none;border-radius:50%;background:#ffcf4c;position:relative}
+.placeLens:before,.placeLens:after{content:'';position:absolute;border:2px solid #11483f}
+.placeLens:before{left:6px;top:10px;width:18px;height:12px;border-radius:4px}
+.placeLens:after{left:12px;top:13px;width:6px;height:6px;border-radius:50%;box-shadow:0 -7px 0 -2px #11483f}
+dialog.placeViewer{margin:auto;width:min(94vw,570px);max-height:94dvh;overflow:auto;overscroll-behavior:contain;padding:15px;border:3px solid #fff;border-radius:25px;background:#fff9ed;color:#155849;text-align:center;touch-action:pan-y;font-family:inherit}
+.placeViewer::backdrop{background:#032622cf;backdrop-filter:blur(4px)}
+dialog.placeViewer h2{color:#155849;font-size:23px;line-height:1.45;margin:0 0 10px;text-shadow:none}
+.placeViewer button{font:inherit;font-weight:bold;cursor:pointer;min-height:56px;margin:0;border:0}
+.placeViewer .placeZoom{display:block;padding:0;width:100%;background:#123e36;border-radius:16px;overflow:hidden;cursor:zoom-in}
+.placeZoom img{width:100%;height:auto;max-height:47dvh;object-fit:contain;display:block}
+.placeViewer .placeCredit{font:12px/1.7 Arial,sans-serif;color:#474338;margin-top:7px}
+.placeCount{min-width:55px;font-weight:700}
+#cityTrip #mdArrival{position:absolute;top:calc(max(12px,var(--top)) + 74px);left:50%;transform:translateX(-50%);width:min(92%,380px);display:grid;gap:9px;justify-items:center}
+#cityTrip #mdArrival .mdHint,#cityTrip #mdArrival button.placeCard{position:static;transform:none;width:100%;max-width:none}
+.placeViewer .placeQuestion{font-size:18px;line-height:1.6;color:#174739;margin:9px auto 13px}
+.placeNav:not(:empty){display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+.placeViewer .placeNav button{font-size:15px;background:#d8efe5;color:#10574a;border-radius:16px;flex:1;padding:5px 8px}
+.placeViewer .placeBack{width:100%;border-radius:18px;background:linear-gradient(#ffe680,#ffc125);color:#623800;box-shadow:0 4px #d57d19;font-size:18px}
+.placeViewer.placeLarge{width:min(98vw,1180px);padding:8px}
+.placeLarge .placeZoom{overflow:auto;max-height:62dvh;touch-action:pan-x pan-y pinch-zoom;cursor:zoom-out}
+.placeLarge img{width:max(100%,min(170vw,1100px));max-width:none;max-height:none}
+.placeLarge .placeQuestion{display:none}
+.placeCard:focus-visible,.placeViewer button:focus-visible{outline:3px solid #6c4498;outline-offset:2px}
+@media(max-height:500px) and (orientation:landscape){
+ #cityTrip button.placeCard{top:9px;width:min(52%,368px)}
+ #cityTrip #mdArrival{top:9px;width:min(53%,368px);gap:5px}
+ #cityTrip #mdArrival .mdHint{font-size:13px;padding:4px 10px}
+ #cityTrip #mdArrival .mdHint img{width:33px;height:33px}
+ .placePhoto{height:52px}
+ .placeViewer .placeQuestion{font-size:15px;margin:3px}
+ dialog.placeViewer{padding:9px;max-height:96dvh}
+ .placeViewer .placeZoom img{max-height:37dvh}
+ .placeViewer.placeLarge img{max-height:none}
+ .placeViewer .placeBack{position:sticky;bottom:1px}
+}
+
+#game #guide .placeCard{display:none}
+body.umrahPlaying:not(.roaming) #game #guide .placeCard{position:absolute;display:flex;top:calc(100% + 12px);left:50%;transform:translateX(-50%);width:min(335px,88vw);min-height:52px;padding:4px 8px;border-radius:18px}
+#game #guide .placePhoto{height:51px;flex-basis:23%;border-radius:13px}
+#game #guide .placeDetails{gap:0}
+#game #guide .placeDetails strong,#game #guide .placeDetails>span{font-size:14px;line-height:1.35}
+#popup.j-map .j-nav #j-photos{min-height:44px;font-size:15px;padding-inline:12px}
+@media(max-height:600px){
+ body.umrahPlaying:not(.roaming) #game #guide .placeCard{width:max-content;max-width:min(290px,84vw);min-height:45px;top:calc(100% + 8px);gap:6px}
+ #game #guide .placePhoto{width:50px;flex:0 0 50px;height:36px}
+ #game #guide .placeDetails>span{display:none}
+}

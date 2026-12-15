@@ -176,6 +176,13 @@ function createJourney(config){
    <div class="j-gate">${glyph('gate')}<strong>${T('nextWorld')}</strong><span>${done(final)?'✓':'🔒'} ${T('soon')}</span></div>
    ${nodes}<button id="j-bird" aria-label="${T('fly')}" style="left:${xs[here]}%;top:${y(here)}px"><img src="${bird()}" alt=""></button></div></div>
    <div class="j-nav">${nav}</div>`)
+  if(id==='umrah'&&!travelling){
+   const album=document.createElement('button')
+   album.id='j-photos';album.type='button'
+   album.textContent=english?'Real photos':'صور حقيقية'
+   album.onclick=placeCards.umrahAlbum
+   $('j-resume').before(album)
+  }
   const sc=pop.querySelector('.j-scroll'),guide=$('j-bird')
   guide.classList.toggle('j-left-side',xs[here]>50||xs[here]===50&&xs[here+1]>50)
   sc.scrollTop=y(here)-sc.clientHeight*.58
@@ -545,6 +552,7 @@ function createJourney(config){
   if(!worldEnabled(id))return
   const tiles=levels.map((l,i)=>'<button data-card="'+i+'" '+(done(i)?'':'disabled')+'>'+glyph(done(i)?l.icon:'lock')+T('levels',i)+stars(i)+'</button>').join('')
   view('j-detail j-album',T('passport'),'<h3>'+T('album')+'</h3><div class="j-tiles">'+tiles+'</div><p>'+T('rules')+'</p>'+btn('back',T('back'),'aqua'))
+  window.madinahTrip?.passport(pop.querySelector('.j-tiles'))
   for(const tile of pop.querySelectorAll('[data-card]'))tile.onclick=()=>{
    const i=Number(tile.dataset.card)
    if(!done(i))return

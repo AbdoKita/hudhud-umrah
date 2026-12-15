@@ -583,8 +583,8 @@ const journeyText={
  newsTitle:['إيه الجديد؟','What’s new?'],
  newsVersion:['الإصدار','Version'],
  newsMap:['افتح خريطة الطهارة والصلاة واختر الصلوات الخمس لتتدرّب على الحركات مع أهلك.','Choose Five prayers on the Purity and prayer map to practise the movements with your family.'],
- newsVoice:['من خريطة العوالم، جرّب جولة المدينة مع بابا.','Explore Madinah with Dad from the world map.'],
- newsUpdates:['المس سهمًا لخطوة، أو استمرّ بالضغط للمشي. واسحب الدائرة لتختار أي اتجاه.','Tap an arrow to step, hold to walk, or drag the pad in any direction.'],
+ newsVoice:['زوروا قباء والمسجد النبوي وسوق المدينة مع بابا أو ماما.','Visit Quba, the Prophet’s Mosque and the market with Dad or Mom.'],
+ newsUpdates:['شوفوا صور الأماكن الحقيقية في العمرة والمدينة.','See real photos of places in Makkah and Madinah.'],
  newsPlay:['يلا نلعب','Let’s play'],
  newsReady:['التحديث جاهز! اضغط هنا','Tap to update!'],
  newsLater:['تقدر تكمّل اللعب وتحدّث بعدين','Keep playing or update now'],
@@ -1215,8 +1215,8 @@ const moveCopy={
 // REVIEW الصلاة والطهارة: مسلم 224، إسلام ويب 13947، دار الإفتاء المصرية 15434.
 // REVIEW الصلوات وعدد الركعات للمقيم: binbaz.org.sa/fatwas/17464، أذان الفجر 20403.
 const cityCopy={
- visit:['جولة المدينة مع بابا','Madinah with Dad'],
- preview:['جولة تجريبية','Preview walk'],
+ visit:['رحلة المدينة المنوّرة','Madinah adventure'],
+ preview:['٣ محطّات','3 stops'],
  title:['يوم في المسجد النبوي','A day at the Prophet’s Mosque'],
  sim:['اختار صلاة نعيش وقتها سوا. دي جولة تعليمية، مش مواقيت حقيقية.','Pick a prayer to explore together. This is a simulation, not local prayer times.'],
  names:[['الفجر','Fajr'],['الظهر','Dhuhr'],['العصر','Asr'],['المغرب','Maghrib'],['العشاء','Isha']],

@@ -50,7 +50,8 @@ function createWorld() {
  function flat(p,c,x,y,z,w,d){let a=shape(p,plane,c,x,y,z,w,d);a.rotation.x=-PI/2;return a}
  const white='#fffcf1',pearl='#f9e6c5',gold='#e5a23a',dark='#194362',edge='#bf8552',light=basic('#fff4ae'),green=basic('#12ffad')
  scene.fog=new T.FogExp2('#ffeada',.010)
- scene.add(new T.HemisphereLight(0xfffaff,0xffdece,1.82))
+ const ambient=new T.HemisphereLight(0xfffaff,0xffdece,1.82)
+ scene.add(ambient)
  let sun=new T.DirectionalLight(0xffedc7,2.15);sun.position.set(49,74,34);scene.add(sun)
  renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap
  renderer.shadowMap.autoUpdate=false
@@ -390,8 +391,10 @@ function createWorld() {
        cyl(a,white,0,5.1,0,.49,10.2,.63,8)
        for(let y of [.55,1.96,7.23,8.43])cyl(a,gold,0,y,0,.7,.28,.7,8)
        cyl(a,pearl,0,9.62,0,2.31,2.42,.56,12)
+       const canopy=group(p,x,0,z)
+       canopies.push(canopy)
        for(let i=0;i<8;i++){
-         let q=group(a);q.rotation.y=i*PI/4
+         let q=group(canopy);q.rotation.y=i*PI/4
          box(q,edge,0,10.08,3.22,.153,.12,7.16).rotation.x=-.305
        }
        const geo=new T.PlaneGeometry(15.5,15.5,16,16),pos=geo.attributes.position
@@ -401,7 +404,8 @@ function createWorld() {
        }
        geo.computeVertexNormals()
        const cloth=new T.MeshStandardMaterial({color:'#fff1d4',side:T.DoubleSide})
-       shape(a,geo,cloth,0,9.4,0).rotation.x=-PI/2
+       shape(canopy,geo,cloth,0,9.4,0).rotation.x=-PI/2
+       batch(canopy)
        cyl(a,gold,0,11.3,0,.023,3.9,.24)
        flat(p,soft,x,.023,z,21,21)
      }
@@ -656,7 +660,7 @@ function createWorld() {
    // Keep curls identical between a child's everyday and pilgrim outfits.
    let hairSeed=91+id.length
    const tuftRand=()=>((hairSeed=hairSeed*16807%2147483647)/2147483647)
-   const shirt=girl?dress:id==='adam'?'#079270':id==='zain'?'#177fc2':'#945037'
+   const shirt=profile.thobe?(id==='dad'?'#278479':'#fff9eb'):girl?dress:id==='adam'?'#079270':id==='zain'?'#177fc2':'#945037'
    const root=group(scene),body=group(root),head=group(body,0,1.58,0),arms=[],legs=[]
    flat(root,shadow,0,.026,0,1.43,.74)
    flat(root,soft,-.21,.024,-.37,1.43,1.8)
@@ -672,12 +676,12 @@ function createWorld() {
     ball(head,'#da7852',d*.215,-.114,.371,.063,.026,.02).rotation.y=d*.51
     let leg=group(body,d*.119,.59,0);legs.push(leg)
     cyl(leg,indoor?skin:girl?shoes:skin,0,-.262,0,.092,.48,.079)
-    if(indoor||casual&&!girl)cyl(leg,'#26466a',0,-.128,0,.108,.34,.104)
+    if(!profile.thobe&&(indoor||casual&&!girl))cyl(leg,'#26466a',0,-.128,0,.108,.34,.104)
     ball(leg,indoor?skin:girl?shoes:skin,0,-.49,.04,.097,.093,.149)
     let arm=group(body,d*.275,1.09,0);arms.push(arm)
     arm.rotation.z=d*.15
     if(indoor||casual&&!girl)ball(arm,shirt,0,-.084,0,.108,.151,.113)
-    ball(arm,indoor?skin:girl?dress:skin,0,-.197,0,.088,.267,.1)
+    ball(arm,profile.thobe?shirt:indoor?skin:girl?dress:skin,0,-.197,0,.088,.267,.1)
     ball(arm,skin,0,-.446,.014,.085,.11,.092)
     if(girl&&!indoor)cyl(arm,gold,0,-.35,0,.088,.035,.09)
    }
@@ -707,7 +711,7 @@ function createWorld() {
     ball(body,gold,0,.968,.27,.037)
     const band=cyl(body,gold,0,.24,0,.39,.028,.39);band.scale.z*=.8;trim.push(band)
     for(let i=0;i<20;i++)trim.push(ball(body,id==='maryam'?white:gold,.39*sin(tau*i/20),.295,.305*cos(tau*i/20),.014,.022,.014,low))
-   }else{
+   }else if(!profile.prayerCap){
     ball(head,hair,0,.156,-.071,.461,.385,.444)
     for(let i=0;i<24;i++){
       const a=tau*i/24
@@ -744,6 +748,12 @@ function createWorld() {
     if(!casual&&!indoor)cyl(body,'#efe9df',0,.404,0,.329,.046,.335).scale.z*=.79
    }
    // Everyday clothes only. The pilgrimage meshes and all companions stay untouched.
+   if(profile.thobe){
+    outfit.position.y=.65;outfit.scale.y=.984;outfit.scale.z=.299
+    for(let i=0;i<3;i++)ball(body,gold,0,1.078-i*.08,.218,.02)
+    const band=cyl(body,gold,0,.208,0,.389,.019,.389)
+    band.scale.z*=.77
+   }
    const wearable=(casual||indoor)&&Object.hasOwn(players,id)
    const cloth=[],extras=[]
    if(wearable){
@@ -794,145 +804,31 @@ function createWorld() {
    }}
  }
  const kids=new Map()
- function hero(id,casual){
-   const key=casual?id+'-home':id
-   if(!kids.has(key))kids.set(key,child(id,players[id],casual))
+ function hero(id,casual,visit=false){
+   const key=visit?id+'-visit':casual?id+'-home':id
+   if(!kids.has(key))kids.set(key,child(id,visit&&casual?{...players[id],thobe:true}:players[id],casual))
    const model=kids.get(key)
    if(casual)model.dressUp()
    return model
  }
  const relatives=new Map()
- let parent=null,readingStand=null
- function setupVisit(){
-  if(!parent){
-   parent=child('dad',{skin:'#cc8c5a',hair:'#352921',height:1.30,gender:'boy'},true)
-   const face=parent.head
-   for(const d of [-1,1]){
-    ball(face,'#3f2d26',d*.275,-.182,.232,.093,.141,.123)
-    ball(face,'#3f2d26',d*.105,-.122,.433,.117,.025,.029).rotation.z=-d*.16
-   }
-   ball(face,'#463128',0,-.31,.216,.296,.156,.17)
-   cyl(face,pearl,0,.347,-.057,.47,.165,.49,32)
-   cyl(face,'#d7bd79',0,.307,-.057,.483,.027,.501,32)
-   ball(face,pearl,0,.415,-.057,.47,.125,.47)
-   readingStand=group(scene,3,.05,1.6)
-   for(const d of [-1,1]){
-    box(readingStand,'#874022',0,.31,0,.12,.98,.62).rotation.z=d*.84
-    const book=group(readingStand,d*.254,.594,0)
-    book.rotation.z=d*.37
-    box(book,'#115540',0,0,0,.57,.062,.75)
-    box(book,pearl,0,.058,0,.532,.08,.728)
-    for(const z of [-.29,.29])box(book,gold,0,.104,z,.422,.01,.022)
-   }
-  }
-  parent.root.visible=true;readingStand.visible=area==='pillars'
+ let parent=null,visitKit=null
+ const canopies=[]
+ function visitSet(){
+  return visitKit??=createMadinahSet({T,scene,group,box,ball,cyl,shape,paint,flat,shadow,soft,arch,palm,minaret,batch,child,canopies})
  }
- // Separate practice rig. The live avatar's materials, clothing and skeleton stay intact.
- const lessonModels=new Map()
- let shownLesson=null
- function practiceModel(){
-  const id=kid.id
-  if(lessonModels.has(id))return lessonModels.get(id)
-  const profile=players[id],girl=profile.gender==='girl',skin=profile.skin
-  const cloth=girl?profile.dress:id==='adam'?'#07856d':'#147eb2'
-  const edge=girl?profile.veil:'#0b5854',pants=girl?cloth:'#284875'
-  const rig=group(scene,-3,.05,4)
-  rig.rotation.y=PI
-  const head=kid.head.clone(true);head.scale.setScalar(.73);rig.add(head)
-  const chest=cyl(rig,cloth,0,0,0,.216,1,.292)
-  const band=cyl(rig,edge,0,0,0,.231,.046,.238)
-  const collar=ball(rig,girl?profile.veil:cloth,0,0,0,.241,.135,.2)
-  const limbs=[-1,1].map(()=>({
-   upper:cyl(rig,cloth,0,0,0,.088,1,.078),lower:cyl(rig,cloth,0,0,0,.079,1,.067),
-   hand:ball(rig,skin,0,0,0,.067,.056,.095),elbow:ball(rig,cloth,0,0,0,.078),
-   thigh:cyl(rig,pants,0,0,0,.132,1,.103),calf:cyl(rig,pants,0,0,0,.102,1,.082),
-   knee:ball(rig,pants,0,0,0,.104),foot:ball(rig,skin,0,0,0,.084,.079,.153)
-  }))
-  const skirt=girl?cyl(rig,cloth,0,0,0,.26,1,.31):null
-  const prayerMat=group(rig,0,0,.56)
-  box(prayerMat,'#dbb36b',0,.004,0,1.46,.015,2.62)
-  box(prayerMat,'#114e54',0,.017,0,1.41,.014,2.57)
-  for(const sign of [-1,1]){
-   box(prayerMat,'#ffdc91',sign*.636,.028,0,.014,.005,2.44)
-   box(prayerMat,'#ffdc91',0,.028,sign*1.21,1.27,.005,.014)
-  }
-  const model={rig,head,chest,band,collar,limbs,skirt,prev:null,at:null,step:''}
-  lessonModels.set(id,model)
-  return model
+ function setupVisit(id){
+  parent=visitSet().enter(id,area)
  }
- const upAxis=new V(0,1,0)
- function link(part,a,b){
-  const v=b.clone().sub(a)
-  part.position.lerpVectors(a,b,.5)
-  part.scale.y=v.length()+.034
-  part.quaternion.setFromUnitVectors(upAxis,v.normalize())
- }
- function drawPractice(c,eye,target,dt,portrait){
-  parent.root.visible=kid.root.visible=false
-  const m=shownLesson=practiceModel()
-  m.rig.visible=true
-  const step=c.practice,low=step==='down'||step==='second',bow=step==='bow'
-  const sit=['sit','first','last','peace'].includes(step)
-  // Anchors in local metres, up and forward. A quiet pause is controlled by the child.
-  const base=low?[.585,.375,1.81,.147,.42,.135,.085,.322,.845,.095,1.063]:
-   sit?[.345,.012,.06,.145,.39,.112,.04,.615,.14,.391,.34]:
-   bow?[.745,-.115,1.52,.407,.054,.122,.006,.566,.294,.429,.233]:
-   step==='open'?[.747,0,0,.414,0,.115,0,.979,.164,1.36,.186]:
-   step==='rise'?[.747,0,0,.414,0,.115,0,.89,.03,.622,.06]:
-   [.747,0,0,.414,0,.115,0,.951,.108,1.03,.232]
-  if(m.step!==step){
-   m.prev=m.at||base;m.tween=calmJourney()?1:0;m.step=step
-  }
-  m.tween=Math.min(1,m.tween+dt/.58)
-  const k=m.tween*m.tween*(3-2*m.tween)
-  m.at=base.map((v,i)=>m.prev[i]+(v-m.prev[i])*k)
-  const [hy,hz,angle,ky,kz,ay,az,ey,ez,wy,wz]=m.at
-  const hip=new V(0,hy,hz),axis=new V(0,cos(angle),sin(angle))
-  const spine=h=>hip.clone().addScaledVector(axis,h)
-  const neck=spine(.55)
-  m.head.position.copy(spine(.846))
-  m.head.position.y=Math.max(.37,m.head.position.y)
-  m.head.rotation.set(angle+.068,step==='peace'?-.82:0,0)
-  link(m.chest,spine(-.113),spine(.515))
-  m.band.position.copy(spine(.403));m.band.rotation.x=angle
-  m.collar.position.copy(neck);m.collar.rotation.x=angle
-  if(m.skirt){
-   link(m.skirt,hip,new V(0,ky+(ay-ky)*.65,kz+(az-kz)*.25))
-   m.skirt.scale.z=low||sit?.25:bow?.222:.32
-  }
-  for(const [i,j] of m.limbs.entries()){
-   const d=i?1:-1
-   const side=(v,w)=>v.clone().setX(w*d)
-   const knee=new V(.119*d,ky,kz),ankle=new V(.119*d,ay,az)
-   link(j.thigh,side(hip,.119),knee);link(j.calf,knee,ankle)
-   j.knee.position.copy(knee);j.foot.position.copy(ankle);j.foot.position.z+=.048
-   const fold=step==='stand'
-   const elbow=new V(d*(step==='open'?.385:.268),ey,ez)
-   const hand=new V(fold?-.04*d:d*(low?.328:step==='open'?.322:bow&&m.skirt?.165:bow||sit?.127:.276),wy+(fold&&i?.065:0),bow&&!m.skirt?.176:wz)
-   link(j.upper,side(spine(.45),.22),elbow);link(j.lower,elbow,hand)
-   j.elbow.position.copy(elbow);j.hand.position.copy(hand)
-  }
-  const dist=portrait?3.85:3.45
-  target.set(-3,.65,3.49)
-  eye.set(-3+dist,1.59,2.03);camera.fov=portrait?64:53
-  const w=canvas.clientWidth,h=canvas.clientHeight
-  if(w>h&&h<=520)camera.setViewOffset(w,h,.219*w,-.065*h,w,h)
-  else if(!portrait)camera.setViewOffset(w,h,0,.064*h,w,h)
- }
- function clearLesson(){
-  if(shownLesson){shownLesson.rig.visible=false;shownLesson.step='';shownLesson.at=null;shownLesson=null}
- }
-
  function drawVisit(c,eye,target,dt,phase,portrait){
-  if(c.practice)return drawPractice(c,eye,target,dt,portrait)
-  clearLesson()
   const inside=c.key==='pillars',s=sin(c.a),co=cos(c.a)
   kid.root.visible=true;parent.root.visible=true
+  if(visitKit.draw(c,eye,target,camera,dt,kid,parent))return
   kid.root.position.set(c.x,.046,c.z)
   kid.root.rotation.y=c.face
   const dest=parent.root.position
   const px=c.x-1.26*co-.31*s,pz=c.z-1.26*s+.31*co
-  const place=(x,z)=>permitted(c.key,x,z,1.6)&&(!inside||Math.hypot(x-3,z-1.6)>.91)
+  const place=(x,z)=>permitted(c.key,x,z,1.6)&&(!inside||madinahTrip.can(x,z))
   let tx=px,tz=pz
   if(!place(tx,tz)){
    for(let k=0;k<12;k++){
@@ -946,10 +842,10 @@ function createWorld() {
   const gait=c.walking?sin(phase):0
   for(let k=0;k<2;k++){parent.legs[k].rotation.x=(k?1:-1)*gait*.41;parent.arms[k].rotation.x=(k?-1:1)*gait*.34}
   parent.head.rotation.y=c.walking?0:-.38
-  const distance=inside?(portrait?6.85:4.75):(portrait?6.6:5.7)
+  const distance=inside?(portrait?6.6:4.75):(portrait?6.5:5.1)
   const pitch=clamp(.24-c.b,-.04,.81)
   const center=portrait?.64:.45
-  target.set(c.x-center*co,inside?1.34:1.64,c.z-center*s)
+  target.set(c.x-center*co,inside?1.42:1.74,c.z-center*s)
   let d=distance
   // Don't put the camera through a pillar or the courtyard façade.
   for(let k=.45;k<distance;k+=.16){
@@ -1064,6 +960,16 @@ function createWorld() {
  pointer.rotation.z=PI
  const screenStone=new V()
  const halo=shape(scene,new T.RingGeometry(.74,.83,64),basic('#fdbb11'),0,.03,0)
+ // Camera marker for the optional photo at the destination.
+ const photoMarker=new T.Sprite(new T.SpriteMaterial({map:paint(128,144,c=>{
+  c.fillStyle='#ffca39'
+  c.beginPath();c.moveTo(42,98);c.lineTo(64,142);c.lineTo(86,98);c.fill()
+  c.beginPath();c.arc(64,62,56,0,tau);c.fill()
+  c.strokeStyle='#fffcef';c.lineWidth=6;c.stroke()
+  c.fillStyle='#11574a';c.fillRect(29,43,70,47);c.fillRect(46,34,34,11)
+  c.beginPath();c.arc(64,66,15,0,tau);c.stroke()
+ }),transparent:true,depthWrite:false}))
+ photoMarker.visible=false;scene.add(photoMarker)
  halo.rotation.x=-PI/2
  let area='',mode='choose',kid=hero('adam'),perspective=0,yaw=0,pitch=0,walkingTime=0,elapsed=0
  let shoulder=false
@@ -1126,15 +1032,43 @@ function createWorld() {
   return true
  }
  const story=()=>mode.startsWith('scene:')?stories[mode.slice(6)]:null
+ const eveningSkies=new Map()
+ function daylight(slot,inside){
+  const colors=[
+   ['#111637','#273460','#785b8a','#ef9b83',0x9aaeee,.36],
+   null,
+   ['#0562a1','#4bafe2','#ffddad','#ffe1ad',0xffefcb,1.84],
+   ['#382964','#824e87','#ef816b','#fccc82',0xefabb0,.68],
+   ['#050c28','#101945','#223765','#594977',0x7496cf,.2]
+  ][slot]
+  if(colors&&!eveningSkies.has(slot)){
+   eveningSkies.set(slot,paint(1024,512,(c,w,h)=>{
+    const g=c.createLinearGradient(0,0,0,h*.52)
+    colors.slice(0,4).forEach((color,i)=>g.addColorStop([0,.59,.88,1][i],color))
+    c.fillStyle=g;c.fillRect(0,0,w,h)
+    if(slot!==2)for(let i=1;i<=290;i++){
+     c.fillStyle='rgba(255,250,226,'+(.26+.18*(i%4))+')'
+     c.beginPath();c.arc((i*517.6)%w,((i*123.7)%211),i%6===1?.96:.48,0,tau);c.fill()
+    }
+   }))
+  }
+  sky.material.map=colors?eveningSkies.get(slot):skytex
+  scene.fog.color.set(colors?colors[2]:'#ffeada')
+  ambient.color.set(colors&&!inside?colors[4]:0xfffaff)
+  ambient.intensity=colors&&!inside?1.32:1.82
+  sun.intensity=colors?(inside?1.35:colors[5]):2.15
+  rim.intensity=colors&&!inside?.73:1.42
+ }
  function set(next,gender,freeArea,id=gender==='girl'?'maryam':'adam',family=[]){
-   clearLesson();if(parent){parent.root.visible=false;readingStand.visible=false}
+   daylight(next==='visit'?free?.prayerTime:null,freeArea==='pillars')
+   visitKit?.hide()
    const was=mode
    mode=next;shoulder=mode==='tawaf'
    blend=0
    if(mode==='hajar'){valley??=makeValley(T);return}
    if(mode.startsWith('scene:')){const key=mode.slice(6);stories[key]??=storyScenes[key](T,{child,batch,paint,shade,drawQiblaView});return}
    const which=freeArea||(mode==='choose'||mode==='family'||mode==='clothes'||mode==='miqat'?'miqat':mode==='approach'||mode==='enter'?'entrance':mode==='sai'||mode==='safa'||mode==='finish'?'gallery':'haram')
-   if(!groups[which])groups[which]=({miqat:()=>gate(true),entrance:()=>gate(false),gallery,haram,market,aqsa:()=>holyCity(true),madina:()=>holyCity(false),pillars,qibli:()=>pillars(true)})[which]()
+   if(!groups[which])groups[which]=({quba:()=>visitSet().quba(),souq:()=>visitSet().souq(),miqat:()=>gate(true),entrance:()=>gate(false),gallery,haram,market,aqsa:()=>holyCity(true),madina:()=>holyCity(false),pillars,qibli:()=>pillars(true)})[which]()
    if(area===which&&mode!==was&&was!=='hajar'&&!was.startsWith('scene:')&&mode!=='choose'&&mode!=='family'&&mode!=='roam'&&was!=='roam')easeCamera(.58)
    if(area!==which){
      yaw=pitch=0;area=which
@@ -1150,9 +1084,9 @@ function createWorld() {
    }
    for(let [k,g] of Object.entries(groups))g.visible=k===area
    kid.root.visible=false
-   kid=hero(id,(mode==='visit'&&gender==='boy')||mode==='family'||mode==='clothes'||mode==='choose')
+   kid=hero(id,(mode==='visit'&&gender==='boy')||mode==='family'||mode==='clothes'||mode==='choose',mode==='visit')
    kid.root.visible=mode!=='choose'&&mode!=='roam'
-   if(mode==='visit')setupVisit()
+   if(mode==='visit')setupVisit(id)
    for(const leg of kid.legs)if(leg.userData.street!=null){
     for(const shoe of leg.children.slice(leg.userData.street))shoe.visible=mode!=='visit'||area!=='pillars'
    }
@@ -1191,7 +1125,6 @@ function createWorld() {
    return [-lane*dir,area==='gallery'?(24-48*f)*dir:mode==='enter'?-5.8-9*f:12-18*f,dir===1?PI:0]
  }
  function draw(dt,f,lane,lap,moving,turn=0,free=null,lag=0,motion=null){
-   if(camera.view?.enabled)camera.clearViewOffset()
    if(pendingLandmarks.length&&typeof landmarkData!=='undefined'){
     for(const args of pendingLandmarks.splice(0))landmark(...args)
     if(groups.haram?.userData.maqamShadow)groups.haram.userData.maqamShadow.visible=true
@@ -1365,14 +1298,32 @@ function createWorld() {
    sky.position.copy(eye)
    const length=mode==='align'?10.91:area==='haram'?97.39:area==='gallery'?48:18
    arrows.forEach((a,i)=>{
+    if(free?.trip){
+     const point=!free.action&&free.chevrons?.[i]
+     a.visible=!!point
+     if(point){
+      const [x,z,rot]=point
+      a.scale.setScalar(.77)
+      a.position.set(x,.102+(calmJourney()?0:.012*sin(t*3-i)),z);a.rotation.y=rot
+     }
+     return
+    }
     let u=f+(1.55+2.42*i)/length
+    a.scale.setScalar(1)
     a.visible=walking&&(u<1||mode==='tawaf')
     if(a.visible){
       const [ax,az,rot]=path(u,motion?0:lane*Math.max(0,1-i/4),lap)
       a.position.set(ax,.06+.015*sin(t*3-i),az);a.rotation.y=rot
     }
    })
-   halo.visible=!!free?.trip&&!free.practice||mode==='align'||mode==='approach'||mode==='sai'
+   halo.visible=!!free?.trip&&!free.action||mode==='align'||mode==='approach'||mode==='sai'
+   photoMarker.visible=!!(free?.trip&&free.photoPoint&&!free.action)
+   if(photoMarker.visible){
+    const [x,z]=free.goalPoint,d=Math.hypot(free.x-x,free.z-z)
+    const size=clamp(d*.071,.62,1.7)
+    photoMarker.scale.set(size,size*1.125,1)
+    photoMarker.position.set(x,1.3+size*.76,z)
+   }
    if(halo.visible){
     const [hx,hz]=free?.trip?free.goalPoint:path(1,0,lap)
     halo.position.set(hx,.073,hz);halo.scale.setScalar(calmJourney()?1.4:1.4+.18*sin(t*3))
