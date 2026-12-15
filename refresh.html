@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>تحديث مغامرات هُدهُد</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;min-height:100dvh;display:grid;place-items:center;background:linear-gradient(160deg,#075e69,#073e43);font:700 17px/1.65 system-ui,sans-serif;color:#153f48;text-align:center;padding:16px}
+main{background:#fff9eb;padding:24px 22px;max-width:390px;width:100%;border-radius:32px;box-shadow:0 16px 36px #00232066;border:3px solid #fff}
+h1{font-size:25px;margin:0 0 10px}p{margin:8px 0 16px}#version{display:inline-block;background:#def0e5;padding:3px 14px;border-radius:16px;font-size:15px;color:#05583e}
+img{width:86px;height:86px}button,a{display:block;width:100%;border:0;cursor:pointer;padding:12px;border-radius:18px;font:inherit;color:#503400;background:#ffd252;box-shadow:0 4px #e4a33a;text-decoration:none;margin:12px auto}
+button:disabled{opacity:.7;cursor:progress}a{background:transparent;box-shadow:none;color:#03644d;margin-bottom:0}
+main[data-step=ready] a{color:white;background:#07644e}small{display:block;font-size:14px;color:#486360}
+[hidden]{display:none!important}
+</style>
+<main><img src="guide.svg" alt=""><h1>تحديث مغامرات هُدهُد</h1><span id="version" hidden></span><p role="status" id="status"></p><button id="upgrade" disabled></button><a id="returnGame" href="./">افتح اللعبة</a><small>تقدّمك محفوظ على الجهاز ده.</small></main>
+<script>
+const el=id=>document.getElementById(id),sw=navigator.serviceWorker,main=document.querySelector('main')
+let en=false
+try{en=localStorage.getItem('umrah.language')==='en'}catch{}
+const t=(a,b)=>en?b:a,btn=el('upgrade')
+if(en){
+ document.documentElement.lang='en';document.documentElement.dir='ltr'
+ document.title=document.querySelector('h1').textContent='Update Hudhud Adventures'
+ el('returnGame').textContent='Open game'
+ document.querySelector('small').textContent='Your progress stays on this device.'
+}
+function readVersion(worker){
+ return new Promise(resolve=>{
+  if(!worker)return resolve(0)
+  const ch=new MessageChannel()
+  const finish=n=>{ch.port1.close();clearTimeout(timer);resolve(n)}
+  const timer=setTimeout(()=>finish(0),3000)
+  ch.port1.onmessage=e=>finish(Number(e.data))
+  try{worker.postMessage({type:'RELEASE_VERSION'},[ch.port2])}catch{finish(0)}
+ })
+}
+function showVersion(n){
+ el('version').hidden=false
+ el('version').textContent=n?t('إصدار الجهاز ','Device version ')+n.toLocaleString(en?'en':'ar-EG'):t('اللعبة على المتصفح','Browser game')
+}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms))
+const statusText=text=>el('status').textContent=text
+const scope=new URL('./',location.href).href
+async function check(){
+ main.dataset.step='checking';btn.disabled=true
+ statusText(t('بنراجع أحدث إصدار…','Checking for updates…'))
+ try{
+  if(!sw||!navigator.onLine)throw Error()
+  let reg=await sw.getRegistration(scope)
+  if(!reg||reg.scope!==scope)reg=await sw.register('./sw.js',{scope:'./',updateViaCache:'none'})
+  else if(!reg.installing)await reg.update()
+  const end=Date.now()+150000
+  let requested=null,installing=null
+  while(Date.now()<end){
+   if(reg.installing){
+    installing=reg.installing
+    statusText(t('بننزّل ملفات اللعبة. خليك في الصفحة لحد ما نخلّص.','Downloading the game. Please keep this page open.'))
+   }else if(reg.waiting?.state==='installed'){
+    statusText(t('بنفعّل التحديث…','Applying the update…'))
+    if(requested!==reg.waiting){requested=reg.waiting;requested.postMessage({type:'APPLY_RELEASE'})}
+   }else if(installing?.state==='redundant')throw Error()
+   else if(reg.active?.state==='activated'&&sw.controller===reg.active){
+    const number=await readVersion(reg.active)
+    if(!number||number<42)throw Error()
+    showVersion(number);statusText(t('اللعبة محدّثة. افتحها وجرّب جولة الأقصى.','Up to date. Open the game to try the Al-Aqsa walk.'))
+    main.dataset.step='ready';btn.hidden=true
+    return
+   }
+   await sleep(300)
+  }
+  throw Error()
+ }catch{
+  main.dataset.step='retry'
+  statusText(t('التحديث ما اكتملش. اتأكد من الاتصال وافتح الصفحة من نفس المتصفح اللي بتلعب عليه.','Update incomplete. Check your connection and use the browser where you play.'))
+  btn.textContent=t('حاول تاني','Retry');btn.disabled=false
+ }
+}
+el('returnGame').onclick=e=>{e.preventDefault();location.replace('./')}
+btn.textContent=t('افحص وحدّث اللعبة','Check and update')
+statusText(t('لو فيه إصدار جديد هننزّله ونفعّله هنا.','If a new version is available, it will be installed here.'))
+btn.onclick=check
+readVersion(sw?.controller).then(n=>{showVersion(n);btn.disabled=false})
+</script></html>

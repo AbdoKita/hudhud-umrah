@@ -92,14 +92,16 @@ window.madinahTrip=(()=>{
   ['arcade',0,10.5,-5,14,0],['chain',15.5,0,8,4,.09],
   ['hallQ',0,26,8,15,Math.PI],['detailQ',3,-6,3,10,-.28]
  ]
- function aqsa(i,point){
+ const trailHistory=[]
+ function aqsa(i,point,fromTrail=false){
+  if(!fromTrail)trailHistory.length=0
   if(typeof landmarkData==='undefined')return mobile.whenReady(()=>aqsa(i,point))
   onVisit=true;station=null;slot=1;autoPrayer=autoVerse=false
   const area=i===5?'qibli':'aqsa'
   const [,x,z]=routeQ[i]
   const dest='aq'+i
   points[dest]=[x,z];photoAt[dest]=routeQ[i][0]
-  if(free?.trip&&free.key===area&&free.trail!=null){
+  if(!point&&free?.trip&&free.key===area&&free.trail!=null){
    free.trail=i;walk(dest)
   }else enter(area,dest,0,point)
   saveWalk()
@@ -112,7 +114,10 @@ window.madinahTrip=(()=>{
  window.addEventListener('pagehide',saveWalk)
  function advanceQ(){
   const i=free.trail
-  if(i<5){aqsa(i+1);return}
+  if(i<5){
+   trailHistory.push({i,phase:'walk',x:free.x,z:free.z})
+   aqsa(i+1,null,true);return
+  }
   const box=panel('pause',qudsTrip.title(5),qudsTrip.describe(5),
    btn('ReadHere',qudsTrip.title(6),()=>qibli(6),true),
    btn('PrayHere',qudsTrip.title(7),()=>qibli(7),true),
@@ -138,6 +143,7 @@ window.madinahTrip=(()=>{
   function ready(){
    dialog(t('wudu'),t('pure'),btn('Wash',t('wudu'),()=>start(true)),btn('Already',t('ready'),()=>start(false),true),
     btn('Back',L('رجوع','Back'),()=>qibli(activity)))
+   $('cityBack').dataset.parent='prayers'
   }
   if(reading&&point?.phase==='read'&&Number.isInteger(point.verse)&&point.verse>=0&&point.verse<7){
    onVisit=true;station=null;slot=1;autoVerse=autoPrayer=false
@@ -293,8 +299,8 @@ window.madinahTrip=(()=>{
   root.replaceChildren(btn('Home',t('home'),home),btn('Map',inQuds?L('الأقصى','Al-Aqsa'):L('المحطّات','Stops'),inQuds?()=>{home();qudsTrip.map()}:choose))
   const activity=el('section','mdPanel');activity.id='mdPanel';activity.setAttribute('aria-live','polite')
   root.append(activity)
-  if(dest==='resumeRead')read()
-  else if(dest==='resumePrayer'){free.straight=true;lesson(resumeAt)}
+  if(dest==='resumeRead'){goal='book';read()}
+  else if(dest==='resumePrayer'){goal='row';free.straight=true;lesson(resumeAt)}
   else if(dest==='practice'){
    const n=[2,4,4,3,4][slot]
    free.straight=true
@@ -693,5 +699,30 @@ window.madinahTrip=(()=>{
   world.draw(dt,0,0,0,free.walking,0,free)
  }
  document.addEventListener('visibilitychange',()=>{if(document.hidden)clip.pause()})
- return {choose,stop,tick,passport,can,qibli,aqsa}
+ function back(){
+  if(!free?.trip)return
+  autoPrayer=autoVerse=false
+  if(free.action==='read'){
+   if(verseNo>0){verseNo--;read()}else{
+    if(inQibli())qudsTrip.checkpoint(6,{phase:'book'})
+    pickBook()
+   }
+  }else if(free.action==='pray'){
+   if(orderIndex>0){orderIndex--;pose()}else{
+    if(inQibli())qudsTrip.checkpoint(7,{phase:'row',slot})
+    lineUp()
+   }
+  }else if(free.trail!=null){
+   if(free.action){walk('aq'+free.trail);return}
+   const last=trailHistory.pop()
+   if(last)aqsa(last.i,last,true)
+   else $('cityMap').click()
+  }else if(free.action==='row'&&$('cityPray'))lineUp()
+  else if(free.action&&($('cityBook0')||$('cityAlign')))walk($('cityBook0')?'book':'row')
+  else if(inQibli()){
+   const activity=goal==='book'?6:7
+   home();qibli(activity)
+  }else choose()
+ }
+ return {choose,stop,tick,passport,can,qibli,aqsa,back}
 })()

@@ -126,8 +126,14 @@ const mobile=(()=>{
   const rows=[[originalBird,'newsUpdates'],['','newsVoice'],['','newsMap']]
   const body=rows.map(([src,key])=>'<li>'+(src?'<img src="'+src+'" alt="">':icon('map'))+'<span>'+jt(key)+'</span></li>').join('')
   modal(jt(upgraded?'newsUpdated':'newsTitle'),'<div class="releaseNum">'+jt('newsVersion')+' '+(english?version:digits(version))+'</div><ul>'+body+'</ul><div class="releaseActions"><button id="readNews">'+icon('sound')+jt('newsListen')+'</button><button class="sunrise" id="doneNews">'+icon('play')+jt('newsPlay')+'</button></div>','releaseNotes')
-  const feature=document.createElement('li');feature.textContent=english?'Read Al-Fatihah and practise prayer with your family in the Qibli prayer hall.':'في الجامع القِبلي، نقرأ الفاتحة ونتدرّب على الصلاة مع أهلنا.';pop.querySelector('ul').prepend(feature)
+  const feature=document.createElement('li');feature.textContent=english?'Hudhud points to the next stop at Al-Aqsa. Use Back on your phone to return one step.':'هُدهُد بيشاور على المحطة الجاية في الأقصى. زر الرجوع في الموبايل بيرجّعك خطوة.';pop.querySelector('ul').prepend(feature)
   byId('doneNews').onclick=()=>pop.close()
+  if(sw){
+   const check=document.createElement('button')
+   check.id='manualUpdate';check.textContent=english?'Check for updates':'افحص تحديث اللعبة'
+   check.onclick=()=>location.assign('./refresh.html')
+   pop.querySelector('.releaseNum').after(check)
+  }
   byId('readNews').onclick=()=>{
    if(!sound)setSound(true)
    hudhudLine(rows.map(([,key])=>jt(key)).join(' '),837)
@@ -229,7 +235,7 @@ const mobile=(()=>{
  }
  async function checkRelease(force=false){
   if(!sw||checking||(applying&&!force)||navigator.onLine===false)return
-  if(!force&&Date.now()-lastCheck<60000)return
+  if(!force&&Date.now()-lastCheck<15000)return
   checking=true;lastCheck=Date.now()
   try{
    if(!registration){
@@ -255,7 +261,9 @@ const mobile=(()=>{
   window.addEventListener('pageshow',()=>{confirmReload();checkRelease()})
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)confirmReload()})
   pop.addEventListener('close',confirmReload)
-  setInterval(()=>{if(!document.hidden)checkRelease()},30*60*1000)
+  const onMap=()=>!document.hidden&&!byId('home').hidden&&(!pop.open||pop.classList.contains('islandPanel'))
+  new MutationObserver(()=>{if(onMap())checkRelease()}).observe(pop,{attributes:true,attributeFilter:['open','class']})
+  setInterval(()=>{if(onMap()&&!pending&&!newer)checkRelease()},3*60*1000)
   showState(sw.controller?'ready':'wait')
   if(navigator.onLine===false&&!sw.controller)showState('nosave')
   if(navigator.onLine===false)sw.getRegistration('./').then(r=>{

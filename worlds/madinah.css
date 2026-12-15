@@ -74,3 +74,26 @@
  #cityTrip.aqWalk #mdArrival button.placeCard{width:min(42vw,280px)}
  #game #cityTrip.aqWalk #cityFocus.mdHere{max-width:31%;bottom:13px}
 }
+
+/* The guide and label are inside the hit area of the next-stop button. */
+#game #cityTrip.aqWalk #cityFocus.mdHere{
+ right:max(12px,var(--right));overflow:visible;min-width:min(148px,43vw);
+ max-width:min(48%,calc(100% - var(--pad-size) - max(10px,var(--left)) - max(12px,var(--right)) - 9px));
+ box-sizing:border-box;padding:8px 10px;font-size:clamp(15px,4.3vw,18px)
+}
+#cityTrip.aqWalk #cityFocus.mdHere::before{
+ content:"اضغط هنا";position:absolute;left:50%;bottom:calc(100% + 14px);
+ width:max-content;padding:6px 12px 6px 27px;line-height:1.35;font-size:15px;font-weight:900;
+ color:white;background:#07594f;border:2px solid #fff9eb;border-radius:24px;
+ box-shadow:0 3px 9px #002e4155;transform:translateX(-35%);cursor:pointer
+}
+html[lang=en] #cityTrip.aqWalk #cityFocus.mdHere::before{content:"Tap here"}
+#cityTrip.aqWalk #cityFocus.mdHere::after{
+ content:"";position:absolute;left:calc(50% - 72px);bottom:calc(100% + 5px);width:56px;height:56px;
+ background:center/contain no-repeat url("../guide.svg");
+ filter:drop-shadow(0 2px 1px #00262b55);transform:rotate(37deg);animation:aqTap 1.3s ease-in-out 4;cursor:pointer
+}
+@keyframes aqTap{0%,100%{transform:translateY(-3px) rotate(27deg)}55%{transform:translate(3px,7px) rotate(53deg)}}
+.a11yCalm #cityTrip.aqWalk #cityFocus.mdHere::after{animation:none}
+@media(prefers-reduced-motion:reduce){#cityTrip.aqWalk #cityFocus.mdHere::after{animation:none}}
+@media(orientation:landscape){#game #cityTrip.aqWalk #cityFocus.mdHere{max-width:34%;font-size:16px}}

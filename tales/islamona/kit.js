@@ -413,6 +413,7 @@ function finale(){
  })
 }
 function start(m){
+ if(touchBack&&!history.state?.hudPlaying)try{history.pushState({hudPlaying:true},'')}catch{}
  stopAll();mode=m;$('#cover').classList.add('hidden');panel.classList.add('hidden');paused=false;$('#pp').textContent='❚❚'
  clearTimeout(timer);hlTok++;if(audio){audio.pause();audio=null}
  cancelAnimationFrame(raf);loadScene(0);frame()
@@ -422,6 +423,15 @@ function stopAll(){
  runId++;clearTimeout(timer);hlTok++
  if(audio){audio.onended=audio.onerror=audio.onloadedmetadata=null;audio.pause();audio=null}
  window.speechSynthesis?.cancel();cancelAnimationFrame(raf)
+}
+const touchBack=!!(navigator.maxTouchPoints||navigator.userAgentData?.mobile||/Android|iPhone|iPad/.test(navigator.userAgent))
+if(touchBack){
+ const fromMenu=document.referrer.split(/[?#]/)[0]===new URL('index.html',location.href).href
+ if(!fromMenu&&!history.state?.hudCover&&!history.state?.hudPlaying)try{history.pushState({hudCover:true},'')}catch{}
+ window.addEventListener('popstate',()=>{
+  if(!$('#cover').classList.contains('hidden'))location.replace('index.html')
+  else $('#close').click()
+ })
 }
 const Tales={async run(S){
  STORY=S
