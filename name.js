@@ -4,12 +4,12 @@
 // Loads before hub.js (hub.js reads childName.get() while building the greeting).
 window.childName=(()=>{
  const key='fitra.childName'
- const get=()=>{try{return (localStorage.getItem(key)||'').replace(/[<>]/g,'').trim().slice(0,24)}catch{return ''}}
+ const get=()=>{try{return (childProfiles.storage.getItem(key)||'').replace(/[<>]/g,'').trim().slice(0,24)}catch{return ''}}
  // The name is displayed only. Play the same neutral greeting for every custom name.
  function say(){hudhudLine(L(hubCopy.greeting[4]),384)}
  const copy=k=>L(identityCopy[k])
  const flag='fitra.identity.1'
- const chosen=()=>{try{return localStorage.getItem(flag)==='yes'&&!!playerChoice.current()}catch{return false}}
+ const chosen=()=>{try{return childProfiles.storage.getItem(flag)==='yes'&&!!playerChoice.current()}catch{return false}}
  function intro(){
   const line=hudhudIntro[english?'en':'ar']
   speak(line.title+'. '+line.text,false,guideClips.choose)
@@ -39,7 +39,7 @@ window.childName=(()=>{
    const name=input.value.replace(/[<>\u0000-\u001f\u202a-\u202e]/g,'').trim().slice(0,24)
    try{
     if(!set(name)){help.textContent=copy('error');return}
-    localStorage.setItem(flag,'yes')
+    childProfiles.storage.setItem(flag,'yes')
    }catch{help.textContent=copy('error');return}
    playerChoice.select(picked)
    pop.close();homeHub.refresh();chime()
@@ -56,8 +56,8 @@ window.childName=(()=>{
   const n=value.replace(/[<>\u0000-\u001f\u202a-\u202e]/g,'').trim().slice(0,24)
   try{
    if(n===get())return true
-   if(n)localStorage.setItem(key,n)
-   else localStorage.removeItem(key)
+   if(n)childProfiles.storage.setItem(key,n)
+   else childProfiles.storage.removeItem(key)
    homeHub.refresh()
    return true
   }catch{return false}

@@ -5,19 +5,16 @@ window.visitWelcome=(()=>{
  const ns='fitra.news.'+location.pathname.replace(/index\.html$/,'')+'.notices.'
  const get=k=>{try{return localStorage.getItem(ns+k)}catch{return null}}
  const save=(k,v)=>{try{localStorage.setItem(ns+k,v)}catch{}}
- const ready=()=>window.isSecureContext&&'Notification'in window&&'serviceWorker'in navigator&&typeof Notification.requestPermission==='function'
+ const ready=()=>!(document.documentElement.classList.contains('native-app')||window.Capacitor?.isNativePlatform?.()===true)&&window.isSecureContext&&'Notification'in window&&'serviceWorker'in navigator&&typeof Notification.requestPermission==='function'
  const permitted=()=>ready()&&Notification.permission==='granted'
  const bell='<svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M5 23h22l-3-5v-6a8 8 0 0 0-16 0v6zM13 27q3 4 6 0M16 2v2"/></svg>'
  async function send(kind){
   if(!permitted()||get('on')!=='yes')return false
-  const day=new Date().toDateString()
-  if(kind==='hello'&&get('shown')===day)return true
   try{
    const reg=await navigator.serviceWorker.getRegistration('./')
    if(!reg?.active||!reg.showNotification||get('on')!=='yes'||reg.scope!==new URL('./',location.href).href)return false
-   const body=kind==='update'?t('تحديث جديد جاهز. افتح اللعبة للتحديث.','An update is ready. Open the game to update.'):kind==='test'?t('الإشعارات اشتغلت على الجهاز ده.','Notifications are on for this device.'):t('هُدهُد مستنّيك على خريطة العوالم!','Hudhud is waiting on the world map!')
-   await reg.showNotification(t('مغامرات هُدهُد','Hudhud Adventures'),{body,icon:'icons/hudhud-192.png',tag:reg.scope+'hudhud',dir:english?'ltr':'rtl',lang:english?'en':'ar',data:{kind}})
-   save('shown',day);return true
+   reg.active.postMessage({type:'PARENT_NOTICE',kind,language:english?'en':'ar'})
+   return true
   }catch{return false}
  }
  const remote=()=>ready()&&'PushManager'in window
@@ -36,7 +33,9 @@ window.visitWelcome=(()=>{
   if(!r?.active||r.scope!==new URL('./',location.href).href)throw Error('Still installing')
   return r
  }
+ const safeHour=h=>Number.isInteger(h)&&h>=8&&h<=19?h:-1
  async function connect(hour,create){
+  hour=safeHour(hour)
   const r=await registration()
   let s=await r.pushManager.getSubscription()
   if(!s&&!create){save('push','no');return}
@@ -52,8 +51,9 @@ window.visitWelcome=(()=>{
   const r=await registration()
   const s=await r.pushManager?.getSubscription()
   if(s){
-   const results=await Promise.allSettled([post('remove',s),s.unsubscribe()])
-   if(results[0].status!=='fulfilled'&&results[1].value!==true)throw Error('Retry')
+   // Keep the subscription accessible if offline so removal can be retried.
+   await post('remove',s)
+   await s.unsubscribe()
   }
   save('push','no');save('on','no');save('hour',-1)
   try{for(const n of await r.getNotifications({tag:r.scope+'hudhud'}))n.close()}catch{}
@@ -63,8 +63,8 @@ window.visitWelcome=(()=>{
   box.id='parentNotices'
   box.innerHTML='<h3>'+bell+t('إشعارات الجهاز','Device notifications')+'</h3><p role="status"></p><div><label><input type="checkbox" id="dailyNotice">'+t('تذكير يومي اختياري','Optional daily reminder')+'</label><label>'+t('بتوقيت جهازك','Device time')+'<select id="noticeHour" dir="ltr"></select></label></div><button class="ui-btn ui-secondary"></button><button id="stopNotices" class="ui-btn"></button>'
   const info=box.querySelector('p'),[apply,stop]=box.querySelectorAll('button'),daily=box.querySelector('input'),hour=box.querySelector('select')
-  for(let i=0;i<24;i++)hour.add(new Option(String(i).padStart(2,'0')+':00',i))
-  const selected=Number(get('hour')??-1)
+  for(let i=8;i<=19;i++)hour.add(new Option(String(i).padStart(2,'0')+':00',i))
+  const selected=safeHour(Number(get('hour')??-1))
   daily.checked=selected>=0;hour.value=daily.checked?selected:17
   daily.onchange=()=>hour.parentNode.hidden=!daily.checked
   function paint(){
@@ -84,11 +84,9 @@ window.visitWelcome=(()=>{
     else{
      if(!permitted())await Notification.requestPermission()
      if(!permitted()){paint();return}
-     const test=get('push')!=='yes'
      if(remote())await connect(daily.checked?+hour.value:-1,true)
      else await registration()
      save('on','yes')
-     if(test)await send('test')
     }
     paint()
     if(!off&&remote())info.textContent=t('تم تفعيل إشعارات التحديثات. ','Update alerts enabled. ')+(daily.checked?t('التذكير اليومي حوالي ','Daily reminder around ')+hour.selectedOptions[0].text:t('التذكير اليومي مقفول.','Daily reminder off.'))
@@ -131,7 +129,7 @@ window.visitWelcome=(()=>{
   }
   intro.innerHTML='<button id="resumeWorld"><img alt="" src="'+originalBird+'"><span><b></b><small></small></span>'+icon('play')+'</button><button id="mapBell" aria-label="'+t('إشعارات الأهل','Notifications for parents')+'">'+bell+'</button>'
   const jump=$('resumeWorld')
-  jump.querySelector('b').textContent=launch?t('هُدهُد مستنّيك!','Hudhud is waiting!'):t('اختار عالمك','Choose your world')
+  jump.querySelector('b').textContent=launch?t('نلعب سوا؟','Play together?'):t('اختار عالمك','Choose your world')
   jump.querySelector('small').textContent=(r.started?t('كمّل','Continue'):t('ابدأ','Start'))+' · '+r.title
   jump.onclick=()=>{pop.close();homeHub.resumeDestination()}
   $('mapBell').onclick=()=>{pop.close();$('hub-adult').click()}

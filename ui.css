@@ -206,10 +206,25 @@ html.a11yCalm .photoFlash{animation:none}
 .reportCard .ui-card{position:relative}
 .reportCard .reportX{position:sticky;top:0;float:inline-end;z-index:2;width:44px;height:44px;margin:-6px -6px 0 0;border:0;border-radius:50%;background:#fff9e9;color:#075542;font-size:20px;box-shadow:0 2px #abcaba;cursor:pointer}
 
-/* SHARIA-REVIEW #2 (Claude, v30): every Quranic text is drawn in one face only, Amiri Quran.
-   A world style set Al-Fil in 'Traditional Arabic' bold, so phones mixed fonts inside one word.
-   No body fallback here: its Tajawal letters with Amiri marks are what broke the words. */
-#choices .s-verse,#choices .s-verse span,#choices .s-words button,#choices .versePreview,.quranText{
- font-family:quran,serif!important;font-weight:400!important;font-style:normal!important;font-synthesis:none;letter-spacing:0!important;word-spacing:normal;line-height:2.15!important}
 .quranText{display:inline-block;max-width:100%;font-size:1.2em;unicode-bidi:isolate;color:#075542}
 #choices .verseNote{flex-basis:100%;margin:2px auto;text-align:center;font:700 14px/1.4 body,Arial;color:#0b5e47}
+
+svg.uiSymbol{vertical-align:middle;display:inline-block;flex:none;width:1.15em;height:1.15em}
+#appVersion{display:block;text-align:center;padding:12px 0}
+
+/* Keep combining signs and the letters beneath them in the same font. The
+   schoolbook line is allowed to wrap only between whole Arabic words. */
+@font-face{font-family:"Amiri Quran";font-weight:400;font-style:normal;src:url(vendor/amiri-quran-arabic-400-normal.woff2) format("woff2");font-display:block}
+#cityTrip .mdPanel .mdPage,#choices .s-verse,#choices .s-verse span,
+#choices .s-words button,#choices .versePreview,.quranText,#wordStart,
+#practiceChoices [lang=ar],#msg.readingVerse{
+ font-family:"Amiri Quran",serif!important;font-weight:400!important;font-style:normal!important;
+ line-height:2.15!important;font-synthesis:none;letter-spacing:normal!important;word-spacing:normal;
+ text-transform:none;overflow-wrap:normal!important;word-break:normal!important;white-space:normal!important;
+ hyphens:none;direction:rtl;unicode-bidi:isolate;max-width:100%;min-width:0;box-sizing:border-box;
+ text-align:center;max-height:none;-webkit-line-clamp:unset
+}
+#cityTrip .mdPanel .mdPage{cursor:auto;text-wrap:balance}
+#choices .s-verse span,#choices .s-words button{flex:0 0 auto}
+#choices .s-words,#choices .s-verse{min-width:0;max-width:100%}
+#msg:has(.quranText),#msg.readingVerse{overflow-y:auto;touch-action:pan-y;max-height:33dvh}

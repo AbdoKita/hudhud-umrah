@@ -12,7 +12,7 @@ window.hudhudPhoto=(()=>{
   :{open:'صورة مع هدهد',title:'صورة مع هدهد',save:'احفظ الصورة',share:'مشاركة',close:'تمام',with:n=>n+' مع هدهد',
    best:(w,n,t,girl)=>(girl?'خلّصت ':'خلّص ')+digits(n)+' من '+digits(t)+' في '+w,start:'مغامرتنا بدأت!',file:'hudhud-photo.png'}
  function who(){
-  let name='';try{name=(localStorage.getItem('fitra.childName')||'').slice(0,24)}catch{}
+  let name='';try{name=(childProfiles.storage.getItem('fitra.childName')||'').slice(0,24)}catch{}
   let p=null,id='';try{id=playerChoice?.current?.()||playerId;p=players[id]||players[playerId]}catch{}
   let dressed='';try{dressed=window.wardrobe?.card?.(id)||''}catch{}
   return {name:name||p?.label||'',picture:dressed||p?.picture||'fitra/characters/cards/adam.webp',dressed:!!dressed,
@@ -79,7 +79,7 @@ window.hudhudPhoto=(()=>{
   dialog.setAttribute('aria-label',k.title)
   dialog.innerHTML='<div class="ui-card ui-pop"><div class="ui-title"></div><div class="photoFrame"><span class="photoFlash"></span></div>'+
    '<button class="ui-btn ui-primary photoSave">'+k.save+'</button><button class="ui-btn ui-secondary photoClose">'+k.close+'</button></div>'
-  dialog.querySelector('.ui-title').textContent='📸 '+k.title
+  dialog.querySelector('.ui-title').innerHTML=uiSymbol('camera')+' '+k.title
   const close=()=>{dialog?.close();dialog?.remove();dialog=null}
   dialog.querySelector('.photoClose').onclick=close
   dialog.addEventListener('cancel',e=>{e.preventDefault();close()})
@@ -101,7 +101,7 @@ window.hudhudPhoto=(()=>{
  function inject(){
   if(!pop.open||document.getElementById('hubReset')||!pop.querySelector('.hubTrack')||document.getElementById('hubPhoto'))return
   const b=document.createElement('button');b.id='hubPhoto';b.type='button';b.className='ui-btn ui-primary'
-  b.textContent='📸 '+copy().open;b.onclick=open
+  b.innerHTML=uiSymbol('camera')+' '+copy().open;b.onclick=open
   const score=pop.querySelector('.hubScore');score?score.after(b):pop.querySelector('.hubTrack').before(b)
  }
  new MutationObserver(inject).observe(pop,{childList:true,subtree:true})

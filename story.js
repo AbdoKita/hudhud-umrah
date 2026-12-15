@@ -35,7 +35,7 @@ function createStoryPlayer(config){
  function signature(s){return [s.type,s.page,s.target,s.count,s.words?.join(' ')].join('|')}
  function restorePoint(level,steps){
   try{
-   const p=JSON.parse(localStorage.getItem(checkpointKey(level.id)))
+   const p=JSON.parse(childProfiles.storage.getItem(checkpointKey(level.id)))
    if(!Number.isInteger(p?.at)||!steps[p.at]||p.signature!==signature(steps[p.at]))return null
    return p
   }catch{return null}
@@ -46,7 +46,7 @@ function createStoryPlayer(config){
   if(!s)return
   const p={...(advance?{}:cur.point),...extra,at,signature:signature(s),missed:cur.missed}
   if(!advance)cur.point=p
-  try{localStorage.setItem(checkpointKey(cur.level.id),JSON.stringify(p))}catch{}
+  try{childProfiles.storage.setItem(checkpointKey(cur.level.id),JSON.stringify(p))}catch{}
  }
  function begin(i){
   if(!worldEnabled(config.id)||!journey.unlocked(i))return
@@ -84,7 +84,7 @@ function createStoryPlayer(config){
  }
  function title(){return L(config.text.levels[cur.i])}
  function button(label,cls,fn){
-  const b=document.createElement('button');b.textContent=label;b.className=cls||''
+  const b=document.createElement('button');b.textContent=label;b.className=cls||'';if(/[ۡٱ]/.test(label))b.classList.add('quranText')
   b.onclick=()=>{chime();fn(b)};$('choices').append(b);return b
  }
  function reference(ref){
@@ -115,12 +115,12 @@ function createStoryPlayer(config){
   if(s.ref&&['tap','walk','choice'].includes(s.type))reference(s.ref)
  }
  function tell(s){
-  ask(title(),L(s.text))
+  ask(title(),L(s.text),juniorCopy.story(cur,s))
   reference(s.ref)
   button(L(storyCopy.next),'sunrise',forward)
  }
  function choice(s){
-  ask(title(),L(s.q))
+  ask(title(),L(s.q),juniorCopy.story(cur,s))
   const options=s.options.map((o,k)=>[o,k===0]).sort(()=>Math.random()-.5)
   for(const [o,right] of options){
    button(L(o),'',b=>{
@@ -142,14 +142,14 @@ function createStoryPlayer(config){
      practiceCards.add(config.id,'story',cur.level.id+':'+cur.at)
      cur.missed=true;checkpoint();b.disabled=true
      if(!calmJourney())b.animate([{transform:'translateX(-8px)'},{transform:'translateX(8px)'},{transform:'none'}],{duration:300})
-     guide(L(s.hint),true)
+     guide(L(s.hint),true,littleReader()?s.options[0]:null)
     }
    })
   }
   $('choices').append(friendBadge())
  }
  function walk(s){
-  ask(title(),L(s.text))
+  ask(title(),L(s.text),juniorCopy.story(cur,s))
   let distance=Number.isFinite(cur.point.distance)?Math.min(s.count-.01,Math.max(0,cur.point.distance)):0
   const current=cur,go=button('', 'sunrise',()=>advance(1))
   const update=()=>{go.textContent=L(s.help)+' · '+progressText(Math.floor(distance),s.count)}
@@ -170,7 +170,7 @@ function createStoryPlayer(config){
   cur.walk=advance
  }
  function tap(s){
-  ask(title(),L(s.text))
+  ask(title(),L(s.text),juniorCopy.story(cur,s))
   let got=Number.isInteger(cur.point.got)?Math.min(s.count-1,Math.max(0,cur.point.got)):0
   const picks=Array.isArray(cur.point.picks)?cur.point.picks.slice(0,got):[]
   scene()?.progress?.(0)
@@ -233,7 +233,7 @@ function createStoryPlayer(config){
    assemble(s)
   })
   start.insertAdjacentHTML('afterbegin',icon('play'))
-  ask(title(),recorded?jt('verseListen'):L(s.intro))
+  ask(title(),recorded?jt('verseListen'):L(s.intro),juniorCopy.story(cur,s))
  }
  function assemble(s){
   checkpoint({assembling:true})
@@ -281,7 +281,7 @@ function createStoryPlayer(config){
  }
  function finish(){
   const {i,missed}=cur
-  try{localStorage.removeItem(checkpointKey(cur.level.id))}catch{}
+  try{childProfiles.storage.removeItem(checkpointKey(cur.level.id))}catch{}
   journey.complete(i,!missed)
  }
  function tapAt(e){

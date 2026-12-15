@@ -4,7 +4,7 @@
 // and the certificate name (fitra.childName). Nothing leaves the device unless a grown-up
 // taps "share". Needs hub.js (playableWorlds, worldEnabled) and ui.css (.report styles).
 window.parentReport=(()=>{
- const read=k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}}
+ const read=k=>{try{return JSON.parse(childProfiles.storage.getItem(k))}catch{return null}}
  const en=()=>document.documentElement.lang==='en'
  const pick=pair=>Array.isArray(pair)?pair[en()?1:0]:pair
  const digits=n=>en()?String(n):String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d])
@@ -53,8 +53,8 @@ window.parentReport=(()=>{
   const misses={};for(const c of practice)misses[c.world]=(misses[c.world]||0)+1
   const teach=Object.entries(read('fitra.teach')||{}).map(([k,d])=>({world:k.split(':')[0],title:k.slice(k.indexOf(':')+1),date:d})).sort((a,b)=>a.date<b.date?1:-1)
   const minutes=Math.floor(((read('fitra.home.1')||{}).ms||0)/60000)
-  let name='';try{name=(localStorage.getItem('fitra.childName')||'').slice(0,24)}catch{}
-  return {list,misses,teach,minutes,name,stars:list.reduce((s,w)=>s+w.stars,0)}
+  let name='';try{name=(childProfiles.storage.getItem('fitra.childName')||'').slice(0,24)}catch{}
+  return {list,misses,teach,minutes,name,stars:homeHub.total(),days:dailyMission.days()}
  }
  function date(d){
   try{return new Date(d+'T12:00:00').toLocaleDateString(en()?'en-GB':'ar-EG',{day:'numeric',month:'long'})}catch{return d}
@@ -82,7 +82,7 @@ window.parentReport=(()=>{
   dialog.setAttribute('aria-label',c.title)
   dialog.innerHTML='<div class="ui-card ui-pop">'+
    '<button type="button" class="reportX" aria-label="'+c.closeX+'">✕</button><div class="reportHead"><div class="ui-title">'+c.title+(r.name?' · '+esc(r.name):'')+'</div>'+
-   '<div class="reportStats"><span>⭐ '+digits(r.stars)+' '+c.stars+'</span><span>⏱ '+digits(r.minutes)+' '+c.minutes+'</span></div></div>'+
+   '<div class="reportStats"><span>'+uiSymbol('star')+' '+digits(r.stars)+' '+c.stars+'</span><span>'+uiSymbol('time')+' '+digits(r.minutes)+' '+c.minutes+'</span><span>'+uiSymbol('sun')+' '+digits(r.days)+' '+(en()?'mission days':'أيام نشاط')+'</span></div></div>'+
    '<h3>'+c.progress+'</h3>'+rows+
    '<h3>'+c.review+'</h3>'+(missRows?'<ul>'+missRows+'</ul>':'<p>'+c.reviewNone+'</p>')+
    '<h3>'+c.taught+'</h3>'+(teachRows?'<ul>'+teachRows+'</ul>':'<p>'+c.taughtNone+'</p>')+
@@ -105,7 +105,7 @@ window.parentReport=(()=>{
  function inject(){
   if(!pop.open||!document.getElementById('hubReset')||document.getElementById('hubReport'))return
   const b=document.createElement('button');b.id='hubReport';b.type='button';b.className='ui-btn ui-primary'
-  b.textContent='📋 '+C().open;b.onclick=open
+  b.innerHTML=uiSymbol('report')+' '+C().open;b.onclick=open
   const score=pop.querySelector('.hubScore');score?score.after(b):document.getElementById('hubHelp')?.before(b)
  }
  new MutationObserver(inject).observe(pop,{childList:true,subtree:true})

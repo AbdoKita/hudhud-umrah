@@ -13,8 +13,8 @@ window.qudsTrip=(()=>{
  const title=i=>i===6?t('نقرأ الفاتحة','Read Al-Fatihah'):i===7?t('نتدرّب على الصلاة','Prayer practice'):(rows[i]||rows[0])[2+Number(english)]
  const heading=()=>t('القدس · جولة الأقصى','Jerusalem · Al-Aqsa')
  let current=null,state={}
- try{state=JSON.parse(localStorage.getItem(key))||{}}catch{}
- const save=()=>{try{localStorage.setItem(key,JSON.stringify(state))}catch{}}
+ try{state=JSON.parse(childProfiles.storage.getItem(key))||{}}catch{}
+ const save=()=>{try{childProfiles.storage.setItem(key,JSON.stringify(state))}catch{}}
  function checkpoint(i,point){
   state.i=i;state.point=point;state.done=false;save();homeHub.rememberTrip('aqsa',i)
  }
@@ -91,8 +91,9 @@ window.qudsTrip=(()=>{
   const p=document.createElement('section')
   p.id='qudsGuide';p.dir=english?'ltr':'rtl';current=p
   const copy=rows[i][4+Number(english)]
+  const caption=describe(i,true)
   p.innerHTML='<header><button id="qudsMenu">'+icon('map')+t('المحطات','Stops')+'</button><b>'+num(i+1)+' / '+num(rows.length)+'</b><button id="qudsExit">'+icon('home')+t('الرئيسية','Home')+'</button></header>'+
-   '<div class="qudsCaption"><button id="qudsRead" aria-label="'+t('اسمع هدهد','Listen')+'"><img src="'+originalBird+'" alt="">'+icon('sound')+'</button><div><strong>'+title(i)+'</strong><span>'+copy+'</span></div></div>'+
+   '<div class="qudsCaption"><button id="qudsRead" aria-label="'+t('اسمع هدهد','Listen')+'"><img src="'+originalBird+'" alt="">'+icon('sound')+'</button><div><strong>'+title(i)+'</strong><span>'+caption+'</span></div></div>'+
    '<footer><button id="qudsPrev" '+(!i?'disabled':'')+'>'+t('السابق','Back')+'</button><button id="qudsNext" class="sunrise">'+(i===5?t('المصحف والصلاة','Read and pray'):t('التالي','Next'))+'</button></footer>'
   document.body.classList.add('inQuds');$('freeUI').append(p)
   p.querySelector('header b').textContent=num(i+1)+' / '+num(rows.length)
@@ -106,6 +107,16 @@ window.qudsTrip=(()=>{
   }
   hudhudLine(copy,840+i)
  }
- function describe(i){return rows[i][4+Number(english)]}
+ function describe(i,display=false){
+  const copy=rows[i][4+Number(english)]
+  return display&&littleReader()?L([
+   ['كل ما داخل السور من المسجد الأقصى.','Everything inside the walls belongs to Al-Aqsa.'],
+   ['قبّة الصخرة لونها ذهبي.','The Dome of the Rock has a golden dome.'],
+   ['صفّ الأعمدة والعقود اسمه بائكة.','This row of arches is called an arcade.'],
+   ['قبّة السلسلة بجانب قبّة الصخرة.','The Dome of the Chain is beside the golden dome.'],
+   ['الجامع القِبلي في جنوب المسجد الأقصى.','The Qibli prayer hall is in the south.'],
+   ['المحراب يدلّنا على اتجاه القبلة.','The mihrab shows the direction of prayer.']
+  ][i]):copy
+ }
  return {title,map,go,stop,checkpoint,finish,describe}
 })()

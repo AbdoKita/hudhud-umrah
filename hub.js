@@ -6,10 +6,10 @@ window.homeHub=(()=>{
  const ids=['umrah','prayer','prophets','madinah','aqsa','seerah','hijra','akhlaq']
  const available=ids.filter(worldEnabled)
  const text=k=>k==='tales'?(english?'Stories':'الحدوتة'):L(C[k]),worldName=k=>L(C.worldsList[ids.indexOf(k)]),number=n=>english?String(n):digits(n)
- const memory='fitra.home.1',get=k=>{try{return JSON.parse(localStorage.getItem(k))||{}}catch{return {}}}
+ const memory='fitra.home.1',get=k=>{try{return JSON.parse(childProfiles.storage.getItem(k))||{}}catch{return {}}}
  const data=get(memory)
  let session=0
- const write=()=>{try{localStorage.setItem(memory,JSON.stringify(data))}catch{}}
+ const write=()=>{try{childProfiles.storage.setItem(memory,JSON.stringify(data))}catch{}}
  const list=id=>id==='hijra'?hijraWorld.text.levels:id==='seerah'?seerahWorld.text.levels:id==='prophets'?prophetsWorld.text.levels:id==='prayer'?C.prayer:journeyText.levels
  const gameFor=id=>worldEnabled(id)?playableWorlds[id]:null
  const prayer=()=>get('fitra.prayer.1')
@@ -42,7 +42,6 @@ window.homeHub=(()=>{
  addEventListener('pagehide',pause)
  const stats=id=>gameFor(id)?.summary().completed||0
  const total=()=>available.reduce((s,id)=>s+gameFor(id).summary().stars,0)
- const streak=()=>Math.max(...available.map(id=>gameFor(id)?.streak()||0))
  const emblems={
  tales:'M12 6Q8 3 2 5V19Q8 17 12 20Q16 17 22 19V5Q16 3 12 6V20M5 9L9 10M15 10L19 9M5 13L9 14M15 14L19 13',
  worlds:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M2 12h20M12 2q-9 10 0 20 9-10 0-20Z',
@@ -68,7 +67,7 @@ window.homeHub=(()=>{
   const newPlayer=!data.last&&!saved()&&!total()&&!prayer().wudu
   hub.dir=english?'ltr':'rtl'
   hub.innerHTML='<header id="hubTop"><img id="hubLogo" alt="'+text('brand')+'" src="'+$('fitraLogo').src+'">'+
-   '<div class="hubMeter"><span class="allStars">'+svg('star')+L(progressLabels.all)+' '+number(total())+'</span><span title="'+text('days')+'">'+svg('day')+number(streak())+'</span></div>'+
+   '<div class="hubMeter"><span class="allStars">'+svg('star')+L(progressLabels.all)+' '+number(total())+'</span></div>'+
    '<button class="ui-btn ui-icon" id="hubOptions" aria-expanded="false" aria-label="'+text('options')+'">'+svg('options')+'</button></header>'+
    '<div class="hubCore"><div class="hubPicture"><div id="hubArt"></div></div><div class="hubAction">'+
    '<h1>'+L([C.header[0],C.bird[1]])+' <strong>'+L([C.bird[0],C.header[1]])+'</strong></h1><span class="hubBrand">'+text('brand')+'</span>'+
@@ -87,9 +86,9 @@ window.homeHub=(()=>{
    bubble.textContent=L(playHelp.helloTip)
    greet.classList.add('hello')
    if(!calmJourney())greet.querySelector('img').animate([{transform:'rotate(-12deg)'},{transform:'translateY(-7px) rotate(9deg)'},{transform:'none'}],460)
-   if(returning)hudhudLine(text('welcomeBack'),826)
+   if(returning&&english)hudhudLine(text('welcomeBack'),826)
    else if(own)childName.say()
-   else speak(name,false,welcome[english?'en':'ar'][at<0?4:at])
+   else speak(L(C.greeting[at<0?4:at]),false,welcome[english?'en':'ar'][at<0?4:at])
    restoreName=setTimeout(()=>{greet.classList.remove('hello');bubble.textContent=name},2600)
   }
   $('hubOptions').onclick=()=>settings(!document.body.classList.contains('hubSettings'))
@@ -168,7 +167,16 @@ window.homeHub=(()=>{
    (journey.flags(7)&1?button('hubAward','award','book'):'')+
    (adult?button('hubHelp','guide','book')+'<button class="ui-btn ui-secondary" id="hubNews">'+$('releaseButton').textContent+'</button>'+button('hubReset','again','play')+ '<small>'+$('offlineStatus').textContent+'</small>':'<small>'+text('unlock')+'</small>'),'hubPanel')
   window.hudhudFlight?.passport(adult)
-  if(adult)visitWelcome.controls()
+  if(adult){
+   visitWelcome.controls()
+   const version=document.createElement('small')
+   version.id='appVersion'
+   const meta=name=>document.querySelector('meta[name="'+name+'"]').content
+   const build=document.createElement('bdi')
+   build.dir='ltr';build.textContent=meta('app-version')+' ('+meta('game-version')+')'
+   version.append(english?'Version ':'الإصدار ',build)
+   $('content').append(version)
+  }
   for(const b of pop.querySelectorAll('[data-shelf]'))b.onclick=()=>{
    if(!b.isConnected||!pop.open)return
    const g=gameFor(b.dataset.shelf);if(!g)return
@@ -177,7 +185,7 @@ window.homeHub=(()=>{
   for(const b of pop.querySelectorAll('[data-age]'))b.onclick=()=>{
    const index=ageBands.indexOf(b.dataset.age)
    if(index<0||!adult)return
-   try{localStorage.setItem('fitra.ageBand',ageBands[index])}catch{return}
+   try{childProfiles.storage.setItem('fitra.ageBand',ageBands[index])}catch{return}
    for(const item of pop.querySelectorAll('[data-age]'))item.setAttribute('aria-pressed',String(item===b))
    pop.querySelector('.agePicker small').textContent=L(ageCopy.descriptions[index])
    chime([523,659])

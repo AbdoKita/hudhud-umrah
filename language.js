@@ -476,7 +476,7 @@ function tr(source){
 // Translate rendered labels without changing the game state or the source of a cue.
 const ageBands=['4-6','7-9','10+']
 function ageBand(){
- try{const v=localStorage.getItem('fitra.ageBand');if(ageBands.includes(v))return v}catch{}
+ try{const v=childProfiles.storage.getItem('fitra.ageBand');if(ageBands.includes(v))return v}catch{}
  return '7-9'
 }
 const ageCopy={
@@ -516,7 +516,7 @@ for(const [ar,en] of playHelp.pieces)enText[ar]=en
 const sourceLabels=new WeakMap()
 const labelAttrs=['aria-label','title','label','alt']
 function localizeLabel(node,attr){
- if((node.nodeType===3?node.parentElement:node)?.closest('#guide[data-intro],#lang,#home .brand h1'))return
+ if((node.nodeType===3?node.parentElement:node)?.closest('#guide[data-intro],#lang,#home .brand h1,.quranText,.mdPage,.s-verse,.s-words,#wordStart,#practiceChoices [lang=ar]'))return
  const val=attr?node.getAttribute(attr):node.nodeValue
  if(!val)return
  const labels=sourceLabels.get(node)||{}
@@ -655,7 +655,7 @@ const journeyText={
  map:['خريطة الرحلة','Journey map'],short:['الخريطة','Map'],world:['رحلتي للعمرة','My Umrah journey'],
  levels:[['الإحرام','Ihram'],['دخول الحرم','Entering the Mosque'],['بداية الطواف','Starting Tawaf'],['الطواف','Tawaf'],['الركعتان وزمزم','Prayer and Zamzam'],['قصة السيدة هاجر','Hajar’s story'],['السعي','Sa’i'],['التحلّل','Leaving Ihram'],['العمرة كاملة','Full Umrah']],
  nextWorld:['الطهارة والصلاة','Purity and prayer'],soon:['قريبًا','Coming soon'],
- days:['أيام التعلّم المتتالية','Learning streak in days'],stars:['نجوم التعلّم','Learning stars'],
+ days:['أيام تعلّمت فيها','Learning days'],stars:['نجوم التعلّم','Learning stars'],
  passport:['جوازي','Passport'],locked:['مقفلة','Locked'],ready:['متاحة','Available'],again:['إعادة','Replay'],
  home:['الرئيسية','Home'],back:['رجوع','Back'],resume:['تابع','Resume'],help:['دليل الأهل','Parents'],
  fly:['هَيَّا نُكْمِلُ رِحْلَتَنَا!','Let’s keep going!'],
@@ -756,7 +756,7 @@ const parentGateCopy={
  }
 const hubCopy={
  albumTitle:['بطاقاتي المصوّرة','My illustrated cards'],emptyAlbum:['أكمل أول مرحلة لتحصل على بطاقتك!','Finish a stage to collect your first card!'],
- welcomeBack:['وحشتني يا','Welcome back,'],continueHere:['نكمّل من','Continue from'],
+ welcomeBack:['أهلًا يا','Welcome back,'],continueHere:['نكمّل من','Continue from'],
  upNext:['هُدهُد وجد المحطّة التالية','Hudhud found the next stop'],finishedMap:['اكتملت الرحلة! ماذا نستكشف الآن؟','Journey complete! Where to next?'],
  mapExplore:['اكتشف المرحلة','Explore stage'],loading:['نجهّز رحلتك…','Preparing your journey…'],
  teacherMedals:['أوسمة المعلّم الصغير','Little Teacher badges'],
@@ -769,7 +769,7 @@ const hubCopy={
  play:['العب','Play'],welcome:['أهلًا','Hello'],friend:['يا بطل','friend'],options:['الإعدادات','Settings'],
  worlds:['العوالم','Worlds'],discover:['استكشف','Explore'],passport:['جوازي','Passport'],adult:['الأهل','Parents'],
  header:['مغامرات','Adventures'],bird:['هُدهُد','Hudhud’s'],brand:['من أكاديمية فِطْرَة','From FITRA ACADEMY'],
- stars:['نجوم التعلّم','Learning stars'],days:['أيام متتالية','Day streak'],minutes:['دقيقة لعب','Minutes played'],
+ stars:['نجوم التعلّم','Learning stars'],days:['أيام تعلّمت فيها','Learning days'],minutes:['دقيقة لعب','Minutes played'],
  again:['رحلة عمرة جديدة','New Umrah journey'],guide:['دليل الأهل','Parent guide'],help:['مراحل للمراجعة','Stages to revisit'],
  albums:['ألبوم الكروت','Discovery cards'],award:['بطاقة إنجاز العمرة','Umrah certificate'],level:['مرحلة','stage'],
  all:['خريطة العوالم','World map'],done:['مكتمل','Completed'],soon:['قريبًا','Coming soon'],

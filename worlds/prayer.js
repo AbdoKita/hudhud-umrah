@@ -17,11 +17,11 @@ window.prayerWorld=(()=>{
  root.id='prayerUI';root.hidden=true;$('game').append(root)
  let current=null,scene=null,snapshot={},picking=false
  function load(){
-  try{return JSON.parse(localStorage.getItem(key))||{}}catch{return {}}
+  try{return JSON.parse(childProfiles.storage.getItem(key))||{}}catch{return {}}
  }
  function patch(values){
   snapshot={...load(),...snapshot,...values}
-  try{localStorage.setItem(key,JSON.stringify(snapshot))}catch{}
+  try{childProfiles.storage.setItem(key,JSON.stringify(snapshot))}catch{}
  }
  const journey=createJourney({
   id:'prayer',levels,text:prayerLesson,
@@ -108,7 +108,7 @@ window.prayerWorld=(()=>{
   scene.start({root,canvas,input,en,say,mark,miss:()=>{if(!missed){missed=true;saveStep(snapshot[id]?.step||0,snapshot[id]?.washes||0)}},finish(){
    if(finished||current!==id)return
    finished=true;if(practiceDone){stop();practiceDone();return}mark();patch({[id]:{id:child,step:0,missed:false}});stop();journey.complete(index,!missed)
-  },t:labelFor,L,line,child,step,read,drop,save:saveStep,washes:step&&snapshot[id]?.step===step?snapshot[id].washes:0})
+  },t:labelFor,L,line:i=>littleReader()&&juniorCopy.wudu[i]?L(juniorCopy.wudu[i]):line(i),child,step,read,drop,save:saveStep,washes:step&&snapshot[id]?.step===step?snapshot[id].washes:0})
  }
  function stop(){
   if(!current)return

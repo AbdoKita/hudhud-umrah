@@ -13,10 +13,10 @@ window.madinahTrip=(()=>{
  root.id='cityTrip';root.hidden=true;$('game').append(root)
  const clip=new Audio()
  clip.preload='none'
- let onVisit=false,slot=1,route=[],near=false,lastNear,goal,station,verseNo,cover,orders=[],orderIndex,elapsed=0,autoPrayer=false,autoVerse=false
+ let onVisit=false,slot=1,route=[],near=false,lastNear,goal,station,verseNo,cover,orders=[],orderIndex,elapsed=0,autoPrayer=false
  const saveKey='fitra.madinah.1'
- function load(){try{return JSON.parse(localStorage.getItem(saveKey))||{}}catch{return {}}}
- function save(values){try{localStorage.setItem(saveKey,JSON.stringify({...load(),...values}));return true}catch{return false}}
+ function load(){try{return JSON.parse(childProfiles.storage.getItem(saveKey))||{}}catch{return {}}}
+ function save(values){try{childProfiles.storage.setItem(saveKey,JSON.stringify({...load(),...values}));return true}catch{return false}}
  const stops=()=>[L('مسجد قباء','Quba Mosque'),L('المسجد النبوي','The Prophet’s Mosque'),L('سوق المدينة','Madinah market')]
  const el=(tag,cls,text)=>{
   const node=document.createElement(tag);node.className=cls
@@ -82,7 +82,7 @@ window.madinahTrip=(()=>{
   $('content').append(...buttons)
  }
  const prayerName=()=>C.names[slot][+english]
- // Share the walk, recitation and family poses. Only Madinah has the
+ // Share the walk, reading and family poses. Only Madinah has the
  // Rawdah, Zamzam stop, courtyard route and passport stamp.
  const inQibli=()=>free?.trip&&free.key==='qibli'
  const indoors=key=>key==='pillars'||key==='qibli'
@@ -96,7 +96,7 @@ window.madinahTrip=(()=>{
  function aqsa(i,point,fromTrail=false){
   if(!fromTrail)trailHistory.length=0
   if(typeof landmarkData==='undefined')return mobile.whenReady(()=>aqsa(i,point))
-  onVisit=true;station=null;slot=1;autoPrayer=autoVerse=false
+  onVisit=true;station=null;slot=1;autoPrayer=false
   const area=i===5?'qibli':'aqsa'
   const [,x,z]=routeQ[i]
   const dest='aq'+i
@@ -118,7 +118,7 @@ window.madinahTrip=(()=>{
    trailHistory.push({i,phase:'walk',x:free.x,z:free.z})
    aqsa(i+1,null,true);return
   }
-  const box=panel('pause',qudsTrip.title(5),qudsTrip.describe(5),
+  const box=panel('pause',qudsTrip.title(5),qudsTrip.describe(5,true),
    btn('ReadHere',qudsTrip.title(6),()=>qibli(6),true),
    btn('PrayHere',qudsTrip.title(7),()=>qibli(7),true),
    btn('Courtyard',L('نرجع للساحات','Back to courtyard'),()=>aqsa(0)))
@@ -128,7 +128,7 @@ window.madinahTrip=(()=>{
   if(typeof landmarkData==='undefined')return mobile.whenReady(()=>qibli(activity,point))
   const reading=activity===6
   function start(wash){
-   onVisit=true;station=null;autoVerse=autoPrayer=false
+   onVisit=true;station=null;autoPrayer=false
    verseNo=0;cover='green'
    const resume=()=>{
     if(!onVisit)return
@@ -146,12 +146,12 @@ window.madinahTrip=(()=>{
    $('cityBack').dataset.parent='prayers'
   }
   if(reading&&point?.phase==='read'&&Number.isInteger(point.verse)&&point.verse>=0&&point.verse<7){
-   onVisit=true;station=null;slot=1;autoVerse=autoPrayer=false
+   onVisit=true;station=null;slot=1;autoPrayer=false
    cover=point.cover==='blue'?'blue':'green';verseNo=point.verse
    enter('qibli','resumeRead');return
   }
   if(!reading&&point?.phase==='pray'&&Number.isInteger(point.slot)&&C.names[point.slot]&&Number.isInteger(point.step)&&point.step>=0){
-   onVisit=true;station=null;slot=point.slot;autoVerse=false
+   onVisit=true;station=null;slot=point.slot
    enter('qibli','resumePrayer',point.step);return
   }
   if(reading){
@@ -312,7 +312,7 @@ window.madinahTrip=(()=>{
  function stop(){
   if(!onVisit)return
   saveWalk()
-  onVisit=false;route=[];autoVerse=autoPrayer=false
+  onVisit=false;route=[];autoPrayer=false
   silence();root.hidden=true;root.replaceChildren()
   if(free?.trip)free=null
   document.body.classList.remove('roaming','cityMode')
@@ -327,7 +327,12 @@ window.madinahTrip=(()=>{
   const box=$('mdPanel');box.hidden=false;box.className='mdPanel md-'+action
   const row=el('div','mdActions');row.append(...buttons)
   box.replaceChildren(el('h2','',title))
-  if(copy)box.append(el('p','',copy))
+  if(copy){
+   if(littleReader()&&action==='sale'&&!free.revealed)copy=L('إزاي نبيّن التمر المبلول للمشتري؟','How can the buyer see the wet dates?')
+   if(littleReader()&&action==='build'&&free.bricks<4)copy=L('نبني نموذج مسجد قباء معًا.','Let’s build a model of Quba Mosque.')
+   if(littleReader()&&action==='shade')copy=L('نتفرّج على الحمام من بعيد.','Watch the pigeons from a distance.')
+   box.append(el('p','',copy))
+  }
   box.append(row)
   return box
  }
@@ -358,7 +363,8 @@ window.madinahTrip=(()=>{
    goal==='book'?L('نروح لِرَفّ المَصَاحِف، ونختار مُصْحَف.','Find the shelf and choose a Mushaf.'):
    goal==='row'?L('نمشي بهدوء لحدّ الصَّفّ.','Walk quietly to the prayer row.'):
    L('نمشي بالأسهم، أو نضغط على زرّ امشي معايا.','Use the arrows or tap “Walk with me”.')
-  guide.append(bird,el('span','',line))
+  const brief={road:L('نقرّب من الغصن.','Find the branch.'),door:L('نروح لباب المسجد.','Walk to the mosque door.'),garden:L('ندوّر على السجّادة الخضرا قرب المنبر.','Find the green carpet near the pulpit.')}
+  guide.append(bird,el('span','',(littleReader()&&brief[goal])||line))
   arrival.append(guide)
   root.append(arrival,btn('Focus','',focus,true))
   faceGoal()
@@ -462,7 +468,7 @@ window.madinahTrip=(()=>{
     line.textContent=line.dataset.name
     if(near){
      c.a=routeQ[i][5];c.b=i===5?.095:.375;c.face=Math.PI-c.a
-     line.append(el('small','aqTip',qudsTrip.describe(i)))
+     line.append(el('small','aqTip',qudsTrip.describe(i,true)))
      hudhudLine(qudsTrip.describe(i),840+i)
      saveWalk()
     }else line.append(el('small','aqTip',L('اتبع السهام لحدّ علامة الكاميرا','Follow the arrows to the camera')))
@@ -550,38 +556,27 @@ window.madinahTrip=(()=>{
  }
  function pickBook(){
   const box=panel('pause',L('ركن المصاحف','Quran shelf'),L('نختار مصحف ونقعد نقرا سوا.','Choose a Mushaf and sit together.'),
-    ...['green','blue'].map((color,i)=>btn('Book'+i,L(i?'الأزرق':'الأخضر',i?'Blue':'Green'),()=>{cover=color;verseNo=0;autoVerse=false;read()})))
+    ...['green','blue'].map((color,i)=>btn('Book'+i,L(i?'الأزرق':'الأخضر',i?'Blue':'Green'),()=>{cover=color;verseNo=0;read()})))
   box.classList.add('mdShelf')
  }
- // REVIEW Al-Fatiha 1–7. Local Husary clips only. Never synthesize these verses.
- function read(play=false){
+ // Family reading only. No recorded or synthesized recitation.
+ function read(){
   free.pageTime=0
   if(inQibli())qudsTrip.checkpoint(6,{phase:'read',verse:verseNo,cover})
-  const prev=btn('Previous',t('previous'),()=>{autoVerse=false;verseNo--;read()});prev.disabled=verseNo===0
+  const prev=btn('Previous',t('previous'),()=>{verseNo--;read()});prev.disabled=verseNo===0
   const next=btn('Next',verseNo===6?L('نرجّع المصحف','Return the Mushaf'):t('next'),()=>{
-   autoVerse=false
+   
    if(verseNo===6){
     if(inQibli()){home();qudsTrip.finish()}else walk('water')
     return
    }
-   verseNo++;read(false)
+   verseNo++;read()
   },true)
-  const replay=btn('Verse',L('اسمع الآية','Listen'),()=>{autoVerse=false;read(true)})
-  const all=btn('All',autoVerse?L('إيقاف','Stop'):L('اسمع السورة','Play surah'),()=>{
-   autoVerse=!autoVerse
-   if(autoVerse)verseNo=0
-   read(autoVerse)
-  })
-  const box=panel('read',t('verse'),'',prev,replay,all,next)
+  const box=panel('read',t('verse'),'',prev,next)
   box.dataset.cover=cover
-  const page=el('button','mdPage',C.verses[verseNo]+' ﴿'+digits(verseNo+1)+'﴾')
-  page.lang='ar';page.dir='rtl';page.onclick=replay.onclick;page.id='cityPage'
-  page.classList.toggle('reading',play)
+  const page=el('div','mdPage',C.verses[verseNo]+' ﴿'+digits(verseNo+1)+'﴾')
+  page.lang='ar';page.dir='rtl';page.id='cityPage'
   box.lastChild.before(page)
-  if(play)audio('fatiha/00100'+(verseNo+1),()=>{
-   if(autoVerse&&verseNo<6){verseNo++;read(true)}
-   else{autoVerse=false;read()}
-  })
  }
  // REVIEW Muslim 2020a (right hand), Bukhari 1637 (Zamzam). No prescribed posture.
  function drink(){
@@ -701,7 +696,7 @@ window.madinahTrip=(()=>{
  document.addEventListener('visibilitychange',()=>{if(document.hidden)clip.pause()})
  function back(){
   if(!free?.trip)return
-  autoPrayer=autoVerse=false
+  autoPrayer=false
   if(free.action==='read'){
    if(verseNo>0){verseNo--;read()}else{
     if(inQibli())qudsTrip.checkpoint(6,{phase:'book'})

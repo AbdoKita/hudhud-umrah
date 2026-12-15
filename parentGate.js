@@ -14,7 +14,7 @@ window.parentGate=(()=>{
   while(opts.size<4){const d=[-b,b,-a,a,10,-10,1,-1][Math.floor(Math.random()*8)];if(answer+d>0)opts.add(answer+d)}
   dialog=document.createElement('dialog');dialog.className='ui-gate';dialog.dir=en?'ltr':'rtl';dialog.lang=en?'en':'ar'
   dialog.setAttribute('aria-label',c.title)
-  dialog.innerHTML=`<div class="ui-card ui-pop"><div class="ui-title">🔒 ${c.title}</div>
+  dialog.innerHTML=`<div class="ui-card ui-pop"><div class="ui-title">${uiSymbol('lock')} ${c.title}</div>
    <div class="ui-small">${c.ask}</div><div class="ui-q">${num(a)} × ${num(b)}</div>
    <div class="ui-opts"></div><div class="ui-small ui-msg" aria-live="polite"></div>
    <button class="ui-btn ui-secondary ui-back">${c.cancel}</button></div>`

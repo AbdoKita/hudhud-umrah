@@ -11,6 +11,8 @@ main[data-step=ready] a{color:white;background:#07644e}small{display:block;font-
 </style>
 <main><img src="guide.svg" alt=""><h1>تحديث مغامرات هُدهُد</h1><span id="version" hidden></span><p role="status" id="status"></p><button id="upgrade" disabled></button><a id="returnGame" href="./">افتح اللعبة</a><small>تقدّمك محفوظ على الجهاز ده.</small></main>
 <script>
+if(window.Capacitor?.isNativePlatform?.())location.replace('./')
+else { 
 const el=id=>document.getElementById(id),sw=navigator.serviceWorker,main=document.querySelector('main')
 let en=false
 try{en=localStorage.getItem('umrah.language')==='en'}catch{}
@@ -38,7 +40,8 @@ function showVersion(n){
 const sleep=ms=>new Promise(r=>setTimeout(r,ms))
 const statusText=text=>el('status').textContent=text
 const scope=new URL('./',location.href).href
-async function check(){
+const start=()=>location.replace('./')
+async function check(attempt=0){
  main.dataset.step='checking';btn.disabled=true
  statusText(t('بنراجع أحدث إصدار…','Checking for updates…'))
  try{
@@ -58,8 +61,10 @@ async function check(){
    }else if(installing?.state==='redundant')throw Error()
    else if(reg.active?.state==='activated'&&sw.controller===reg.active){
     const number=await readVersion(reg.active)
-    if(!number||number<42)throw Error()
-    showVersion(number);statusText(t('اللعبة محدّثة. افتحها وجرّب جولة الأقصى.','Up to date. Open the game to try the Al-Aqsa walk.'))
+    if(!number||number<45)throw Error()
+    showVersion(number)
+    statusText(t('تم التحديث إلى الإصدار '+number.toLocaleString('ar-EG'),'Updated to version '+number))
+    setTimeout(start,1500)
     main.dataset.step='ready';btn.hidden=true
     return
    }
@@ -67,14 +72,16 @@ async function check(){
   }
   throw Error()
  }catch{
-  main.dataset.step='retry'
-  statusText(t('التحديث ما اكتملش. اتأكد من الاتصال وافتح الصفحة من نفس المتصفح اللي بتلعب عليه.','Update incomplete. Check your connection and use the browser where you play.'))
-  btn.textContent=t('حاول تاني','Retry');btn.disabled=false
+  if(!attempt)return check(1)
+  main.dataset.step='failed'
+  statusText(t('تعذّر تثبيت التحديث.','The update could not be installed.'))
+  btn.hidden=true;el('returnGame').textContent=t('كمّل اللعب','Keep playing')
  }
 }
 el('returnGame').onclick=e=>{e.preventDefault();location.replace('./')}
 btn.textContent=t('افحص وحدّث اللعبة','Check and update')
 statusText(t('لو فيه إصدار جديد هننزّله ونفعّله هنا.','If a new version is available, it will be installed here.'))
-btn.onclick=check
+btn.onclick=()=>check()
 readVersion(sw?.controller).then(n=>{showVersion(n);btn.disabled=false})
+}
 </script></html>

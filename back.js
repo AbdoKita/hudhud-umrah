@@ -1,6 +1,6 @@
 'use strict'
 ;(()=>{
- if(!mobile.isPhone&&!matchMedia('(display-mode: standalone)').matches&&!navigator.standalone)return
+ const nativeApp=document.documentElement.classList.contains('native-app')||window.Capacitor?.isNativePlatform?.()===true
  const get=id=>document.getElementById(id)
  function tap(id){
   const b=get(id)
@@ -34,8 +34,11 @@
   }
   if(pop.classList.contains('journey')){
    if(pop.classList.contains('j-map')){
-    if(active||free||window.storyPlayer?.playing()||window.prayerWorld?.playing())pop.close()
-    else openIslands(true)
+    // End the underlying session before showing the islands. Otherwise
+    // closing the islands would take the child straight back to the level.
+    if(free)exitTour()
+    else if(active||window.storyPlayer?.playing()||window.prayerWorld?.playing())home()
+    openIslands(true)
    }else if(!tap('j-back')){
     const target=playableWorlds[pop.dataset.world]
     if(target)target.showMap()
@@ -54,18 +57,25 @@
   const dialogs=[...document.querySelectorAll('dialog[open]')]
   const top=dialogs.find(d=>d.contains(document.activeElement))||dialogs.at(-1)
   if(top){
+   if(top.id==='flyDialog'&&tap('flyLeave'))return true
    if(!backDialog(top)&&top.dispatchEvent(new Event('cancel',{cancelable:true})))top.close()
-   return
+   return true
   }
-  if(document.body.classList.contains('hubSettings')&&tap('hubOptions'))return
-  if(get('qudsGuide')){if(!tap('qudsPrev'))tap('qudsMenu');return}
-  if(free?.trip){madinahTrip.back();return}
-  if(free){exitTour();destinations();return}
-  if(window.prayerWorld?.playing()){prayerWorld.journey.showMap();return}
-  if(window.storyPlayer?.playing()){storyPlayer.showMap();return}
-  if(active){if(!tap('stepBack'))journey.showMap();return}
-  if(get('home').hidden&&!get('firstSky'))home()
+  if(document.body.classList.contains('hubSettings')&&tap('hubOptions'))return true
+  if(get('qudsGuide')){if(!tap('qudsPrev'))tap('qudsMenu');return true}
+  if(free?.trip){madinahTrip.back();return true}
+  if(free){exitTour();destinations();return true}
+  if(window.prayerWorld?.playing()){prayerWorld.journey.showMap();return true}
+  if(window.storyPlayer?.playing()){storyPlayer.showMap();return true}
+  if(active){journey.showMap();return true}
+  if(get('firstSky')){tap('starSkip');return true}
+  if(get('fitraSplash'))return true
+  if(get('home').hidden){home();return true}
+  return false
  }
+ // Native Android owns the physical back event. False means home is clear.
+ window.hudhudGameBack=back
+ if(nativeApp||(!mobile.isPhone&&!matchMedia('(display-mode: standalone)').matches&&!navigator.standalone))return
  // Keep one in-document entry. A reload reuses it. No forward jumps or timers.
  const key='hudGameBack'
  function arm(){

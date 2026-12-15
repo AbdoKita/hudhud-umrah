@@ -10,19 +10,19 @@ window.dailyMission=(()=>{
  // إفشاء السلام: «أفشوا السلام بينكم» (مسلم 54). الكلمة الطيبة صدقة (البخاري 2989، مسلم 1009).
  // دعاء النوم: «باسمك اللهم أموت وأحيا» (البخاري 6324).
  const tasks=[
-  {icon:'🍽️',ar:['قل «بسم الله» قبل الأكل','وكُل بيدك اليمين. هدهد هيفرح!'],en:['Say “Bismillah” before eating','And eat with your right hand. Hudhud will be happy!']},
-  {icon:'👋',ar:['سلّم على ٣ من أهلك','قل «السلام عليكم» بابتسامة.'],en:['Greet 3 people in your family','Say “Assalamu alaikum” with a smile.']},
-  {icon:'💬',ar:['قل كلمة طيبة لحد','«شكرًا»، «بحبك»، أو «ربنا يخليك». الكلمة الطيبة صدقة.'],en:['Say a kind word to someone','“Thank you”, “I love you”. A kind word is charity.']},
-  {icon:'🤲',ar:['قل «الحمد لله» بعد الأكل','واشكر اللي عمل الأكل.'],en:['Say “Alhamdulillah” after eating','And thank whoever made the food.']},
-  {icon:'🧸',ar:['رتّب لعبك بنفسك','من غير ما حد يقولك. ٣ دقايق بس!'],en:['Tidy your toys by yourself','Without being asked. Just 3 minutes!']},
-  {icon:'🌙',ar:['قبل النوم قل «باسمك اللهم أموت وأحيا»','واطلب من ماما أو بابا يقولوها معاك.'],en:['Before sleep say “Bismika Allahumma amutu wa ahya”','Ask Mum or Dad to say it with you.']},
-  {icon:'🥤',ar:['ساعد حد في البيت','شيل طبق، أو هات كوباية مية لحد.'],en:['Help someone at home','Carry a plate, or bring someone a glass of water.']}
+  {icon:uiSymbol('plate'),ar:['قل «بسم الله» قبل الأكل','وكُل بيدك اليمين. هدهد هيفرح!'],en:['Say “Bismillah” before eating','And eat with your right hand. Hudhud will be happy!']},
+  {icon:uiSymbol('wave'),ar:['سلّم على ٣ من أهلك','قل «السلام عليكم» بابتسامة.'],en:['Greet 3 people in your family','Say “Assalamu alaikum” with a smile.']},
+  {icon:uiSymbol('chat'),ar:['قل كلمة طيبة لحد','«شكرًا»، «بحبك»، أو «ربنا يخليك». الكلمة الطيبة صدقة.'],en:['Say a kind word to someone','“Thank you”, “I love you”. A kind word is charity.']},
+  {icon:uiSymbol('hands'),ar:['قل «الحمد لله» بعد الأكل','واشكر اللي عمل الأكل.'],en:['Say “Alhamdulillah” after eating','And thank whoever made the food.']},
+  {icon:uiSymbol('bear'),ar:['رتّب لعبك بنفسك','من غير ما حد يقولك. ٣ دقايق بس!'],en:['Tidy your toys by yourself','Without being asked. Just 3 minutes!']},
+  {icon:uiSymbol('moon'),ar:['قبل النوم قل «باسمك اللهم أموت وأحيا»','واطلب من ماما أو بابا يقولوها معاك.'],en:['Before sleep say “Bismika Allahumma amutu wa ahya”','Ask Mum or Dad to say it with you.']},
+  {icon:uiSymbol('cup'),ar:['ساعد حد في البيت','شيل طبق، أو هات كوباية مية لحد.'],en:['Help someone at home','Carry a plate, or bring someone a glass of water.']}
  ]
  const en=()=>document.documentElement.lang==='en'
  const digits=n=>en()?String(n):String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d])
  const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
- function load(){try{return JSON.parse(localStorage.getItem(key))||{days:[]}}catch{return {days:[]}}}
- function save(s){try{localStorage.setItem(key,JSON.stringify(s))}catch{}}
+ function load(){try{return JSON.parse(childProfiles.storage.getItem(key))||{days:[]}}catch{return {days:[]}}}
+ function save(s){try{childProfiles.storage.setItem(key,JSON.stringify(s))}catch{}}
  // The same task all day, a new one tomorrow.
  const task=()=>{const d=today().split('-').map(Number);return tasks[(d[0]*372+d[1]*31+d[2])%tasks.length]}
  const doneToday=()=>load().days.includes(today())
@@ -36,18 +36,18 @@ window.dailyMission=(()=>{
   dialog.setAttribute('aria-label',c.chip)
   dialog.innerHTML='<div class="ui-card ui-pop"><div class="dailyIcon" aria-hidden="true">'+t.icon+'</div><div class="ui-small dailyLabel"></div>'+
    '<div class="ui-title"></div><p class="dailyLine"></p>'+
-   (done?'<div class="dailySun">☀️ '+c.sun+'</div><small class="dailyCount"></small><button class="ui-btn ui-primary dailyClose">'+c.again+'</button>'
+   (done?'<div class="dailySun">'+uiSymbol('sun')+' '+c.sun+'</div><small class="dailyCount"></small><button class="ui-btn ui-primary dailyClose">'+c.again+'</button>'
    :'<button class="ui-btn ui-primary dailyDone">'+c.done+'</button><button class="ui-btn ui-secondary dailyClose">'+c.later+'</button>')+'</div>'
   dialog.querySelector('.dailyLabel').textContent=c.chip
   dialog.querySelector('.ui-title').textContent=title
-  dialog.querySelector('.dailyLine').textContent=line
+  dialog.querySelector('.dailyLine').textContent=ageBand()==='4-6'?'':line
   if(done)dialog.querySelector('.dailyCount').textContent=c.count(n)
   const close=()=>{dialog?.close();dialog?.remove();dialog=null;refresh()}
   dialog.querySelector('.dailyClose').onclick=close
   dialog.addEventListener('cancel',e=>{e.preventDefault();close()})
   const yes=dialog.querySelector('.dailyDone')
   if(yes)yes.onclick=()=>{
-   const s=load();if(!s.days.includes(today()))s.days.push(today());s.days=s.days.slice(-400);save(s)
+   const s=load();if(!s.days.includes(today()))s.days.push(today());save(s)
    try{chime([523,659,784,1046])}catch{}
    try{hudhudLine(c.cheer,819)}catch{}
    open()
@@ -64,7 +64,7 @@ window.dailyMission=(()=>{
   }
   const c=copy(),done=doneToday()
   chip.classList.toggle('done',done)
-  chip.textContent=(done?'☀️ ':task().icon+' ')+c.chip+(done?' ✓':'')
+  chip.innerHTML=(done?uiSymbol('sun')+' ':task().icon+' ')+c.chip+(done?' ✓':'')
  }
  refresh()
  new MutationObserver(refresh).observe(document.documentElement,{attributes:true,attributeFilter:['lang']})

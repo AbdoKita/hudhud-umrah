@@ -6,7 +6,7 @@ window.wardrobe=(()=>{
  const score=()=>window.homeHub?.total()||0
  const number=n=>english?String(n):digits(n)
  const text=k=>L(C[k])
- const read=()=>{try{return JSON.parse(localStorage.getItem(key))||{}}catch{return {}}}
+ const read=()=>{try{return JSON.parse(childProfiles.storage.getItem(key))||{}}catch{return {}}}
  const look=id=>{
   const item=read()[safe(id)]||{}
   const shade=Number.isInteger(item.shade)&&colors[item.shade]?item.shade:0
@@ -52,7 +52,7 @@ window.wardrobe=(()=>{
   const stars=score()
   const people=ids.map((k,i)=>'<button data-who="'+i+'">'+tr(players[k].label)+'</button>').join('')
   const swatches=colors.map((color,i)=>'<button data-shade="'+i+'" aria-label="'+L(C.shades[i])+'"><i style="--fabric:'+ (color||'conic-gradient(#10b892,#4cb5f5,#945ce3,#f18492,#fdd358,#10b892)')+'"></i></button>').join('')
-  const pieces=price.map((cost,i)=>'<button data-piece="'+i+'" aria-disabled="'+(stars<cost)+'"><svg aria-hidden="true" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">'+symbols[i]+'</svg><span>'+L(C.pieces[i])+'</span>'+(stars<cost?'<small>🔒 '+number(cost)+' ★</small>':'')+'</button>').join('')
+  const pieces=price.map((cost,i)=>'<button data-piece="'+i+'" aria-disabled="'+(stars<cost)+'"><svg aria-hidden="true" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">'+symbols[i]+'</svg><span>'+L(C.pieces[i])+'</span>'+(stars<cost?'<small>'+uiSymbol('lock')+' '+number(cost)+' ★</small>':'')+'</button>').join('')
   modal(text('title'),'<div class="closetPeople">'+people+'</div><div class="closetBody">'+
    '<section class="closetStage"><b dir="ltr">★ '+number(stars)+'</b><canvas role="img" width="384" height="512" id="tryOn"></canvas>'+
    '<button id="rotateL" aria-label="'+text('left')+'">‹</button><button id="rotateR" aria-label="'+text('right')+'">›</button></section>'+
@@ -101,7 +101,7 @@ window.wardrobe=(()=>{
   $('wearOutfit').onclick=()=>{
    if(!canvas.isConnected||price[draft.piece]>score())return
    try{
-    localStorage.setItem(key,JSON.stringify({...read(),[id]:{shade:draft.shade,piece:draft.piece}}))
+    childProfiles.storage.setItem(key,JSON.stringify({...read(),[id]:{shade:draft.shade,piece:draft.piece}}))
    }catch{note.textContent=text('saveFailed');return}
    chime([523,659,784]);note.textContent=text('saved')+(english?' ':'')+tr(players[id].label)+'!'
    hudhudLine(note.textContent,822)

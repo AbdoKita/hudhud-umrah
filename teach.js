@@ -21,10 +21,10 @@ window.teachFamily=(()=>{
  }
  const C=()=>copy[document.documentElement.lang==='en'?'en':'ar']
  const toArabic=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d])
- function load(){try{return JSON.parse(localStorage.getItem(key))||{}}catch{return {}}}
+ function load(){try{return JSON.parse(childProfiles.storage.getItem(key))||{}}catch{return {}}}
  function record(id){
   const d=load();d[id]=new Date().toISOString().slice(0,10)
-  try{localStorage.setItem(key,JSON.stringify(d))}catch{}
+  try{childProfiles.storage.setItem(key,JSON.stringify(d))}catch{}
   return Object.keys(d).length
  }
  let dialog=null
@@ -55,7 +55,7 @@ window.teachFamily=(()=>{
   const c=C(),en=document.documentElement.lang==='en'
   dialog?.remove()
   dialog=document.createElement('dialog');dialog.className='ui-gate teachCard';dialog.dir=en?'ltr':'rtl';dialog.lang=en?'en':'ar'
-  dialog.innerHTML='<div class="ui-card ui-pop teachWin"><div class="teachMedal" aria-hidden="true">🎓</div><div class="ui-title"></div><div class="ui-small"></div><button class="ui-btn">'+(en?'Great!':'رائع!')+'</button></div>'
+  dialog.innerHTML='<div class="ui-card ui-pop teachWin"><div class="teachMedal" aria-hidden="true">'+uiSymbol('cap')+'</div><div class="ui-title"></div><div class="ui-small"></div><button class="ui-btn">'+(en?'Great!':'رائع!')+'</button></div>'
   dialog.querySelector('.ui-title').textContent=c.badge
   dialog.querySelector('.ui-small').textContent=en?c.count(n):toArabic(c.count(n))
   dialog.querySelector('button').onclick=()=>{dialog.close();dialog.remove();dialog=null}

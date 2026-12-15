@@ -168,12 +168,12 @@ let playerId='adam',companions=[]
 const familyMax=mobile.lowPower?2:3
 let elderGap=0,waiting=false,matchedPace=false
 let active=false,stage='choose',gender='boy',lap=0,f=0,lane=0,world,autowalk=false,hold=false,joyX=0,joyY=0
-let guideText='',restore,notice,reversing=false,inGreen=false,sinceSave=0,turn=0
+let captionText='',guideText='',restore,notice,reversing=false,inGreen=false,sinceSave=0,turn=0
 const keys=new Set()
 const walking=()=>['approach','tawaf','sai','align'].includes(stage)
 function saved(){
  try{
-  const data=JSON.parse(localStorage.getItem(key))
+  const data=JSON.parse(childProfiles.storage.getItem(key))
   if(data&&steps.some(([s])=>s===data.stage)&&['boy','girl'].includes(data.gender)&&Number.isInteger(data.lap)&&data.lap>=0&&data.lap<(data.stage==='hajar'?5:7)&&data.f>=0&&data.f<1&&Number.isFinite(data.f)){
    if(!Object.hasOwn(players,data.playerId))data.playerId=data.gender==='girl'?'maryam':'adam'
    data.gender=players[data.playerId].gender
@@ -185,7 +185,7 @@ function saved(){
 // Keep one explicit child choice across worlds without modifying their checkpoints.
 const playerChoice=(()=>{
  const storage='fitra.avatar.1'
- const read=k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}}
+ const read=k=>{try{return JSON.parse(childProfiles.storage.getItem(k))}catch{return null}}
  const valid=id=>typeof id==='string'&&Object.hasOwn(players,id)
  const prayerId=read('fitra.prayer.1')?.wudu?.id
  const umrahId=saved()?.stage!=='choose'?saved()?.playerId:null
@@ -194,14 +194,14 @@ const playerChoice=(()=>{
  function select(id){
   if(!valid(id))return
   current=playerId=id;gender=players[id].gender
-  try{localStorage.setItem(storage,JSON.stringify(id))}catch{}
+  try{childProfiles.storage.setItem(storage,JSON.stringify(id))}catch{}
  }
  if(current){playerId=current;gender=players[current].gender}
  return {select,current:()=>current}
 })()
 function save(){
  if(!active||free)return
- try{localStorage.setItem(key,JSON.stringify({stage,gender,playerId,companions,lap,f,position:walking()?{lane,behind}:undefined,echoStep:stage==='talbiya'?echoStep:undefined,hajar:stage==='hajar'?hajar.snapshot():undefined,run:journey.snapshot()}))}catch{}
+ try{childProfiles.storage.setItem(key,JSON.stringify({stage,gender,playerId,companions,lap,f,position:walking()?{lane,behind}:undefined,echoStep:stage==='talbiya'?echoStep:undefined,hajar:stage==='hajar'?hajar.snapshot():undefined,run:journey.snapshot()}))}catch{}
 }
 function home(){
  window.madinahTrip?.stop()
@@ -255,11 +255,14 @@ function note(t){
  clearTimeout(notice);$('note').textContent=t;$('note').hidden=false
  notice=setTimeout(()=>$('note').hidden=true,2700)
 }
-function guide(text,warning=false){
+function guide(text,warning=false,short){
  clearTimeout(restore)
- $('msg').textContent=text;$('guide').classList.toggle('warn',warning)
+ const storyMode=$('game').classList.contains('story')&&stage!=='hajar'
+ const caption=short?L(short):(warning||storyMode)?text:juniorCopy.guide(text,stage,lap)
+ $('msg').classList.toggle('readingVerse',/[ۡٱ]/.test(caption)&&!caption.includes('﴿'))
+ $('msg').textContent=caption;$('guide').classList.toggle('warn',warning)
  if(!warning){
-  guideText=text
+  guideText=text;captionText=caption
   normalCue=$('title').textContent+'. '+text
  }else restore=setTimeout(restoreGuide,6000)
  currentCue=warning?text:normalCue
@@ -268,7 +271,8 @@ function guide(text,warning=false){
 function restoreGuide(){
  clearTimeout(restore)
  currentCue=normalCue
- $('msg').textContent=guideText
+ $('msg').classList.toggle('readingVerse',/[ۡٱ]/.test(captionText)&&!captionText.includes('﴿'))
+ $('msg').textContent=captionText
  $('guide').classList.remove('warn')
 }
 $('speak').onclick=()=>{
@@ -340,14 +344,14 @@ function retry(label,hint){
  const b=answer(label,()=>{
   const other=[...$('choices').querySelectorAll('button')].find(o=>o!==b)
   if(other&&choiceLabels.has(other))practiceCards.add('umrah','choice',stage+'-'+gender+'-'+label,{prompt:guideText,cue:normalCue,answer:choiceLabels.get(other),other:label,hint})
-  journey.miss();guide(hint,true)
+  journey.miss();guide(hint,true,juniorCopy.hint(stage,gender==='girl'))
   b.classList.add('retryChoice')
   b.setAttribute('aria-invalid','true')
   for(const other of $('choices').querySelectorAll('button:not(.retryChoice)'))if(other!==b)other.classList.add('tryInstead')
  })
  return b
 }
-function ask(title,msg){$('title').textContent=title;guide(msg)}
+function ask(title,msg,short){$('title').textContent=title;guide(msg,false,short)}
 const defaultReplay=$('speak').title,originalBird=$('speak').firstElementChild.src
 function portraitCard(id,profile,action){
  const b=document.createElement('button'),picture=document.createElement('span'),label=document.createElement('span')
@@ -412,7 +416,13 @@ function toggleLanguage(){
  else if(praiseNext){
   speak(friendsCopy.praise)
   waitForNoor()
- }else speak(currentCue)
+ }else{
+  if(littleReader()&&!$('guide').classList.contains('warn')){
+   captionText=juniorCopy.guide(guideText,stage,lap)
+   $('msg').textContent=captionText
+  }
+  speak(currentCue)
+ }
 }
 $('lang').onclick=toggleLanguage
 // The primary walking action stays visible. Other input modes are opt-in.
@@ -490,7 +500,7 @@ $('walkForward').onclick=()=>moveArrow(0)
 $('walkLeft').onclick=()=>moveArrow(-1)
 $('walkRight').onclick=()=>moveArrow(1)
 let shortRounds=true
-try{shortRounds=localStorage.getItem('fitra.shortRounds')!=='off'}catch{}
+try{shortRounds=childProfiles.storage.getItem('fitra.shortRounds')!=='off'}catch{}
 function roundDuration(which,n,audioOn,short){
  // Base walking time. The current clip can extend only the part still being walked.
  // Short, but long enough for the lap's spoken reminder (about 6-7 s) to finish naturally.
@@ -521,7 +531,7 @@ options.onclick=()=>{
  }
  if($('shortRounds'))$('shortRounds').onclick=()=>{
   shortRounds=!shortRounds
-  try{localStorage.setItem('fitra.shortRounds',shortRounds?'on':'off')}catch{}
+  try{childProfiles.storage.setItem('fitra.shortRounds',shortRounds?'on':'off')}catch{}
   $('shortRounds').setAttribute('aria-pressed',String(shortRounds))
  }
  $('changeFull').onclick=()=>{pop.close();$('full').click()}
@@ -812,7 +822,7 @@ function drawCertificate(name,hero,plain=false){
  return a.toDataURL()
 }
 function certificate(){
- let name='';try{name=(localStorage.getItem(childNameKey)||'').slice(0,24)}catch{}
+ let name='';try{name=(childProfiles.storage.getItem(childNameKey)||'').slice(0,24)}catch{}
  const ask=certificateFields.name[english?1:0],hint=certificateFields.hint[english?1:0]
  modal('بطاقة إنجازي','<label class="certName"><span>'+ask+'</span><input id="certName" maxlength="24" autocomplete="off" enterkeyhint="done" dir="auto" placeholder="'+hint+'"></label>'+
   '<img id="certImage" style="display:block;width:100%;height:auto;object-fit:contain;flex:none" alt="'+tr('أتممت رحلة تعلم العمرة مع هدهد')+'"><a class="btn" id="certSave">'+tr('احفظ البطاقة')+'</a>')

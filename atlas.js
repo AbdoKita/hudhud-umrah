@@ -187,14 +187,15 @@ const pillarLessons=[
 ]
 const base='https://360riyadh.com/explore/'
 const aqsa360='https://interactive.aljazeera.com/aje/2016/al-aqsa-mosque-jerusalem-360-degrees-tour-4k-video/index.html'
-function tours(which=3,approved=false){
- if(!approved)return gatedPanorama(()=>tours(which,true))
+const {tours,tourImages}=(()=>{
+function tours(which=3){return gatedPanorama(()=>openPanorama(which))}
+function openPanorama(which){
  if(mobile.offline())return
  modal('جولات ٣٦٠°',`<div class="row">
  <button id="previous" aria-label="السابق">→</button>
  <select id="scene" aria-label="اختر المشهد">${sections.map(([g,ids])=>'<optgroup label="'+g+'">'+ids.map(i=>'<option value="'+i+'">'+scenes[i][0]+'</option>').join('')+'</optgroup>').join('')}</select>
  <button id="next" aria-label="التالي">←</button></div>
- <iframe id="pano" title="جولة بانورامية" allowfullscreen></iframe>
+ <iframe id="pano" referrerpolicy="no-referrer" title="جولة بانورامية" allowfullscreen></iframe>
  <div class="row"><b id="counter"></b><a id="out" target="_blank" rel="noopener">افتح على 360Riyadh ↗</a><button id="showTours" class="aqua">الجولات ثلاثية الأبعاد</button></div>
  <small>اسحب للنظر حولك. الصور البانورامية من <a href="${base}" target="_blank" rel="noopener">360Riyadh</a> وتحتاج إنترنت. عند تعذّر العرض افتح المصدر مباشرة. <a href="${aqsa360}" target="_blank" rel="noopener">جولة الأقصى ٣٦٠° من الجزيرة ↗</a></small>`,'tours')
  function load(dir=0){
@@ -209,6 +210,19 @@ function tours(which=3,approved=false){
  $('next').onclick=()=>load(1);$('previous').onclick=()=>load(-1)
  $('showTours').onclick=destinations
 }
+function tourImages(){return gatedPanorama(openTourImages)}
+function openTourImages(){
+ if(mobile.offline())return
+ if(!free){openPanorama(stagePhoto[stage]);return}
+ const place=places[free.key]
+ if(place.city===2){
+   modal('المسجد الأقصى في صور حقيقية','<button id="aqAlbum" class="sunrise">صور الأقصى</button><a class="btn" href="'+aqsa360+'" target="_blank" rel="noopener">جولة ٣٦٠° مع الجزيرة ↗</a><small>تفتح جولة الفيديو في موقع خارجي وتحتاج الإنترنت.</small>')
+   $('aqAlbum').onclick=()=>photoBook(2)
+ }else openPanorama(place.stops[free.index][5])
+}
+
+return {tours,tourImages}
+})()
 const stagePhoto={choose:14,family:14,clothes:14,intent:14,talbiya:14,approach:7,enter:9,arrival:3,stone:0,direction:2,align:1,tawaf:6,pray:10,water:23,safa:31,sai:19,finish:18,done:16}
 const places={
  haram:{city:0,title:'صحن المطاف',radius:37,orbit:[0,0,27,21,5],stops:[
@@ -339,17 +353,6 @@ function gatedPanorama(show){
  const done=()=>document.body.classList.remove('parentTour')
  parentGate(()=>{done();if(active===wasActive)show()},done)
 }
-function tourImages(approved=false){
- if(approved!==true)return gatedPanorama(()=>tourImages(true))
- if(mobile.offline())return
- if(!free){tours(stagePhoto[stage],true);return}
- const place=places[free.key]
- if(place.city===2){
-   modal('المسجد الأقصى في صور حقيقية','<button id="aqAlbum" class="sunrise">صور الأقصى</button><a class="btn" href="'+aqsa360+'" target="_blank" rel="noopener">جولة ٣٦٠° مع الجزيرة ↗</a><small>تفتح جولة الفيديو في موقع خارجي وتحتاج الإنترنت.</small>')
-   $('aqAlbum').onclick=()=>photoBook(2)
- }else tours(place.stops[free.index][5],true)
-}
-
 function endOrbit(){
  if(!free?.orbit)return
  free.orbit=false;$('showOrbit').classList.remove('on')

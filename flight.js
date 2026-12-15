@@ -4,8 +4,8 @@ window.hudhudFlight=(()=>{
  const today=()=>{const d=new Date();return [d.getFullYear(),d.getMonth()+1,d.getDate()].join('-')}
  const title=()=>pick('طيران هُدهُد','Hudhud Flight')
  let state={limit:3,day:'',used:0,voice:true,fx:true,flights:0,best:0,stars:0,feathers:0,album:[],run:null}
- try{Object.assign(state,JSON.parse(localStorage.getItem(key)))}catch{}
- const save=()=>{try{localStorage.setItem(key,JSON.stringify(state));return true}catch{return false}}
+ try{Object.assign(state,JSON.parse(childProfiles.storage.getItem(key)))}catch{}
+ const save=()=>{try{childProfiles.storage.setItem(key,JSON.stringify(state));return true}catch{return false}}
  const unlocked=()=>Object.values(playableWorlds).some(g=>g.summary().completed>0)
  const remaining=()=>Math.max(0,state.limit-(today()===state.day?state.used:0))
  const allowed=()=>state.limit>0&&unlocked()&&(state.run||remaining()>0)

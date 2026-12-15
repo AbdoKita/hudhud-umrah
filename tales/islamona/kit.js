@@ -2,7 +2,7 @@
    كل قصة: <script src="kit.js"></script> ثم Tales.run({...}) */
 
 /* ---------- page shell ---------- */
-document.head.insertAdjacentHTML('beforeend',`<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;800&family=Lalezar&display=swap" rel="stylesheet"><link rel="stylesheet" href="kit.css">`)
+document.head.insertAdjacentHTML('beforeend',`<link rel="stylesheet" href="../../vendor/tales.css"><link rel="stylesheet" href="kit.css">`)
 document.body.insertAdjacentHTML('afterbegin',`<div id="app">
  <div id="stage">
   <svg id="svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice"><g id="cam"></g></svg>
@@ -345,6 +345,25 @@ function loadScene(i){
  STORY.scenes[i].up&&STORY.scenes[i].up(0,0)
  timer=setTimeout(()=>playLine(),STORY.scenes[i].lead??700)
 }
+// Keep the original voice and word timings. Only show the current short phrase.
+function captionPages(words){
+ let profile
+ try{profile=JSON.parse(localStorage.getItem('fitra.profiles'))}catch{}
+ if(profile?.data?.[profile.active]?.['fitra.ageBand']!=='4-6')return ()=>{}
+ const pages=[]
+ let page=0,count=0,shown=-1
+ for(const word of words){
+  pages.push(page);count++
+  if(count===12||/[.!?؟…][»”"]?$/.test(word.textContent)||(count>=6&&/[,،؛:]$/.test(word.textContent))){page++;count=0}
+ }
+ const show=index=>{
+  if(shown===pages[index])return
+  shown=pages[index]
+  words.forEach((word,i)=>{word.hidden=pages[i]!==shown})
+ }
+ show(0)
+ return show
+}
 function words(t){return t.split(/\s+/).map(w=>`<span class="w">${w}</span>`).join(' ')}
 function lineId(){return `${sc+1}-${li+1}`}
 let ws=[],hlTok=0,runId=0,muted=false
@@ -360,12 +379,13 @@ function playLine(){
  if(L.w==='n'||L.cap){cap.innerHTML=(L.w!=='n'?`<span class="who">${C.name||''}</span>`:'')+words(L.t);box=cap}
  else{const b=document.createElement('div');b.className='bub'+(C.cloud?' cloud':'');b.innerHTML=(C.name?`<span class="who">${C.name}</span>`:'')+words(L.t);bubs.appendChild(b);box=b}
  box.dir=mode==='en'?'ltr':'rtl';box.lang=mode==='en'?'en':'ar';ws=[...box.querySelectorAll('.w')]
+ const showPage=captionPages(ws)
  const lens=ws.map(w=>.28+w.textContent.replace(/[ً-ْٰـ]/g,'').length*.075)
  let est=lens.reduce((a,b)=>a+b,0)+.4
  let done=false
  const fin=()=>{if(done||token!==runId)return;done=true;hlTok++;ws.forEach(w=>w.classList.remove('on'));cur=null;timer=setTimeout(()=>{li++;playLine()},L.after!=null?L.after*1000:650)}
  const startHL=dur=>{const tok=++hlTok,tot=lens.reduce((a,b)=>a+b,0),cum=[];let a=0;lens.forEach(l=>{cum.push(a/tot);a+=l});let el=0,last=performance.now()
-  const hl=()=>{if(tok!==hlTok)return;const n=performance.now();if(!paused)el+=(n-last)/1000;last=n;const e=el/dur;let k=0;for(let i=0;i<cum.length;i++)if(e>=cum[i])k=i;ws.forEach((w,i)=>w.classList.toggle('on',i===k&&e<1));requestAnimationFrame(hl)};hl()}
+  const hl=()=>{if(tok!==hlTok)return;const n=performance.now();if(!paused)el+=(n-last)/1000;last=n;const e=el/dur;let k=0;for(let i=0;i<cum.length;i++)if(e>=cum[i])k=i;showPage(k);ws.forEach((w,i)=>w.classList.toggle('on',i===k&&e<1));requestAnimationFrame(hl)};hl()}
  const id=lineId(),M=MANI&&MANI[id]
  if(mode==='en'){
   const clip=museLines[id]
@@ -411,7 +431,7 @@ function finale(){
  panel.innerHTML=`<h2>سؤال صغير</h2><p style="font-size:19px">${Q.q}</p><div class="row">${opts.map(([a,i])=>`<button class="big ${i?'alt':''}" data-a="${a[1]?1:0}">${a[0]}</button>`).join('')}</div><p id="fb" style="min-height:28px;font-size:17px"></p>`
  panel.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{
   if(b.dataset.a==='0'){$('#fb').textContent=Q.wrong;return}
-  panel.innerHTML=`<h2>برافو!</h2>${STORY.quote?`<div class="quote">${STORY.quote}</div><p class="src">${STORY.src}</p>`:''}<p>${STORY.task||''}</p><div class="row"><button class="big" id="again">من الأول</button><a class="big alt" href="index.html">حكايات تانية</a></div>`
+  panel.innerHTML=`<h2>برافو!</h2>${STORY.quote?`<div class="quote${STORY.quote.includes('﴿')?' quranText':''}">${STORY.quote}</div><p class="src">${STORY.src}</p>`:''}<p>${STORY.task||''}</p><div class="row"><button class="big" id="again">من الأول</button><a class="big alt" href="index.html">حكايات تانية</a></div>`
   $('#again').onclick=()=>start(mode)
  })
 }
@@ -427,6 +447,13 @@ function stopAll(){
  if(audio){audio.onended=audio.onerror=audio.onloadedmetadata=null;audio.pause();audio=null}
  window.speechSynthesis?.cancel();cancelAnimationFrame(raf)
 }
+// MainActivity may open this page without the app wrapper.
+window.hudhudGameBack=()=>{
+ if($('#cover').classList.contains('hidden'))$('#close').click()
+ else location.replace('index.html')
+ return true
+}
+window.hudhudBack??=window.hudhudGameBack
 const touchBack=!!(navigator.maxTouchPoints||navigator.userAgentData?.mobile||/Android|iPhone|iPad/.test(navigator.userAgent))
 if(touchBack){
  const fromMenu=document.referrer.split(/[?#]/)[0]===new URL('index.html',location.href).href
@@ -443,7 +470,7 @@ const Tales={async run(S){
  try{muted=sessionStorage.getItem('tales.muted')==='1'}catch{}
  const mute=document.createElement('button')
  $('#bar').insertBefore(mute,$('#prog'))
- function paint(){mute.textContent=muted?'🔇':'🔊';mute.setAttribute('aria-label',muted?'تشغيل الصوت':'كتم الصوت')}
+ function paint(){mute.innerHTML='<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9h4l5-5v16l-5-5H3z"/><path d="'+(muted?'M16 9l6 6m0-6-6 6':'M16 8q4 4 0 8M19 5q6 7 0 14')+'"/></svg>';mute.setAttribute('aria-label',muted?'تشغيل الصوت':'كتم الصوت')}
  paint()
  mute.onclick=()=>{
   muted=!muted;paint();try{sessionStorage.setItem('tales.muted',muted?'1':'0')}catch{}

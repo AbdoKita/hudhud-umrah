@@ -71,7 +71,7 @@ storyScenes.qibla=(T,{drawQiblaView}={})=>{
   const s=tx(),en=api.en();ui.clear();ui.dir(en);compass.visible=!won;lastHint='';tip=progress=null
   if(won){
    const last=round>=2
-   const c=K.el('div','pa-card',`<div class="pa-big">${s.found}</div><div class="pa-small">${L(qiblaHelp.destination)}</div>${last?`<div>${s.end}</div><div class="pa-small" style="margin-top:6px">${s.verse}</div><span class="pa-ref">${s.verseRef}</span>`:''}`)
+   const c=K.el('div','pa-card',`<div class="pa-big">${s.found}</div><div class="pa-small">${L(qiblaHelp.destination)}</div>${last?`<div>${littleReader()?'':s.end}</div><div class="pa-small" style="margin-top:6px">${s.verse}</div><span class="pa-ref">${s.verseRef}</span>`:''}`)
    const row=K.el('div','pa-row'),b=K.el('button','pa-btn go',last?s.done:s.next)
    b.onclick=()=>{
     if(last){if(finished)return;finished=true;api.finish();return}
@@ -80,7 +80,7 @@ storyScenes.qibla=(T,{drawQiblaView}={})=>{
    cardEl=c;row.append(b);ui.box.append(c,row);return
   }
   const city=s.cities[round]
-  const c=K.el('div','pa-card',`${round===0?`<div class="pa-small">${s.intro}</div>`:''}<div class="pa-big">${city.name}</div><div>${city.hint}</div><div class="pa-small">${s.turn}</div>`)
+  const c=K.el('div','pa-card',`${round===0&&!littleReader()?`<div class="pa-small">${s.intro}</div>`:''}<div class="pa-big">${city.name}</div><div>${littleReader()?'':city.hint}</div><div class="pa-small">${s.turn}</div>`)
   cardEl=c;tip=c.lastElementChild
   tip.setAttribute('aria-live','polite')
   progress=K.el('div','bearingProgress')

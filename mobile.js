@@ -5,7 +5,8 @@ const mobile=(()=>{
  const lowPower=isPhone&&((navigator.deviceMemory||8)<=4||(navigator.hardwareConcurrency||4)<=4)
  const apple=/iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)
  const standalone=matchMedia('(display-mode: standalone)')
- const hosted=/^https?:$/.test(location.protocol)&&!!document.querySelector('link[rel="manifest"]')
+ const nativeApp=document.documentElement.classList.contains('native-app')||window.Capacitor?.isNativePlatform?.()===true
+ const hosted=!nativeApp&&/^https?:$/.test(location.protocol)&&!!document.querySelector('link[rel="manifest"]')
  const canInstall=hosted&&window.isSecureContext&&window.top===window
  const byId=id=>document.getElementById(id)
  let deferred,installed=false,ready,queued=false,activeVoice=0
@@ -127,10 +128,13 @@ const mobile=(()=>{
  function showState(name){state=name;renderRelease()}
  function releaseNotes(upgraded=false){
   if(!atHome())return
-  const rows=[[originalBird,'newsUpdates'],['','newsVoice'],['','newsMap']]
+  const rows=[[originalBird,'newsUpdates'],['','newsVoice']]
+  if(!nativeApp)rows.push(['','newsMap'])
   const body=rows.map(([src,key])=>'<li>'+(src?'<img src="'+src+'" alt="">':icon('map'))+'<span>'+jt(key)+'</span></li>').join('')
   modal(jt(upgraded?'newsUpdated':'newsTitle'),'<div class="releaseNum">'+jt('newsVersion')+' '+(english?version:digits(version))+'</div><ul>'+body+'</ul><div class="releaseActions"><button id="readNews">'+icon('sound')+jt('newsListen')+'</button><button class="sunrise" id="doneNews">'+icon('play')+jt('newsPlay')+'</button></div>','releaseNotes')
-  const feature=document.createElement('li');feature.textContent=english?'Explore 3D tours from the map and fly with Hudhud. New updates apply automatically when you return to the map.':'استكشف الجولات ثلاثية الأبعاد من الخريطة وطير مع هُدهُد. التحديثات الجديدة بتشتغل تلقائي لما ترجع للخريطة.';pop.querySelector('ul').prepend(feature)
+  const feature=document.createElement('li');feature.textContent=english?'Explore 3D tours from the map and fly with Hudhud. New updates apply automatically when you return to the map.':'استكشف الجولات ثلاثية الأبعاد من الخريطة وطير مع هُدهُد. التحديثات الجديدة بتشتغل تلقائي لما ترجع للخريطة.'
+  if(nativeApp)feature.textContent=english?'App updates come from Google Play.':'تحديثات التطبيق بتوصلك من Google Play.'
+  pop.querySelector('ul').prepend(feature)
   byId('doneNews').onclick=()=>pop.close()
   if(sw){
    const check=document.createElement('button')
@@ -138,6 +142,7 @@ const mobile=(()=>{
    check.onclick=()=>location.assign('./refresh.html')
    pop.querySelector('.releaseNum').after(check)
   }
+  if(nativeApp)byId('readNews').hidden=true
   byId('readNews').onclick=()=>{
    if(!sound)setSound(true)
    hudhudLine(rows.map(([,key])=>jt(key)).join(' '),837)

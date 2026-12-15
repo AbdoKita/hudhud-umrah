@@ -4,6 +4,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#056a4a">
 <title>FITRA ACADEMY</title>
+<link rel="icon" href="fitra/fitra-mark.png">
 <style>
 body{background:#056a4a;color:#fff;min-height:95vh;display:grid;place-items:center;text-align:center;font:700 20px/1.6 system-ui}
 img{width:118px}progress{accent-color:#ffca45;width:180px}button{min-height:48px;border:0;border-radius:18px;background:#ffe093;color:#063c32;font:inherit;padding:12px}
@@ -13,43 +14,75 @@ img{width:118px}progress{accent-color:#ffca45;width:180px}button{min-height:48px
 <p role="status"></p><progress></progress><button hidden></button>
 </main>
 <script>
-// This address is outside older precache lists. Never clear game data to update.
-const messages=[["نُجهّز لك أحدث نسخة من اللعبة…","Getting the latest version of the game…"],["تعذّر التحديث. اضغط للمحاولة من جديد.","Update failed. Tap to try again."]]
+if(window.Capacitor?.isNativePlatform?.())location.replace('./')
+else { 
+// Keep all game saves intact. Confirm the active version before announcing it.
 const start=()=>location.replace('./')
-async function refresh(){
- const sw=navigator.serviceWorker
- if(!messages||!sw?.controller)return start()
- let en=false
- try{en=localStorage.getItem('umrah.language')==='en'}catch{}
- document.documentElement.lang=en?'en':'ar'
- document.documentElement.dir=en?'ltr':'rtl'
- const status=document.querySelector('p'),retry=document.querySelector('button')
- status.textContent=messages[0][+en]
- const previous=sw.controller
- try{
-  const reg=await sw.getRegistration('./')
-  if(!reg)return start()
-  if(!reg.installing&&!reg.waiting)await reg.update()
-  if(previous===sw.controller&&(reg.installing||reg.waiting)){
-   const worker=reg.installing||reg.waiting
-   await new Promise((resolve,reject)=>{
-    const check=()=>{
-     if(worker.state==='installed')worker.postMessage({type:'APPLY_RELEASE'})
-     if(sw.controller!==previous||worker.state==='activated')resolve()
-     else if(worker.state==='redundant')reject()
-    }
-    sw.addEventListener('controllerchange',check)
-    worker.addEventListener('statechange',check)
-    check()
-   })
+const sw=navigator.serviceWorker
+const statusLine=document.querySelector('p'),progress=document.querySelector('progress'),play=document.querySelector('button')
+let en=false
+try{en=localStorage.getItem('umrah.language')==='en'}catch{}
+document.documentElement.lang=en?'en':'ar'
+document.documentElement.dir=en?'ltr':'rtl'
+function activate(worker){
+ return new Promise((resolve,reject)=>{
+  const timer=setTimeout(()=>finish(false),90000)
+  function finish(ok){
+   clearTimeout(timer)
+   worker.removeEventListener('statechange',check)
+   ok?resolve():reject(Error('Activation failed'))
   }
-  start()
- }catch{
-  status.hidden=document.querySelector('progress').hidden=true
-  retry.textContent=messages[1][+en];retry.hidden=false
-  retry.onclick=()=>location.reload()
+  function check(){
+   if(worker.state==='installed')worker.postMessage({type:'APPLY_RELEASE'})
+   if(worker.state==='activated')finish(true)
+   if(worker.state==='redundant')finish(false)
+  }
+  worker.addEventListener('statechange',check)
+  check()
+ })
+}
+function version(worker){
+ return new Promise((resolve,reject)=>{
+  const channel=new MessageChannel()
+  const timer=setTimeout(()=>{channel.port1.close();reject(Error('Version unavailable'))},3000)
+  channel.port1.onmessage=({data})=>{
+   clearTimeout(timer);channel.port1.close()
+   Number.isInteger(data)&&data>=45?resolve(data):reject(Error('Old version'))
+  }
+  worker.postMessage({type:'RELEASE_VERSION'},[channel.port2])
+ })
+}
+async function attempt(){
+ const reg=await sw.getRegistration('./')
+ if(!reg)throw Error('No registration')
+ if(!reg.installing&&!reg.waiting){
+  let timer
+  try{await Promise.race([reg.update(),new Promise((_,fail)=>{timer=setTimeout(fail,20000)})])}
+  finally{clearTimeout(timer)}
  }
+ const worker=reg.waiting||reg.installing||reg.active
+ if(worker.state!=='activated')await activate(worker)
+ return version(worker)
+}
+async function refresh(){
+ if(!sw?.controller)return start()
+ statusLine.textContent=en?'Getting the latest version…':'نُجهّز أحدث نسخة من اللعبة…'
+ for(let n=0;n<2;n++){
+  try{
+   const build=await attempt()
+   progress.hidden=true
+   statusLine.textContent=en?'Updated to version '+build:'تم التحديث إلى الإصدار '+String(build).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d])
+   setTimeout(start,1500)
+   return
+  }catch{}
+ }
+ progress.hidden=true
+ statusLine.textContent=en?'The update could not be installed.':'تعذّر تثبيت التحديث.'
+ play.textContent=en?'Keep playing':'كمّل اللعب'
+ play.onclick=start
+ play.hidden=false
 }
 refresh()
+}
 </script>
 </html>

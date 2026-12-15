@@ -55,7 +55,7 @@ storyScenes.adhan=(T)=>{
    row.append(b);ui.box.append(c,row);return
   }
   const said=tx.phrases[step],right=hawlaStep(step)?tx.hawla:said,wrong=hawlaStep(step)?said:tx.hawla
-  const c=K.el('div','pa-card',`${step===0?`<div class="pa-small">${tx.intro}</div>`:''}<div class="pa-small">${tx.says}</div><div class="pa-big">${said}</div><div class="pa-small">${tx.you}</div>`)
+  const c=K.el('div','pa-card',`${step===0&&!littleReader()?`<div class="pa-small">${tx.intro}</div>`:''}<div class="pa-small">${tx.says}</div><div class="pa-big">${said}</div><div class="pa-small">${tx.you}</div>`)
   const row=K.el('div','pa-row'),opts=[[right,true],[wrong,false]]
   if((step*7+3)%2)opts.reverse()
   for(const [label,ok] of opts){

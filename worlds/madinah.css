@@ -34,7 +34,7 @@
 #cityTrip .md-read[data-cover=blue]{--cover:#234e7a}
 #cityTrip .md-read h2{font:24px/1.4 quran,serif;color:var(--cover)}
 #cityTrip .md-read .mdActions{display:grid;grid-template-columns:1fr 1fr}
-#cityTrip .mdPanel .mdPage{margin-top:6px;border:4px double #cb9951;box-shadow:inset 0 0 0 5px #fffef4;width:100%;background:#fffef4;color:#213e37;font:clamp(21px,6.4vw,29px)/1.75 quran,serif;padding:11px 9px;cursor:pointer;border-radius:12px;animation:mdTurn .35s ease-out;transform-origin:right}
+#cityTrip .mdPanel .mdPage{margin-top:6px;border:4px double #cb9951;box-shadow:inset 0 0 0 5px #fffef4;width:100%;background:#fffef4;color:#213e37;font:clamp(21px,6.4vw,29px)/1.75 quran,serif;padding:11px 9px;cursor:auto;border-radius:12px;animation:mdTurn .35s ease-out;transform-origin:right}
 #cityTrip .mdPage.reading{background:#fff1bf}
 @keyframes mdTurn{from{transform:perspective(600px) rotateY(24deg);opacity:.65}}
 #cityTrip .mdPanel button:disabled{opacity:.55;cursor:default}

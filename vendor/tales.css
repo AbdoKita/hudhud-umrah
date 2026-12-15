@@ -1,0 +1,6 @@
+@font-face{font-family:Cairo;font-weight:600;font-display:swap;src:url(cairo-arabic-600-normal.woff2) format("woff2")}
+@font-face{font-family:Cairo;font-weight:800;font-display:swap;src:url(cairo-arabic-800-normal.woff2) format("woff2")}
+@font-face{font-family:Lalezar;font-weight:400;font-display:swap;src:url(lalezar-arabic-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Amiri Quran";font-weight:400;src:url(amiri-quran-arabic-400-normal.woff2) format("woff2");font-display:block}
+.quote.quranText{font-family:"Amiri Quran",serif;font-weight:400;font-synthesis:none;line-height:2.15;direction:rtl;word-break:normal;overflow-wrap:normal;max-width:min(100%,640px);white-space:normal}
+.w[hidden]{display:none}

@@ -63,7 +63,7 @@ function createJourney(config){
  }
  const num=n=>english?String(n):digits(n)
  let data={worlds:{}}
- try{const raw=JSON.parse(localStorage.getItem(storageKey));if(raw?.worlds?.constructor===Object)data=raw}catch{}
+ try{const raw=JSON.parse(childProfiles.storage.getItem(storageKey));if(raw?.worlds?.constructor===Object)data=raw}catch{}
  const progress=data.worlds[id]??={stars:{}}
  if(progress.stars?.constructor!==Object)progress.stars={}
  const flags=i=>(Number(progress.stars[levels[i].id])||0)&7
@@ -80,20 +80,16 @@ function createJourney(config){
   // Each world has its own player. Keep the other player's latest saved stars.
   try{
    let saved
-   try{saved=JSON.parse(localStorage.getItem(storageKey))}catch{}
+   try{saved=JSON.parse(childProfiles.storage.getItem(storageKey))}catch{}
    if(saved?.worlds?.constructor===Object){
     data.worlds={...saved.worlds,[id]:progress}
-    if(saved.day>=(data.day??-1)){data.day=saved.day;data.streak=saved.streak}
    }
-   localStorage.setItem(storageKey,JSON.stringify(data))
+   childProfiles.storage.setItem(storageKey,JSON.stringify(data))
   }catch{}
  }
- function day(){const d=new Date();return Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000)}
- function streak(){return day()-data.day<=1?data.streak||0:0}
  function award(i,perfect=false,noor=false){
   if(!unlocked(i))return false
   progress.stars[levels[i].id]=flags(i)|1|(perfect?2:0)|(noor?4:0)
-  if(data.day!==day()){data.streak=streak()+1;data.day=day()}
   persist();return true
  }
  const glyphs={
@@ -167,10 +163,10 @@ function createJourney(config){
   const nav=travelling?'<strong role="status">'+T('nextStage')+' · '+T('levels',here)+'</strong>'+btn('browse',icon('map')+T('map')):
    btn('help',icon('book'))+btn('resume',active?T('resume'):T('back'),'aqua')
   const tally=summary()
-  view('j-map',T('world'),`<div class="j-stats"><span class="worldTally"><small>${L(progressLabels[id])}</small><b dir="ltr">${num(tally.stars)}/${num(tally.max)} ★</b></span><span title="${T('days')}">${glyph('calendar')} ${num(streak())}</span>${btn('passport',icon('book')+T('passport'))}</div>
+  view('j-map',T('world'),`<div class="j-stats"><span class="worldTally"><small>${L(progressLabels[id])}</small><b dir="ltr">${num(tally.stars)}/${num(tally.max)} ★</b></span>${btn('passport',icon('book')+T('passport'))}</div>
    <div class="j-scroll"><div class="j-atlas" style="height:${height}px">${landscape}
    <svg class="j-road" viewBox="0 0 100 ${height}" preserveAspectRatio="none"><path d="${path}"/><path d="${path}"/></svg>
-   <div class="j-gate">${glyph('gate')}<strong>${T('nextWorld')}</strong><span>${done(final)?'✓':'🔒'} ${T('soon')}</span></div>
+   <div class="j-gate">${glyph('gate')}<strong>${T('nextWorld')}</strong><span>${done(final)?'✓':uiSymbol('lock')} ${T('soon')}</span></div>
    ${nodes}<button id="j-bird" aria-label="${T('fly')}" style="left:${xs[here]}%;top:${y(here)}px"><img src="${bird()}" alt=""></button></div></div>
    <div class="j-nav">${nav}</div>`)
   if(id==='umrah'&&!travelling){
@@ -253,8 +249,8 @@ function createJourney(config){
   if(!d||d.run||progress.migrated)return
   const reached=d.stage==='done'?final:indexOf(d.stage)
   try{
-   const old=localStorage.getItem(key)
-   if(old&&!localStorage.getItem(key+'.before-worlds'))localStorage.setItem(key+'.before-worlds',old)
+   const old=childProfiles.storage.getItem(key)
+   if(old&&!childProfiles.storage.getItem(key+'.before-worlds'))childProfiles.storage.setItem(key+'.before-worlds',old)
   }catch{}
   for(let i=0;i<reached;i++){
    progress.stars[levels[i].id]=flags(i)|1
@@ -369,7 +365,7 @@ function createJourney(config){
  }
  function fact(i){
   const source=config.refs?.[i]
-  return '<div class="j-fact"><div class="j-seal">'+glyph(levels[i].icon)+'</div><h3>'+T('levels',i)+'</h3><p>'+T('facts',i)+'</p>'+(source?'<small class="s-ref">'+source[english?1:0]+'</small>':'')+btn('read',icon('sound')+T('readCard'))+'</div>'
+  return '<div class="j-fact"><div class="j-seal">'+glyph(levels[i].icon)+'</div><h3>'+T('levels',i)+'</h3><p>'+juniorCopy.fact(id,levels[i].id,i,T('facts',i))+'</p>'+(source?'<small class="s-ref">'+source[english?1:0]+'</small>':'')+btn('read',icon('sound')+T('readCard'))+'</div>'
  }
  // Only story challenges return straight to the map. Umrah keeps the review screen.
  function storyMap(i){
@@ -402,7 +398,7 @@ function createJourney(config){
   const teaser=hasNext(i)?L(hubCopy.upNext)+' · '+T('levels',i+1):L(hubCopy.finishedMap)
   const scores='<small class="j-teaser">'+teaser+'</small><small class="j-best">'+T('bestStars')+'</small>'+journeyText.starLabels.map((_,j)=>'<div class="'+(flags(i)&(1<<j)?'won':'')+'"><b>★</b>'+T('starLabels',j)+'</div>').join('')
   if(storyChallenge)return storyResults(i,scores)
-  view('j-detail j-summary',T('levels',i),`<div class="j-congrats"><img src="${portrait}" alt="">${T(i===final?'victory':'reward')}</div>
+  view('j-detail j-summary',T('levels',i),`<div class="j-congrats"><img src="${portrait}" alt="">${littleReader()?L(['أحسنت!','Well done!']):T(i===final?'victory':'reward')}</div>
    <div class="j-score">${scores}</div>${fact(i)}<div class="j-nextrow">
     ${missing?btn('quiz',T('challenge')):''}${hasNext(i)?btn('stage',T('nextStage')+icon('play'),'sunrise j-stage'):''}${btn('next',icon('map')+T('map'),hasNext(i)?'':'aqua')}</div>`)
   if(missing)on('quiz',()=>{run.quiz=newQuiz();save();challenge()})
@@ -465,6 +461,18 @@ function createJourney(config){
    delete run.quiz;save();chime([523,659,784])
    if(storyChallenge){if(albumRun)finishAlbumQuiz();else storyMap(i);return}
    if(!q.wrong.length){if(!finishAlbumQuiz())results();return}
+   if(q.band==='4-6'){
+    let at=0
+    const review=()=>{
+     const n=q.wrong[at],yes=!config.corrections[n]
+     view('j-detail j-review',T('check'),'<div class="j-correction"><p>'+T('quiz',n)+'</p><strong>'+T(yes?'yes':'no')+'</strong></div>'+
+      btn('read',icon('sound')+T('listen'))+btn('done',at+1===q.wrong.length?T('end'):L(['التالي','Next']),'aqua'))
+     const listen=()=>say(config.corrections[n]||'quiz'+n)
+     on('read',listen);listen()
+     on('done',()=>{if(++at<q.wrong.length)review();else if(!finishAlbumQuiz())results()})
+    }
+    review();return
+   }
    const corrections=[...new Set(q.wrong)].map(n=>{
     const key=config.corrections[n]||'quiz'+n
     const [,group,num]=key.match(/^([a-z]+)(\d+)$/)
@@ -477,8 +485,10 @@ function createJourney(config){
   }
   if(q.at>=5)return compareStatements(i,q,items)
   const n=items[q.at]
+  const statement=T('quiz',n)
+  const question=q.band==='4-6'&&statement.startsWith('Sulayman began his letter')?'Sulayman began his letter with Bismillah.':statement
   view('j-detail j-quiz',T('challenge'),`<div class="j-prompt"><img src="${friendImages.noor}" alt=""><span>${q.band==='4-6'?L(ageCopy.short):T('noorIntro')}</span></div>
-   <button id="j-swipe" aria-label="${T('listen')}"><small dir="auto">${progressText(q.at+1,items.length)}</small>${T('quiz',n)}${icon('sound')}</button>
+   <button id="j-swipe" aria-label="${T('listen')}"><small dir="auto">${progressText(q.at+1,items.length)}</small>${question}${icon('sound')}</button>
    <div class="j-options" dir="ltr">${btn('no','← '+T('no'))}${btn('yes',T('yes')+' →')}</div>${btn('skip',T('skip'))}`)
   const card=$('j-swipe')
   const correct=!Object.hasOwn(config.corrections,n)
@@ -493,7 +503,7 @@ function createJourney(config){
    other.disabled=true
    right.classList.add('j-answer')
    right.insertAdjacentHTML('afterbegin',glyph('tick'))
-   if(factKey){
+   if(factKey&&q.band!=='4-6'){
     const why=document.createElement('strong')
     why.textContent=T('facts',Number(factKey.slice(5)))
     card.append(why)
@@ -550,7 +560,7 @@ function createJourney(config){
  function passport(){
   if(!worldEnabled(id))return
   const tiles=levels.map((l,i)=>'<button data-card="'+i+'" '+(done(i)?'':'disabled')+'>'+glyph(done(i)?l.icon:'lock')+T('levels',i)+stars(i)+'</button>').join('')
-  view('j-detail j-album',T('passport'),'<h3>'+T('album')+'</h3><div class="j-tiles">'+tiles+'</div><p>'+T('rules')+'</p>'+btn('back',T('back'),'aqua'))
+  view('j-detail j-album',T('passport'),'<h3>'+T('album')+'</h3><div class="j-tiles">'+tiles+'</div><p>'+(littleReader()?L(['اختار مرحلة عشان تراجعها.','Pick a stage to review.']):T('rules'))+'</p>'+btn('back',T('back'),'aqua'))
   window.madinahTrip?.passport(pop.querySelector('.j-tiles'))
   for(const tile of pop.querySelectorAll('[data-card]'))tile.onclick=()=>{
    const i=Number(tile.dataset.card)
@@ -582,7 +592,7 @@ function createJourney(config){
   run={i,pending:true,missed:!perfect}
   results()
  }
- return {showMap,summary,reviewQuiz,illustrated,complete,award,flags,current,unlocked,total,streak,advance,begin,snapshot,results,miss,restorePanel,migrate}
+ return {showMap,summary,reviewQuiz,illustrated,complete,award,flags,current,unlocked,total,advance,begin,snapshot,results,miss,restorePanel,migrate}
 }
 
 // Local practice is independent of stage checkpoints and best scores.
@@ -591,10 +601,10 @@ const practiceCards=(()=>{
  const key='fitra.practice.1'
  let cards=[]
  try{
-  const list=JSON.parse(localStorage.getItem(key))
+  const list=JSON.parse(childProfiles.storage.getItem(key))
   if(Array.isArray(list))cards=list.filter(c=>c&&typeof c.key==='string').slice(-60)
  }catch{}
- function saveList(){try{localStorage.setItem(key,JSON.stringify(cards))}catch{}}
+ function saveList(){try{childProfiles.storage.setItem(key,JSON.stringify(cards))}catch{}}
  function add(world,kind,id,labels){
   const k=[world,kind,id].join('/')
   cards=cards.filter(c=>c.key!==k).slice(-59)
@@ -666,7 +676,10 @@ const practiceCards=(()=>{
      if(label!==q.answer){
       again=missed=true
       b.disabled=true;b.classList.add('retryChoice')
-      msg.textContent=L(hubCopy.correctPick)+' · '+q.answer+' — '+q.hint
+      msg.textContent=L(hubCopy.correctPick)+' · '
+      const result=document.createElement('span');result.textContent=q.answer
+      if(q.verse){result.className='quranText';result.lang='ar';result.dir='rtl'}
+      msg.append(result,' — '+q.hint)
       if(!q.verse)speak(q.hint,false,q.explain)
       return
      }
