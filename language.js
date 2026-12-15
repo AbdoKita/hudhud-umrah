@@ -473,11 +473,6 @@ function tr(source){
  }
  return source.replace(s,()=>value)
 }
-function spokenText(text){
- if(!english||enText[text])return tr(text)
- const p=text.indexOf('. ')
- return p<0?tr(text):tr(text.slice(0,p))+'. '+tr(text.slice(p+2))
-}
 // Translate rendered labels without changing the game state or the source of a cue.
 const ageBands=['4-6','7-9','10+']
 function ageBand(){
@@ -582,9 +577,9 @@ const journeyText={
  newsUpdated:['تم تحديث اللعبة!','Game updated!'],newsRetry:['إعادة المحاولة','Retry update'],
  newsTitle:['إيه الجديد؟','What’s new?'],
  newsVersion:['الإصدار','Version'],
- newsMap:['هتلاقي صور المدينة في «ألبوم الصور الحقيقية» على شاشة المحطّات.','In Madinah, choose Real photo album on the stops screen.'],
- newsVoice:['من «العوالم» افتح «رحلتي للعمرة» واختار «صور حقيقية» عشان تشوف صور مكة.','In Worlds, open My Umrah journey and choose Real photos to see Makkah.'],
- newsUpdates:['وإنت ماشي في العمرة، دوس على «شوف المكان الحقيقي». اقفل الصورة وكمّل من مكانك.','Tap “See the real place” on your Umrah walk. Close the photo to continue where you stopped.'],
+ newsMap:['وبعد ما تخلّص مرحلة، افتح جوازي وطيّر هُدهُد!','At the end of Umrah, save your achievement card.'],
+ newsVoice:['زرّ المهمّة بقى في النصّ، وتقدر تحفظ بطاقة إنجازك.','When you reach the circle, tap the task in the middle.'],
+ newsUpdates:['اسمع هُدهُد في الوضوء والصلاة والمسجد النَّبَوي.','Listen to Hudhud in Madinah and prayer practice.'],
  newsPlay:['يلا نلعب','Let’s play'],
  newsReady:['التحديث جاهز! اضغط هنا','Tap to update!'],
  newsLater:['تقدر تكمّل اللعب وتحدّث بعدين','Keep playing or update now'],
@@ -684,14 +679,14 @@ const prayerCopy={
  girlAudio:{"0":"voice/arwudu-girl-0.mp3","2":"voice/arwudu-girl-2.mp3","3":"voice/arwudu-girl-3.mp3","4":"voice/arwudu-girl-4.mp3","14":"voice/arwudu-girl-14.mp3","15":"voice/arwudu-girl-15.mp3","16":"voice/arwudu-girl-16.mp3","17":"voice/arwudu-girl-17.mp3"},
  girlReady:['جاهزة','Ready'],girlSlide:['اتبعي القطرة بإصبعك','Follow the drop with your finger'],girlTap:['المسي الصنبور','Tap the handle'],girlWalk:['امشي نحو الحوض','Walk to the basin'],girlListen:['اسمعي هُدهُد','Listen to Hudhud'],girlWin:['أتممتِ تدريب الوضوء!','Wudu practice complete!'],
  girlLines:{
-  0:['أهلًا بكِ في بيت جدّو رضا! حرّكي العصا وامشي على السجّادة نحو الحوض.','Welcome to Grandpa Reda’s home! Use the stick to walk along the rug to the basin.'],
-  2:['نبدأ بقول بِسْمِ اللهِ. ردّدي معي، بِسْمِ اللهِ.','We begin by saying Bismillah. Say it with me. Bismillah.'],
-  3:['المسي مقبض الصنبور لنفتح قليلًا من الماء.','Tap the handle to turn on a little water.'],
-  4:['نغسل الكفّين ثلاث مرّات، وبين الأصابع. حرّكي القطرة من كفّ إلى كفّ.','Wash both hands three times, including between the fingers. Slide the drop from hand to hand.'],
-  14:['انتهينا! المسي المقبض لنُغلق الصنبور ونحافظ على الماء.','All done! Tap the handle to turn off the water and save it.'],
-  15:['أحسنتِ! أتممتِ تدريب الوضوء. جرّبي الآن مع أهلكِ عند الحوض الحقيقي.','Well done! You finished wudu practice. Now try it with your family at a real basin.'],
-  16:['وصلنا للحوض! اضغطي لنبدأ تدريب الوضوء.','We’re here! Tap to start practising wudu.'],
-  17:['حاولي تاني. ابدئي من القطرة المضيئة واتبعي الخطّ.','Try again. Start at the glowing drop and follow the line.']
+  0:['أهلًا بيكي! حَرِّكِي العصاية وامشي على السجّادة لحدّ الحوض.','Welcome to Grandpa Reda’s home! Use the stick to walk along the rug to the basin.'],
+  2:['في البداية بنقول بسم الله. قولي معايا، بسم الله.','We begin by saying Bismillah. Say it with me. Bismillah.'],
+  3:['المسي الحنفيّة عشان نفتح الميّه شوية.','Tap the handle to turn on a little water.'],
+  4:['نغسل الكفّين وبين الأصابع تلات مرّات. حَرِّكِي نقطة الميّه من كفّ للتاني.','Wash both hands three times, including between the fingers. Slide the drop from hand to hand.'],
+  14:['خلصنا! المسي الحنفيّة عشان نقفلها ونحافظ على الميّه.','All done! Tap the handle to turn off the water and save it.'],
+  15:['برافو عليكي! كده خلّصتي تدريب الوضوء. دلوقتي تقدري تتوضّي مع أهلك.','Well done! You finished wudu practice. Now try it with your family at a real basin.'],
+  16:['وصلنا للحوض! اضغطي عشان نبدأ تدريب الوضوء.','We’re here! Tap to start practising wudu.'],
+  17:['حاولي تاني. ابدئي من نقطة الميّه اللي بتنور وامشي مع الخطّ.','Try again. Start at the glowing drop and follow the line.']
  },
  // REVIEW Bukhari 157, 159, 191. Muslim 226a. Abu Dawud 115. Nasai 102.
  washNote:['في الوضوء، المرة الواحدة التي تعمّ العضو بالماء تُجزئ، والثلاث سُنّة في الغسل. نتدرّب على مسح الرأس والأذنين مرة واحدة.','One complete wash of each part is sufficient. Washing three times is Sunnah. We practise wiping the head and ears once.'],
@@ -713,26 +708,26 @@ const prayerCopy={
  ['القَدَم اليمنى','Right foot'],['القَدَم اليسرى','Left foot'],['نحافظ على الماء','Save water'],['أحسنت!','Well done!']
  ],
  lines:[
- ['أهلًا بك في بيت جدّو رضا! حرّك العصا وامشِ على السجّادة نحو الحوض.','Welcome to Grandpa Reda’s home! Use the stick to walk along the rug to the basin.'],
- ['النيّة في القلب. ننوي الوضوء لله، من غير ما ننطق بالنيّة.','We intend in our hearts to make wudu for Allah. We don’t say the intention out loud.'],
- ['نبدأ بقول بِسْمِ اللهِ. ردّد معي، بِسْمِ اللهِ.','We begin by saying Bismillah. Say it with me. Bismillah.'],
- ['المس مقبض الصنبور لنفتح قليلًا من الماء.','Tap the handle to turn on a little water.'],
+ ['أهلًا بيك! حرّك العصاية وامشي على السجّادة لحدّ الحوض.','Welcome to Grandpa Reda’s home! Use the stick to walk along the rug to the basin.'],
+ ['النيّة مكانها القلب. بننوي الوضوء لله. مش لازم ننطق بالنيّة.','We intend in our hearts to make wudu for Allah. We don’t say the intention out loud.'],
+ ['في البداية بنقول بسم الله. قول معايا، بسم الله.','We begin by saying Bismillah. Say it with me. Bismillah.'],
+ ['المس الحنفيّة عشان نفتح الميّه شوية.','Tap the handle to turn on a little water.'],
  // REVIEW Bukhari 159, 191, Muslim 226a, Abu Dawud 115, Nasai 102.
- ["نغسل الكفّين ثلاث مرّات، وبين الأصابع. حرّك القطرة من كفّ إلى كفّ.","Wash both hands three times, including between the fingers. Slide the drop from hand to hand."],
- ["نأخذ ماءً باليد اليمنى، ونحرّكه في الفم ثم نخرجه، ثلاث مرّات.","Use your right hand to bring water to your mouth. Swish it around and spit it out. Do this three times."],
- ["نسحب قليلًا من الماء إلى الأنف برفق، ثم نُخرجه باليد اليسرى، ثلاث مرّات.","Gently draw a little water into your nose, then blow it out using your left hand. Do this three times."],
- ["نغسل الوجه كلّه ثلاث مرّات، من منبت الشعر إلى الذقن، ومن الأذن إلى الأذن.","Wash your whole face three times, from your hairline to your chin and from ear to ear."],
- ["نغسل اليد اليمنى ثلاث مرّات، من أطراف الأصابع حتى المِرْفَق، ونغسل المِرْفَق أيضًا.","Wash your right arm three times, from your fingertips up to and including the elbow."],
- ["والآن نغسل اليد اليسرى ثلاث مرّات، من أطراف الأصابع مع المِرْفَق.","Now wash your left arm three times, from your fingertips up to and including the elbow."],
- ["بيدين مبلولتين نمسح الرأس مرّة واحدة، من الأمام إلى الخلف ثم نعود إلى الأمام.","With wet hands, wipe your head once. Go from front to back and return to the front."],
- ["نمسح باطن الأذنين بالسّبّابتين، وخلفهما بالإبهامين، مرّة واحدة.","Wipe your ears once. Use your index fingers inside and your thumbs behind your ears."],
- ["نغسل القَدَم اليمنى ثلاث مرّات مع الكعبين، وبين الأصابع، ولا ننسى العَقِب.","Wash your right foot three times. Include both ankle bones, between the toes and around the heel."],
- ["والآن نغسل القَدَم اليسرى ثلاث مرّات مع الكعبين، وبين الأصابع والعَقِب.","Now wash your left foot three times. Include both ankle bones, between the toes and around the heel."],
- ['انتهينا! المس المقبض لنُغلق الصنبور ونحافظ على الماء.','All done! Tap the handle to turn off the water and save it.'],
- ['أحسنت! أتممت تدريب الوضوء. جرّب الآن مع أهلك عند الحوض الحقيقي.','Well done! You finished wudu practice. Now try it with your family at a real basin.'],
- ['وصلنا للحوض! اضغط لنبدأ تدريب الوضوء.','We’re here! Tap to start practising wudu.'],
- ['حاول تاني. ابدأ من القطرة المضيئة واتبع الخطّ.','Try again. Start at the glowing drop and follow the line.'],
- ['اختَر شخصيّتك لنزور بيت جدّو رضا ونتعلّم الوضوء.','Choose your character. Let’s visit Grandpa Reda and learn to make wudu.']
+ ["نغسل الكفّين وبين الأصابع تلات مرّات. حرّك نقطة الميّه من كفّ للتاني.","Wash both hands three times, including between the fingers. Slide the drop from hand to hand."],
+ ["ناخد شوية ميّه بإيدنا اليمين. نتمضمض ونطلّع الميّه من الفم. نكرّر ده تلات مرّات.","Use your right hand to bring water to your mouth. Swish it around and spit it out. Do this three times."],
+ ["نسحب شوية ميّه بالأنف برفق، ونطلّعها بمساعدة إيدنا الشمال. نكرّر ده تلات مرّات.","Gently draw a little water into your nose, then blow it out using your left hand. Do this three times."],
+ ["نغسل الوجه كلّه تلات مرّات. من مَنْبَت الشَّعر إلى الذَّقَن، ومن الأُذُن للأُذُن.","Wash your whole face three times, from your hairline to your chin and from ear to ear."],
+ ["نغسل إيدنا اليمين من طَرَف الصوابع لحدّ المِرْفَق، ونغسل المِرْفَق كمان. نكرّر ده تلات مرّات.","Wash your right arm three times, from your fingertips up to and including the elbow."],
+ ["بنفس الطريقة نغسل إيدنا الشمال مع المِرْفَق، تلات مرّات.","Now wash your left arm three times, from your fingertips up to and including the elbow."],
+ ["بعد ما نبلّل إيدينا بالميّه، نمسح الرَّأْس مرّة واحدة. من الأمام للخلف، ونرجع للأمام.","With wet hands, wipe your head once. Go from front to back and return to the front."],
+ ["نمسح وداننا مرّة واحدة. بالسَّبَّابَتَيْن من جوّه، وبالإبهامَيْن من ورا.","Wipe your ears once. Use your index fingers inside and your thumbs behind your ears."],
+ ["نغسل رِجلنا اليمين تلات مرّات. نغسل الكعبين، وبين الصوابع، وما ننساش العَقِب.","Wash your right foot three times. Include both ankle bones, between the toes and around the heel."],
+ ["نغسل رِجلنا الشمال تلات مرّات. نغسل الكعبين، وبين الصوابع، وما ننساش العَقِب.","Now wash your left foot three times. Include both ankle bones, between the toes and around the heel."],
+ ['خلصنا! المس الحنفيّة عشان نقفلها ونحافظ على الميّه.','All done! Tap the handle to turn off the water and save it.'],
+ ['أحسنت! خلّصت تدريب الوضوء. جرّب مع أهلك عند الحوض الحقيقي.','Well done! You finished wudu practice. Now try it with your family at a real basin.'],
+ ['وصلنا للحوض! اضغط عشان نبدأ تدريب الوضوء.','We’re here! Tap to start practising wudu.'],
+ ['جرّب تاني. ابدأ من نقطة الميّه اللي بتنور وامشي مع الخطّ.','Try again. Start at the glowing drop and follow the line.'],
+ ['يلّا نختار الشخصيّة ونتعلّم الوضوء سوا.','Choose your character. Let’s visit Grandpa Reda and learn to make wudu.']
  ]
 }
 
@@ -800,8 +795,8 @@ prayerText.adhan={
   intro:'اِسْمَعِ الْمُؤَذِّنَ، وَقُلْ مِثْلَ مَا يَقُولُ.',
   says:'الْمُؤَذِّنُ يَقُولُ:',
   you:'وَأَنْتَ تَقُولُ؟',
-  same:'نَقُولُ مِثْلَ مَا يَقُولُ الْمُؤَذِّنُ.',
-  hawlaHint:'عِنْدَ «حَيَّ عَلَى» نَقُولُ: لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ.',
+  same:'نردّد نفس الكلام اللي بيقوله المؤذّن.',
+  hawlaHint:'لما نسمع حَيَّ على الصَّلاة، أو حَيَّ على الفَلاح، بنقول لا حَوْلَ ولا قُوَّةَ إلّا بالله.',
   ruleRef:'صحيح مسلم',
   good:['أَحْسَنْتَ!','مَا شَاءَ اللَّهُ!','رَائِعٌ!','بَارَكَ اللَّهُ فِيكَ!'],
   duaTitle:'وَبَعْدَ الْأَذَانِ نَدْعُو:',
@@ -841,18 +836,18 @@ const qiblaHelp={
 prayerText.qibla={
  ar:{
   title:'الْقِبْلَةُ',
-  intro:'الْقِبْلَةُ هِيَ الْكَعْبَةُ الْمُشَرَّفَةُ فِي مَكَّةَ، نَتَّجِهُ إِلَيْهَا فِي كُلِّ صَلَاةٍ.',
+  intro:'القبلة هي الكعبة المشرّفة في مكّة.',
   verse:'﴿فَوَلِّ وَجْهَكَ شَطْرَ الْمَسْجِدِ الْحَرَامِ﴾',
   verseRef:'البقرة: ١٤٤',
-  turn:'اِسْحَبْ أَوِ اضْغَطِ الْأَسْهُمَ لِتَدُورَ حَتَّى تُوَاجِهَ الْقِبْلَةَ.',
+  turn:'نِسحب بإصبعنا أو نضغط على الأسهم.',
   cities:[
-   {name:'مِنْ بَيْتِ جَدِّو فِي الْقَاهِرَةِ',hint:'تَرَى نُورَ الْكَعْبَةِ؟ دُرْ حَتَّى يَكُونَ أَمَامَكَ!'},
-   {name:'مِنْ لَنْدَن',hint:'الْقِبْلَةُ نَاحِيَةَ الْجَنُوبِ الشَّرْقِيِّ، اِتْبَعِ الْعَلَامَةَ اللَّامِعَةَ عَلَى الْبُوصْلَةِ.'},
-   {name:'مِنْ جَاكَرْتَا',hint:'الْقِبْلَةُ نَاحِيَةَ الْغَرْبِ، اِتْبَعِ الْعَلَامَةَ اللَّامِعَةَ عَلَى الْبُوصْلَةِ.'}
+   {name:'إحنا في بيت جدّو في القاهرة',hint:'نلفّ لحدّ ما نور الكعبة يبقى قدّامنا.'},
+   {name:'إحنا في لندن',hint:'القبلة ناحية الجنوب الشّرقي. نتبع العلامة اللي بتنور.'},
+   {name:'إحنا في جاكرتا',hint:'نتّجه للغرب مع ميل بسيط ناحية الشَّمال. نتبع العلامة اللي بتنور.'}
   ],
-  found:'وَجَدْتَ الْقِبْلَةَ!',
+  found:'لقينا اتّجاه القبلة!',
   next:'التَّالِي',
-  end:'فِي كُلِّ مَكَانٍ فِي الدُّنْيَا، الْمُسْلِمُونَ يُصَلُّونَ نَاحِيَةَ الْكَعْبَةِ.',
+  end:'المسلمون في كلّ مكان بيتّجهوا ناحية الكعبة وقت الصلاة.',
   done:'هَيَّا نُصَلِّي ✓',
   left:'دُرْ يَسَارًا',right:'دُرْ يَمِينًا',
   dirs:['ش','ق','ج','غ']
@@ -886,28 +881,28 @@ prayerText.qibla={
 // Dua after the adhan — Sahih al-Bukhari 614. Facing the Masjid al-Haram — Al-Baqarah 2:144.
 const prayerQuiz={
  facts:{
-  adhan:['عِنْدَمَا نَسْمَعُ الْأَذَانَ نَقُولُ مِثْلَ مَا يَقُولُ الْمُؤَذِّنُ، وَعِنْدَ «حَيَّ عَلَى الصَّلَاةِ» وَ«حَيَّ عَلَى الْفَلَاحِ» نَقُولُ: لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ، ثُمَّ نَدْعُو بَعْدَ الْأَذَانِ.',
+  adhan:['بنردّد ورا المؤذّن. وعند حَيَّ على الصَّلاة، وحَيَّ على الفَلاح، بنقول لا حَوْلَ ولا قُوَّةَ إلّا بالله. وبعد الأذان بندعي.',
    'When we hear the adhan, we say what the muezzin says. At “Hayya ʿalas-salah” and “Hayya ʿalal-falah” we say: La hawla wa la quwwata illa billah. Then we make dua after the adhan.'],
-  qibla:['الْقِبْلَةُ هِيَ الْكَعْبَةُ الْمُشَرَّفَةُ فِي مَكَّةَ، وَالْمُسْلِمُونَ فِي كُلِّ مَكَانٍ يَتَّجِهُونَ إِلَيْهَا فِي الصَّلَاةِ.',
+  qibla:['القبلة هي الكعبة المشرّفة في مكّة. وقت الصلاة بنتّجه ناحيتها.',
    'The qibla is the Kaaba in Makkah. Muslims everywhere face it when they pray.'],
   // Correction-only lines (not shown as album cards)
-  adhanEnd:['يَنْتَهِي الْأَذَانُ بِـ«لَا إِلَهَ إِلَّا اللَّهُ».','The adhan ends with “La ilaha illallah”.'],
-  qiblaCities:['اتِّجَاهُ الْقِبْلَةِ يَخْتَلِفُ مِنْ مَدِينَةٍ لِأُخْرَى، لَكِنَّنَا جَمِيعًا نَتَّجِهُ إِلَى الْكَعْبَةِ نَفْسِهَا.','The direction changes from city to city, but we all face the same Kaaba.']
+  adhanEnd:['آخر جملة في الأذان هي لا إله إلّا الله.','The adhan ends with “La ilaha illallah”.'],
+  qiblaCities:['اتّجاه القبلة بيختلف من مدينة للتانية. لكن كلّنا بنتّجه لنفس الكعبة.','The direction changes from city to city, but we all face the same Kaaba.']
  },
  quiz:{
   adhan:[
-   ['الْأَذَانُ يُخْبِرُنَا أَنَّ وَقْتَ الصَّلَاةِ قَدْ دَخَلَ.','The adhan tells us that prayer time has begun.'],
-   ['عِنْدَمَا نَسْمَعُ الْأَذَانَ نَسْكُتُ وَلَا نَقُولُ شَيْئًا.','When we hear the adhan, we stay silent and say nothing.'],
-   ['عِنْدَ «حَيَّ عَلَى الصَّلَاةِ» نَقُولُ: لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ.','At “Hayya ʿalas-salah” we say: La hawla wa la quwwata illa billah.'],
-   ['عِنْدَ «اللَّهُ أَكْبَرُ» نَقُولُ: اللَّهُ أَكْبَرُ.','At “Allahu Akbar” we say: Allahu Akbar.'],
-   ['يَنْتَهِي الْأَذَانُ بِـ«حَيَّ عَلَى الْفَلَاحِ».','The adhan ends with “Hayya ʿalal-falah”.']
+   ['لما بنسمع الأذان، بنعرف إن وقت الصلاة دخل.','The adhan tells us that prayer time has begun.'],
+   ['وقت الأذان بنسكت، ومش بنردّد ورا المؤذّن.','When we hear the adhan, we stay silent and say nothing.'],
+   ['لما نسمع حَيَّ على الصَّلاة، بنقول لا حَوْلَ ولا قُوَّةَ إلّا بالله.','At “Hayya ʿalas-salah” we say: La hawla wa la quwwata illa billah.'],
+   ['لما المؤذّن يقول الله أكبر، بنقول الله أكبر.','At “Allahu Akbar” we say: Allahu Akbar.'],
+   ['آخر جملة في الأذان هي حَيَّ على الفَلاح.','The adhan ends with “Hayya ʿalal-falah”.']
   ],
   qibla:[
-   ['الْقِبْلَةُ هِيَ الْكَعْبَةُ فِي مَكَّةَ.','The qibla is the Kaaba in Makkah.'],
-   ['كُلُّ الْمُسْلِمِينَ فِي الدُّنْيَا يُصَلُّونَ نَاحِيَةَ الشَّمَالِ.','All Muslims in the world pray facing north.'],
-   ['الْبُوصْلَةُ تُسَاعِدُنَا لِنَعْرِفَ اتِّجَاهَ الْقِبْلَةِ.','A compass helps us find the direction of the qibla.'],
-   ['نَتَّجِهُ إِلَى الْقِبْلَةِ فِي كُلِّ صَلَاةٍ.','We face the qibla in every prayer.'],
-   ['اتِّجَاهُ الْقِبْلَةِ وَاحِدٌ فِي كُلِّ الْمُدُنِ.','The qibla is in the same direction from every city.']
+   ['القبلة هي الكعبة في مكّة.','The qibla is the Kaaba in Makkah.'],
+   ['كلّ المسلمين في الدنيا بيصلّوا ناحية الشَّمال.','All Muslims in the world pray facing north.'],
+   ['السَّهم اللي على الشاشة بيساعدنا نعرف اتّجاه القبلة في اللعبة.','A compass helps us find the direction of the qibla.'],
+   ['بنتّجه للقبلة في كلّ صلاة.','We face the qibla in every prayer.'],
+   ['اتّجاه القبلة واحد في كلّ المدن.','The qibla is in the same direction from every city.']
   ]
  },
  // FALSE items → the fact that corrects them
@@ -923,23 +918,22 @@ prayerText.adhan.ar.duaRef='صحيح البخاري ٦١٤'
 prayerText.adhan.en.duaRef='Sahih al-Bukhari 614'
 prayerText.adhan.ar.intro='تدرّب على الردّ على جُمَل الأذان.'
 prayerText.adhan.en.intro='Practise responding to phrases from the adhan.'
-prayerText.qibla.ar.cities[2].hint='اتّجه نحو الغرب مع ميلٍ إلى الشمال. اتبع العلامة المضيئة.'
 prayerText.qibla.en.cities[2].hint='Face west and turn a little north. Follow the bright mark.'
 prayerText.qibla.ar.done='أتممت التحدّي'
 prayerText.qibla.en.done='Finish challenge'
 const prayerLesson={
  levels:hubCopy.prayer,world:hubCopy.worldsList[1],
  facts:[
- ['نغسل الوجه واليدين مع المِرفَقين، ونمسح الرأس والأذنين، ونغسل القدمين مع الكعبين.','We wash the face and arms including the elbows, wipe the head and ears, and wash the feet including the ankles.'],
+ ['بنغسل وشّنا وإيدينا مع المِرْفَقين، وبنمسح راسنا ووداننا، وبنغسل رِجلينا مع الكعبين.','We wash the face and arms including the elbows, wipe the head and ears, and wash the feet including the ankles.'],
  prayerQuiz.facts.adhan,prayerQuiz.facts.qibla,prayerQuiz.facts.adhanEnd,prayerQuiz.facts.qiblaCities],
  quiz:[
- ['نغسل الوجه في الوضوء.','We wash the face in wudu.'],
- ['نترك المِرفَقين من غير غسل.','We leave the elbows unwashed.'],
- ['نمسح الرأس بيدين مبلولتين.','We wipe the head with wet hands.'],
- ['نغسل القدمين مع الكعبين.','We wash the feet including the ankles.'],
- ['نغسل القدمين قبل غسل الوجه في الترتيب الذي تعلّمناه.','In the order we learned, we wash the feet before the face.'],
+ ['بنغسل وشّنا في الوضوء.','We wash the face in wudu.'],
+ ['بنسيب المِرْفَقين من غير ما نغسلهم.','We leave the elbows unwashed.'],
+ ['بنمسح راسنا وإيدينا مبلولة.','We wipe the head with wet hands.'],
+ ['بنغسل رِجلينا مع الكعبين.','We wash the feet including the ankles.'],
+ ['في الترتيب اللي اتعلّمناه، بنغسل رِجلينا قبل وشّنا.','In the order we learned, we wash the feet before the face.'],
  ...prayerQuiz.quiz.adhan,...prayerQuiz.quiz.qibla],
- victory:['أحسنت! تعلّمت الوضوء والردّ على الأذان واتجاه القبلة.','Well done! You practised wudu, answering the adhan and finding the qibla.']
+ victory:['أحسنت! اتدرّبنا على الوضوء، والردّ على الأذان، ومعرفة اتّجاه القبلة.','Well done! You practised wudu, answering the adhan and finding the qibla.']
 }
 const prayerSpeech={
  ...Object.fromEntries(prayerLesson.facts.map((line,i)=>['facts'+i,line])),
@@ -1250,15 +1244,15 @@ const salahSteps={
  unit:['الركعة','Unit'],of:['من','of'],again:['استمع','Listen'],choose:['صلاة أخرى','Another prayer'],
  end:['انتهى التدريب. نراجع الصلاة مع أهلنا.','Practice complete. Review the prayer with your family.'],
  steps:{
-  open:['نقف ونبدأ بتكبيرة الإحرام.','Stand and begin with the opening takbir.'],
-  stand:['نقرأ الفاتحة ونحن قائمون.','Recite Al-Fatihah while standing.'],
-  bow:['نركع ونطمئنّ في الركوع.','Bow and pause calmly.'],
-  rise:['نرفع من الركوع ونقف باستقامة.','Rise from bowing and stand upright.'],
-  down:['نسجد السجدة الأولى بهدوء.','Make the first prostration calmly.'],
-  sit:['نجلس بين السجدتين بطمأنينة.','Sit calmly between the two prostrations.'],
-  second:['نسجد السجدة الثانية.','Make the second prostration.'],
-  first:['نجلس للتشهّد الأول.','Sit for the first tashahhud.'],
-  last:['نجلس للتشهّد الأخير والصلاة على النبي ﷺ.','Sit for the final tashahhud and send blessings upon the Prophet.'],
-  peace:['نختم الصلاة بالتسليم.','Finish the prayer with the taslim.']
+  open:['بنبدأ الصلاة وإحنا واقفين. أوّل حاجة، تَكْبِيرَةُ الإِحْرَام.','Stand and begin with the opening takbir.'],
+  stand:['وإحنا واقفين، بنقرأ سُورَة الفَاتِحَة.','Recite Al-Fatihah while standing.'],
+  bow:['نركع، ونطْمَئِنّ في الرُّكوع.','Bow and pause calmly.'],
+  rise:['نرفع من الرُّكوع ونقف مستقيمين، ونطْمَئِنّ.','Rise from bowing and stand upright.'],
+  down:['نسجد السَّجْدة الأولى، ونطْمَئِنّ في السُّجود.','Make the first prostration calmly.'],
+  sit:['نَجْلِسُ بَيْنَ السَّجْدَتَيْنِ بِطُمَأْنِينَة.','Sit calmly between the two prostrations.'],
+  second:['نسجد السَّجْدة التانية، ونطْمَئِنّ في السُّجود.','Make the second prostration.'],
+  first:['نجلس عشان نقرأ التَّشَهُّد الأوّل.','Sit for the first tashahhud.'],
+  last:['نجلس للتَّشَهُّد الأخير، ونصلّي على النبيّ صلّى الله عليه وسلّم.','Sit for the final tashahhud and send blessings upon the Prophet.'],
+  peace:['نختم الصلاة بالتَّسْليم.','Finish the prayer with the taslim.']
  }
 }

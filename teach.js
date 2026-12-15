@@ -61,7 +61,7 @@ window.teachFamily=(()=>{
   dialog.querySelector('button').onclick=()=>{dialog.close();dialog.remove();dialog=null}
   document.body.append(dialog);dialog.showModal()
   try{chime([523,659,784,1046])}catch{}
-  try{speak(c.say)}catch{}
+  try{hudhudLine(c.say,820)}catch{}
  }
  // Add the button whenever a stage summary is shown (not the invite screen, which has no fact).
  function inject(){

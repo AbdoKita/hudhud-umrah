@@ -1,22 +1,12 @@
-// «اسمي»: the child types their own first name, and Hudhud greets them by it.
+// «اسمي»: the child types their own first name, shown in the greeting.
 // Kept on this device only, per child (profiles.js swaps fitra.childName), and the same
 // name the achievement card and the photo use. Never sent to a network voice.
 // Loads before hub.js (hub.js reads childName.get() while building the greeting).
 window.childName=(()=>{
  const key='fitra.childName'
  const get=()=>{try{return (localStorage.getItem(key)||'').replace(/[<>]/g,'').trim().slice(0,24)}catch{return ''}}
- // On-device voice only; with none, the bubble still shows the name in writing.
- function say(text){
-  try{
-   if(!sound||!window.speechSynthesis||!window.SpeechSynthesisUtterance)return
-   const en=document.documentElement.lang==='en'
-   const v=speechSynthesis.getVoices().find(v=>v.localService&&v.lang.startsWith(en?'en':'ar'))
-   if(!v)return
-   speechSynthesis.cancel();narrationAudio.pause()
-   const u=new SpeechSynthesisUtterance(text);u.voice=v;u.lang=v.lang;speechSynthesis.speak(u)
-  }catch{}
- }
-
+ // The name is displayed only. Play the same neutral greeting for every custom name.
+ function say(){hudhudLine(L(hubCopy.greeting[4]),384)}
  const copy=k=>L(identityCopy[k])
  const flag='fitra.identity.1'
  const chosen=()=>{try{return localStorage.getItem(flag)==='yes'&&!!playerChoice.current()}catch{return false}}
@@ -53,7 +43,7 @@ window.childName=(()=>{
    }catch{help.textContent=copy('error');return}
    playerChoice.select(picked)
    pop.close();homeHub.refresh();chime()
-   if(name)say(copy('hi')+name+'!')
+   if(name)say()
   }
   save.onclick=done
   input.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)done()}

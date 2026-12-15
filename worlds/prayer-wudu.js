@@ -609,7 +609,11 @@ storyScenes.wudu=(T,{child,batch,paint,shade})=>{
    fountain=committed=true;flash=1.12;chime([591]);lever.hidden=true;footnote.hidden=true
   }
   $('wAgain').onclick=()=>change(0)
-  $('wListen').onclick=()=>{if(!sound)setSound(true);else api.read(voiceLine)}
+  $('wListen').onclick=()=>{
+   promptDelay=0;api.root.classList.remove('hint')
+   guide.textContent=api.line(voiceLine)
+   if(!sound)setSound(true);else api.read(voiceLine)
+  }
   a.canvas.addEventListener('pointerdown',down)
   a.canvas.addEventListener('pointermove',move)
   for(const event of ['pointerup','pointercancel','lostpointercapture'])a.canvas.addEventListener(event,release)

@@ -27,7 +27,49 @@ window.madinahTrip=(()=>{
   const b=el('button','ui-btn '+(main?'ui-primary':'ui-secondary'),label)
   b.id='city'+id;b.type='button';b.onclick=action;return b
  }
- function silence(){clip.onended=clip.onerror=null;clip.pause();speak('')}
+ // Keep the local voice map available offline, including on file pages.
+ const recordings={
+  "شايفين القبّة الخضرا؟ ده المسجد النَّبَوي. يلّا نروح للباب.": "ar800",
+  "See the green dome? Let’s go to the door.": "en800",
+  "إحنا في مُصَلَّى الرِّجال. ندوّر على السجّادة الخضرا قُرْب المِنْبَر.": "ar801",
+  "Men’s area · Look for the green carpet near the pulpit.": "en801",
+  "إحنا في مُصَلَّى السَّيِّدات. ندوّر على السجّادة الخضرا قُرْب المِنْبَر.": "ar802",
+  "Women’s area · Look for the green carpet near the pulpit.": "en802",
+  "نروح لِرَفّ المَصَاحِف، ونختار مُصْحَف.": "ar803",
+  "Find the shelf and choose a Mushaf.": "en803",
+  "نمشي بالأسهم، أو نضغط على زرّ امشي معايا.": "ar804",
+  "Use the arrows or tap “Walk with me”.": "en804",
+  "بنبدأ الصلاة وإحنا واقفين. أوّل حاجة، تَكْبِيرَةُ الإِحْرَام.": "ar805",
+  "Stand and begin with the opening takbir.": "en805",
+  "وإحنا واقفين، بنقرأ سُورَة الفَاتِحَة.": "ar806",
+  "Recite Al-Fatihah while standing.": "en806",
+  "نركع، ونطْمَئِنّ في الرُّكوع.": "ar807",
+  "Bow and pause calmly.": "en807",
+  "نرفع من الرُّكوع ونقف مستقيمين، ونطْمَئِنّ.": "ar808",
+  "Rise from bowing and stand upright.": "en808",
+  "نسجد السَّجْدة الأولى، ونطْمَئِنّ في السُّجود.": "ar809",
+  "Make the first prostration calmly.": "en809",
+  "نَجْلِسُ بَيْنَ السَّجْدَتَيْنِ بِطُمَأْنِينَة.": "ar810",
+  "Sit calmly between the two prostrations.": "en810",
+  "نسجد السَّجْدة التانية، ونطْمَئِنّ في السُّجود.": "ar811",
+  "Make the second prostration.": "en811",
+  "نجلس عشان نقرأ التَّشَهُّد الأوّل.": "ar812",
+  "Sit for the first tashahhud.": "en812",
+  "نجلس للتَّشَهُّد الأخير، ونصلّي على النبيّ صلّى الله عليه وسلّم.": "ar813",
+  "Sit for the final tashahhud and send blessings upon the Prophet.": "en813",
+  "نختم الصلاة بالتَّسْليم.": "ar814",
+  "Finish the prayer with the taslim.": "en814",
+  "جارنا بيسلّم علينا. نقرّب من الغصن اللي على الطريق.": "ar817",
+  "A neighbor says hello. Find the little branch.": "en817",
+  "نمشي بهدوء لحدّ الصَّفّ.": "ar818",
+  "Walk quietly to the prayer row.": "en818"
+ }
+ function say(text){
+  const file=recordings[text]
+  if(file)speak(text,false,'voice/'+file+'.mp3')
+  else speak(text)
+ }
+ function silence(){clip.onended=clip.onerror=null;clip.pause();if(clip.hasAttribute('src')){clip.removeAttribute('src');clip.load()}speak('')}
  function audio(src,after){
   silence()
   const retry=()=>{if(onVisit)note(L('الصوت مش متاح دلوقتي. ممكن نجرّب تاني.','Recording unavailable. Try again.'))}
@@ -72,7 +114,7 @@ window.madinahTrip=(()=>{
   const close=()=>{home();prayerWorld.journey.showMap()}
   const back=btn('PrevStep',txt('back'),()=>paint(index-1))
   const next=btn('NextStep',txt('next'),()=>paint(index+1),true)
-  const replay=btn('StepVoice',txt('again'),()=>{if(!sound)setSound(true);speak(copy.textContent,true)})
+  const replay=btn('StepVoice',txt('again'),()=>{if(!sound)setSound(true);say(copy.textContent)})
   const quit=btn('StopStep',txt('close'),close)
   root.replaceChildren(panel,quit)
   actions.append(back,replay,next)
@@ -91,7 +133,7 @@ window.madinahTrip=(()=>{
    back.disabled=!i
    progress.textContent=prayerName()+' · '+txt('unit')+' '+num(unit)+' '+txt('of')+' '+num(n)
    copy.textContent=salahSteps.steps[step][+english]
-   speak(copy.textContent,true)
+   say(copy.textContent)
   }
   paint(0)
  }
@@ -207,17 +249,17 @@ window.madinahTrip=(()=>{
   const arrival=el('div','mdArrival');arrival.id='mdArrival'
   const guide=el('div','mdHint');guide.id='mdHint'
   const bird=el('img','');bird.src='guide.svg';bird.alt='هُدهُد'
-  const line=goal==='road'?L('جارنا بيسلّم علينا. نقرب من الغصن على الطريق.','A neighbor says hello. Find the little branch.'):
-   goal==='door'?L('شايفين القبّة الخضرا؟ يلا ناحية الباب.','See the green dome? Let’s go to the door.'):
-   goal==='garden'?L((girl()?'مصلّى السيدات':'مصلّى الرجال')+' · ندوّر على السجادة الخضرا قرب المنبر.',(girl()?'Women’s area':'Men’s area')+' · Look for the green carpet near the pulpit.'):
-   goal==='book'?L('نروح لرف المصاحف ونختار مصحف.','Find the shelf and choose a Mushaf.'):
-   goal==='row'?L('نمشي بهدوء لحد الصف.','Walk quietly to the prayer row.'):
-   L('نمشي بالأسهم أو نضغط «امشِ معايا».','Use the arrows or tap “Walk with me”.')
+  const line=goal==='road'?L('جارنا بيسلّم علينا. نقرّب من الغصن اللي على الطريق.','A neighbor says hello. Find the little branch.'):
+   goal==='door'?L('شايفين القبّة الخضرا؟ ده المسجد النَّبَوي. يلّا نروح للباب.','See the green dome? Let’s go to the door.'):
+   goal==='garden'?L(girl()?'إحنا في مُصَلَّى السَّيِّدات. ندوّر على السجّادة الخضرا قُرْب المِنْبَر.':'إحنا في مُصَلَّى الرِّجال. ندوّر على السجّادة الخضرا قُرْب المِنْبَر.',(girl()?'Women’s area':'Men’s area')+' · Look for the green carpet near the pulpit.'):
+   goal==='book'?L('نروح لِرَفّ المَصَاحِف، ونختار مُصْحَف.','Find the shelf and choose a Mushaf.'):
+   goal==='row'?L('نمشي بهدوء لحدّ الصَّفّ.','Walk quietly to the prayer row.'):
+   L('نمشي بالأسهم، أو نضغط على زرّ امشي معايا.','Use the arrows or tap “Walk with me”.')
   guide.append(bird,el('span','',line))
   arrival.append(guide)
   root.append(arrival,btn('Focus','',focus,true))
   faceGoal()
-  if(!['road','row'].includes(goal))speak(line,true)
+  say(line)
  }
  function faceGoal(){
   const [x,z]=points[goal];free.a=Math.atan2(x-free.x,free.z-z)
@@ -304,6 +346,8 @@ window.madinahTrip=(()=>{
    c.photoPoint=!near&&!!photoAt[goal]
    const b=$('cityFocus')
    b.textContent=near?targetName():route.length?L('نقف شوية','Pause'):L('امشِ معايا','Walk with me')
+   // Inside the ring the task button moves to the middle, where a child's thumb finds it.
+   b.classList.toggle('mdHere',near)
    if(!near)b.append(el('small','',targetName()),el('i','mdDial'))
    lastNear=near
   }
@@ -450,9 +494,18 @@ window.madinahTrip=(()=>{
   free.order=step;elapsed=0
   const back=btn('PrevStep',L('السابق','Back'),()=>{orderIndex--;pose()})
   back.disabled=orderIndex===0
-  const play=btn('Play',autoPrayer?L('وقفة','Pause'):L('كمّل','Continue'),()=>{autoPrayer=!autoPrayer;play.textContent=autoPrayer?L('وقفة','Pause'):L('كمّل','Continue')})
-  panel('pray',words[step.key][+english],C.names[slot][+english]+' · '+L('ركعة ','Unit ')+num(step.unit)+' / '+num(orders.at(-1).unit),back,play,
+  const cue={takbir:'open',qiyam:'stand',rise:'stand',ruku:'bow',itidal:'rise',sujud:'down',jalsa:'sit',sujud2:'second',tashahhud:step.unit===orders.at(-1).unit?'last':'first',taslim:'peace'}[step.key]
+  const line=salahSteps.steps[cue][+english]
+  const replay=()=>{elapsed=0;say(line)}
+  const play=btn('Play',autoPrayer?L('وقفة','Pause'):L('كمّل','Continue'),()=>{
+   autoPrayer=!autoPrayer
+   play.textContent=autoPrayer?L('وقفة','Pause'):L('كمّل','Continue')
+   if(autoPrayer)replay();else speak('')
+  })
+  const listen=btn('StepVoice',salahSteps.again[+english],()=>{if(!sound)setSound(true);replay()})
+  panel('pray',words[step.key][+english]+' · '+C.names[slot][+english]+' · '+num(step.unit)+' / '+num(orders.at(-1).unit),line,back,play,listen,
    btn('NextStep',orderIndex===orders.length-1?L('الساحات','Courtyard'):L('التالي','Next'),()=>{orderIndex++;pose()},true))
+  replay()
  }
  function shade(){
   panel('shade',L('مظلّات الساحة','Courtyard canopies'),L('المظلّات بتفتح فوقنا! نتفرّج على الحمام من بعيد.','The canopies are opening! Watch the pigeons from a distance.'),
@@ -501,7 +554,8 @@ window.madinahTrip=(()=>{
   if(free.action==='pray'&&autoPrayer){
    elapsed+=dt
    const key=free.order.key
-   if(elapsed>({taslim:3.4,rise:2.8,sujud:2.7,tashahhud:2.7}[key]||2.18)){orderIndex++;pose()}
+   const speaking=sound&&!narrationAudio.paused&&!narrationAudio.ended&&!narrationAudio.error
+   if((!speaking||elapsed>15)&&elapsed>({taslim:3.4,rise:2.8,sujud:2.7,tashahhud:2.7}[key]||2.18)){orderIndex++;pose()}
   }
   world.draw(dt,0,0,0,free.walking,0,free)
  }

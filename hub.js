@@ -86,8 +86,9 @@ window.homeHub=(()=>{
    bubble.textContent=L(playHelp.helloTip)
    greet.classList.add('hello')
    if(!calmJourney())greet.querySelector('img').animate([{transform:'rotate(-12deg)'},{transform:'translateY(-7px) rotate(9deg)'},{transform:'none'}],460)
-   // Never send the child's real name to a network voice: say it only with an on-device voice.
-   if(own)childName.say(name);else speak(name,returning,welcome[english?'en':'ar'][at<0?4:at])
+   if(returning)hudhudLine(text('welcomeBack'),826)
+   else if(own)childName.say()
+   else speak(name,false,welcome[english?'en':'ar'][at<0?4:at])
    restoreName=setTimeout(()=>{greet.classList.remove('hello');bubble.textContent=name},2600)
   }
   $('hubOptions').onclick=()=>settings(!document.body.classList.contains('hubSettings'))
@@ -152,7 +153,7 @@ window.homeHub=(()=>{
    return '<button class="ui-btn ui-secondary hubTrack" data-shelf="'+id+'" data-world="'+id+'"><b>'+worldName(id)+'</b><span dir="auto">'+L(progressLabels.stages)+' '+progressText(stats(id),size)+'</span></button>'+
     (adult&&missing.length?'<small>'+text('help')+' · '+missing.join(' · ')+'</small>':'')
   }).join('')
-  modal(text(adult?'adult':'passport'),'<div class="hubScore">'+svg('star')+L(progressLabels.all)+' '+number(total())+(adult?' · '+number(Math.floor((data.ms||0)/60000))+' '+text('minutes'):'')+'</div>'+
+  modal(text(adult?'adult':'passport'),'<div class="hubScore">'+svg('star')+(english?'Stage stars':'نجوم المراحل')+' '+number(total())+(adult?' · '+number(Math.floor((data.ms||0)/60000))+' '+text('minutes'):'')+'</div>'+
    agePicker+(!adult&&window.wardrobe?'<button class="ui-btn ui-secondary" id="hubCloset">'+wardrobe.icon+L(closetCopy.title)+'</button>':'')+(!adult?button('hubCards','albumTitle','book','ui-secondary'):'')+
    (reviews?button('hubReview','practice','book','ui-primary'):'')+
    (medals?'<div class="firstKeepsake">'+svg('day')+text('teacherMedals')+' · '+number(medals)+'</div>':'')+
@@ -160,6 +161,7 @@ window.homeHub=(()=>{
    (!adult?'<h3>'+text('albums')+'</h3>':'')+rows+
    (journey.flags(7)&1?button('hubAward','award','book'):'')+
    (adult?button('hubHelp','guide','book')+'<button class="ui-btn ui-secondary" id="hubNews">'+$('releaseButton').textContent+'</button>'+button('hubReset','again','play')+ '<small>'+$('offlineStatus').textContent+'</small>':'<small>'+text('unlock')+'</small>'),'hubPanel')
+  window.hudhudFlight?.passport(adult)
   for(const b of pop.querySelectorAll('[data-shelf]'))b.onclick=()=>{
    if(!b.isConnected||!pop.open)return
    const g=gameFor(b.dataset.shelf);if(!g)return
@@ -282,7 +284,7 @@ function openIslands(){
   clearTimeout(resetMessage)
   if(!r){
    intro.textContent=label('building')
-   speak(intro.textContent)
+   hudhudLine(intro.textContent,821)
    resetMessage=setTimeout(()=>intro.replaceChildren(demo),3600)
    return
   }

@@ -33,7 +33,7 @@ function burstFrom(el,count){
  burst(r.left+r.width/2,r.top+r.height/2,count)
 }
 // iPhone Safari only lets audio start inside the tap itself. Stages begin after the cloud
-// transition, so wake the narrator's audio and speech voice during the tap.
+// transition, so wake the narrator's audio during the tap.
 function unlockVoice(){
  if(!sound)return
  try{
@@ -42,9 +42,6 @@ function unlockVoice(){
    const src=new URL('voice/ar100.mp3',location.href).href
    a.src=src;a.muted=true
    a.play().then(()=>{if(a.src===src)a.pause()}).catch(()=>{}).finally(()=>{a.muted=false})
-  }
-  if(window.speechSynthesis&&window.SpeechSynthesisUtterance){
-   const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)
   }
  }catch{}
 }
@@ -394,6 +391,7 @@ function createJourney(config){
   on('next',()=>storyMap(i))
   on('read',()=>say('facts'+i))
   say('storyInvite')
+  window.hudhudFlight?.offer()
   const target=$('j-quiz')
   setTimeout(()=>burstFrom(target,14),340)
  }
@@ -413,6 +411,7 @@ function createJourney(config){
   on('next',()=>{const next=$('j-next');speak('');transition(()=>{if(pop.open&&next.isConnected)showMap(i)})})
   on('read',()=>say('facts'+i))
   say(i===final?'victory':'reward')
+  window.hudhudFlight?.offer()
   setTimeout(()=>burstFrom(pop.querySelector('.j-score .won:last-of-type')||pop.querySelector('.j-score'),24),420)
  }
  function newQuiz(){return {at:0,wrong:[],band:ageBand()}}
@@ -456,7 +455,7 @@ function createJourney(config){
    }
   }
   on('skip',()=>{delete run.quiz;save();if(finishAlbumQuiz())return;if(storyChallenge)storyMap(i);else results()})
-  speak(prompt,true)
+  hudhudLine(prompt,truth?815:816);panelVoice=voiceId
  }
  function challenge(){
   const i=run.i,q=run.quiz,items=q.items??=quizItems(i,q.band)
@@ -629,7 +628,7 @@ const practiceCards=(()=>{
   if(c.kind==='word'&&s?.type==='order'&&s.words[n]){
    const answer=s.words[n],other=s.words.slice(+n+1).find(w=>w!==answer)
    if(!other)return
-   return {prompt:L(+n?hubCopy.nextWord:hubCopy.firstWord),prefix:s.words.slice(0,+n).join(level==='elephant'?' ۝ ':' '),answer,other,hint:s.ref?L(s.ref):'',verse:true}
+   return {prompt:L(+n?hubCopy.nextWord:hubCopy.firstWord),voice:'voice/'+lang+(+n?836:835)+'.mp3',prefix:s.words.slice(0,+n).join(level==='elephant'?' ۝ ':' '),answer,other,hint:s.ref?L(s.ref):'',verse:true}
   }
  }
  const valid=()=>cards.filter(c=>resolve(c))

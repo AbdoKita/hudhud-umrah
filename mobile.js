@@ -81,7 +81,9 @@ const mobile=(()=>{
  const newsKey='fitra.news.'+location.pathname.replace(/index\.html$/,'')
  const sw=hosted&&window.isSecureContext&&navigator.serviceWorker
  let registration,checking=false,lastCheck=0,state='',pending=null,newer=false,applying=false
- let applyTimer=0,retry=false,reloading=false
+ let applyTimer=0,retry=false,reloading=false,resumed=false
+ // A tap on the update button survives one reload if the old worker is still busy.
+ const applyKey=newsKey+'.apply'
  const watched=new WeakSet()
  function atHome(){return !byId('home').hidden&&!pop.open&&!document.hidden}
  function renderRelease(){
@@ -107,7 +109,7 @@ const mobile=(()=>{
   byId('doneNews').onclick=()=>pop.close()
   byId('readNews').onclick=()=>{
    if(!sound)setSound(true)
-   speak(rows.map(([,key])=>jt(key)).join(' '),true)
+   hudhudLine(rows.map(([,key])=>jt(key)).join(' '),827)
    activeVoice=voiceId
   }
  }
@@ -118,25 +120,51 @@ const mobile=(()=>{
   // Let the applying state paint first, even when another tab already activated the update.
   setTimeout(()=>{if(atHome())location.reload();else reloading=false},300)
  }
+ function resumeFromHome(){
+  try{
+   sessionStorage.setItem(applyKey,JSON.stringify({version,time:Date.now()}))
+   reloading=true;clearTimeout(applyTimer);location.reload();return true
+  }catch{reloading=false;resumed=true;return false}
+ }
  function activateRelease(){
   if(!atHome()||applying)return
   if(!pending&&!newer&&!retry){releaseNotes();return}
   try{sessionStorage.setItem(newsKey,String(version))}catch{}
+  const manualRetry=retry&&resumed&&registration?.waiting?.state==='installed'
   applying=true;retry=false;renderRelease()
   const hub=byId('hub')
   if(hub)hub.inert=true
   const banner=document.createElement('div')
   banner.id='updateProgress';banner.setAttribute('role','status')
   banner.textContent=jt('newsLoading');document.body.append(banner)
-  let requested=null,started=Date.now()
+  // Release voices first: open media requests can keep the old worker busy.
+  try{speak('')}catch{}
+  for(const media of [narrationAudio,...document.querySelectorAll('audio,video')]){
+   try{if(media){media.pause();media.removeAttribute('src');media.load()}}catch{}
+  }
+  // If even the resumed request timed out, an explicit retry starts with a
+  // fresh client. Never schedule another automatic reload on a resumed page.
+  if(manualRetry&&resumeFromHome())return
+  let requested=null,requestedAt=0,started=Date.now(),resent=false
   function poll(){
    if(!applying||reloading)return
    if(newer){confirmReload();return}
    const worker=registration?.waiting||pending
    if(worker?.state==='installed'&&worker!==requested){
-    try{worker.postMessage({type:'APPLY_RELEASE'});requested=worker}catch{}
+    try{worker.postMessage({type:'APPLY_RELEASE'});requested=worker;requestedAt=Date.now()}catch{}
    }
-   identifyController()
+   // Still waiting: reload once. The new worker keeps its request and this page finishes it.
+   if(requested?.state==='installed'&&!resumed&&Date.now()-requestedAt>=4000&&atHome()){
+    if(resumeFromHome())return
+   }
+   // One bounded resend covers a message lost while the worker was waking.
+   if(resumed&&!resent&&requested?.state==='installed'&&Date.now()-requestedAt>=1500){
+    resent=true
+    try{requested.postMessage({type:'APPLY_RELEASE'})}catch{}
+   }
+   // Don't keep the outgoing worker busy with version messages while it
+   // needs to become idle. controllerchange will identify the new one.
+   if(worker?.state!=='installed')identifyController()
    if(!worker&&!registration?.installing&&Date.now()-started<1000)checkRelease(true)
    if(Date.now()-started>15000){
     applying=false;retry=true;pending=registration?.waiting||null
@@ -179,7 +207,7 @@ const mobile=(()=>{
   worker.addEventListener('statechange',changed);changed()
  }
  async function checkRelease(force=false){
-  if(!sw||checking||navigator.onLine===false)return
+  if(!sw||checking||(applying&&!force)||navigator.onLine===false)return
   if(!force&&Date.now()-lastCheck<60000)return
   checking=true;lastCheck=Date.now()
   try{
@@ -206,6 +234,18 @@ const mobile=(()=>{
   showState(sw.controller?'ready':'wait')
   if(navigator.onLine===false&&!sw.controller)showState('nosave')
   checkRelease(true)
+  let resume=0
+  try{resume=JSON.parse(sessionStorage.getItem(applyKey));sessionStorage.removeItem(applyKey)}catch{}
+  if(resume?.version===version&&Date.now()-resume.time<120000){
+   resumed=true
+   let tries=0
+   const again=()=>{
+    if(applying||reloading)return
+    if(registration&&atHome()&&(pending||newer||registration.waiting)){pending??=registration.waiting;activateRelease();return}
+    if(tries++<40)setTimeout(again,500)
+   }
+   setTimeout(again,500)
+  }
   try{
    const old=Number(sessionStorage.getItem(newsKey))
    if(old&&version>old&&atHome()){

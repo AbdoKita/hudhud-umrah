@@ -89,7 +89,7 @@ window.wardrobe=(()=>{
   buttons('piece').forEach((b,i)=>b.onclick=()=>{
    if(price[i]>score()){
     note.textContent=text('unlock')+' '+number(price[i])+' ★ · '+text('keep')
-    speak(note.textContent,true);return
+    hudhudLine(note.textContent,822+i);return
    }
    draft.piece=i;angle=i===3?-2.48:-.16;update()
   })
@@ -104,7 +104,7 @@ window.wardrobe=(()=>{
     localStorage.setItem(key,JSON.stringify({...read(),[id]:{shade:draft.shade,piece:draft.piece}}))
    }catch{note.textContent=text('saveFailed');return}
    chime([523,659,784]);note.textContent=text('saved')+(english?' ':'')+tr(players[id].label)+'!'
-   speak(note.textContent,true)
+   hudhudLine(note.textContent,822)
    angle=-.16;rotate(0)
   }
   $('closetBack').onclick=back

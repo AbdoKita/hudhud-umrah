@@ -28,9 +28,6 @@ window.a11ySettings=(()=>{
  function save(){try{localStorage.setItem(key,JSON.stringify(state))}catch{}}
  // Recorded narration: a new src resets playbackRate in some browsers, so set it on every play.
  try{narrationAudio.addEventListener('play',()=>{narrationAudio.playbackRate=rate();narrationAudio.preservesPitch=true})}catch{}
- // Spoken fallback (speechSynthesis) gets the same pace.
- const synth=window.speechSynthesis
- if(synth){const speakNow=synth.speak.bind(synth);synth.speak=u=>{if(state.slow&&u)u.rate=(u.rate||1)*.85;return speakNow(u)}}
  function open(){
   const c=copy[document.documentElement.lang==='en'?'en':'ar']
   const rows=['big','calm','slow'].map(k=>

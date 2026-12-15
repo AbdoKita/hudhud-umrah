@@ -11,7 +11,7 @@ window.prayerWorld=(()=>{
  const read=i=>{
   const special=!english&&female()&&prayerCopy.girlLines[i]
   const clip=special?prayerCopy.girlAudio?.[i]:voices[english?'en':'ar'][i]
-  const audio=clip?.startsWith('voice/')&&i>=4&&i<=13?clip+'?v=24':clip
+  const audio=clip&&!english?clip+'?v=35':clip
   speak(line(i),!audio,audio)
  }
  root.id='prayerUI';root.hidden=true;$('game').append(root)

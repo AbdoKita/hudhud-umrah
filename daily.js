@@ -49,7 +49,7 @@ window.dailyMission=(()=>{
   if(yes)yes.onclick=()=>{
    const s=load();if(!s.days.includes(today()))s.days.push(today());s.days=s.days.slice(-400);save(s)
    try{chime([523,659,784,1046])}catch{}
-   try{speak(c.cheer)}catch{}
+   try{hudhudLine(c.cheer,819)}catch{}
    open()
   }
   document.body.append(dialog);dialog.showModal()

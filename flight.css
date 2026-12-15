@@ -1,0 +1,62 @@
+#popup #content #flyNow,#flightShelf button,#flyDialog button,#flightShelf select{
+ box-sizing:border-box;min-height:56px;min-width:56px;font:800 18px/1.35 body,"Segoe UI",sans-serif;
+ cursor:pointer;border-radius:22px;border:2px solid white;touch-action:manipulation
+}
+#popup #content #flyNow{display:flex;align-items:center;justify-content:center;gap:10px;padding:4px 12px;width:100%;
+ color:white;background:linear-gradient(155deg,#109da2,#066773);box-shadow:0 4px 0 #00444c,0 7px 14px #002d3930}
+#popup #content #flyNow img{width:49px;height:49px;object-fit:contain}
+#popup #content #flyNow b{border-radius:18px;background:#ffdc74;color:#573513;padding:6px 13px}
+#flightShelf{color:#11534a;background:#e3f6f1;border-radius:21px;padding:12px;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:7px}
+#flightShelf strong,#flightShelf small,#flightShelf label{flex:1 0 100%}
+#popup #flightShelf strong{color:#07544c;text-shadow:none}
+#flightShelf label{display:flex;align-items:center;justify-content:space-around;gap:9px}
+#flightShelf select,#flightShelf button{background:white;border:2px solid #88bfb8;color:#074b4b;padding:6px;font-size:16px}
+#flightShelf button[aria-pressed=true]{background:#08665a;color:white}
+.flightAlbum,.flightCount{display:flex;align-items:center;justify-content:center;gap:6px}
+.flightAlbum{flex:1 0 100%;flex-wrap:wrap;gap:12px}.flightAlbum:empty{display:none}
+.flightAlbum span{display:grid;justify-items:center;font-size:14px}
+#flightShelf svg,#flyDialog .flightCount svg{height:32px;width:32px;flex:none}
+#flyDialog{position:fixed;inset:0;overflow:hidden;margin:0;padding:0;width:100%;height:100%;max-width:none;max-height:none;border:none;border-radius:0;
+ background:#72d9ef;color:#054959;touch-action:none;overscroll-behavior:none;user-select:none;-webkit-user-select:none;outline:none;
+ font:800 19px/1.4 body,"Segoe UI",sans-serif;animation:flyAppear .24s ease-out}
+#flyDialog::backdrop{background:#0a7b91}
+#flightView{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+#flightView:active{cursor:grabbing}
+#flyDialog button{display:grid;place-items:center;box-shadow:0 4px #014d58,0 7px 12px #03364630;color:white;background:linear-gradient(#13868a,#056062);padding:4px}
+#flyDialog button:active,#popup #content #flyNow:active{translate:0 3px;box-shadow:none}
+#flyDialog button:focus-visible,#flightShelf button:focus-visible{outline:4px solid #723987;outline-offset:3px}
+#flyDialog button svg{display:block;width:38px;height:38px}
+#flyDialog .flightHUD{position:absolute;top:max(10px,var(--top));left:max(10px,var(--left));right:max(10px,var(--right));display:flex;gap:6px;align-items:center;pointer-events:none}
+#flyDialog .flightHUD>div{display:flex;align-items:center;justify-content:center;background:#ffffffed;box-shadow:0 3px #07567333;min-height:48px;border-radius:24px;padding:1px 10px;gap:4px}
+#flyDialog .flightHUD span{display:grid;text-align:center;font-size:14px}
+#flyDialog .flightHUD b{font-size:21px;line-height:1.2}
+#flyDialog .flightHUD svg{width:31px;height:34px}
+#flyDialog #flyCard:not(.found) svg{opacity:.4;filter:grayscale(1)}
+#flyDialog #flyPause{margin-inline-start:auto;pointer-events:auto}
+#flyPad{position:absolute;bottom:max(18px,calc(var(--bottom) + 6px));left:50%;transform:translateX(-50%);display:flex;gap:9px}
+#flyDialog #flyPad button{height:clamp(56px,8vmin,73px);aspect-ratio:1;border-radius:45%}
+#flyPad [data-fly-dir="0"] svg{transform:rotate(-90deg)}
+#flyPad [data-fly-dir="2"] svg{transform:rotate(180deg)}
+#flyPad [data-fly-dir="3"] svg{transform:rotate(90deg)}
+#flyDialog #flyTrick,#flyDialog #flyPanel button:first-of-type{background:linear-gradient(#ffeb92,#ffb934);box-shadow:0 4px #bf731b;color:#59310e}
+#flyDialog #flyTrick{position:absolute;bottom:max(92px,calc(var(--bottom) + 84px));left:50%;transform:translateX(-50%);min-width:105px;padding:4px 14px}
+#flyHint{position:absolute;top:calc(max(10px,var(--top)) + 68px);left:50%;transform:translateX(-50%);border-radius:30px;background:#084d60e8;padding:6px 18px;color:white;pointer-events:none;width:max-content;max-width:92%;text-align:center}
+#flyPanel{position:absolute;inset:0;display:grid;place-items:center;background:#00435e55;padding:10px;overflow:auto;touch-action:pan-y}
+#flyDialog.rest .flightHUD,#flyDialog.rest #flyPad,#flyDialog.rest #flyTrick,#flyDialog.rest #flyHint,#flyDialog [hidden]{display:none}
+#flyPanel section{background:#fff9e9;border-radius:36px;border:4px solid white;box-shadow:0 8px 0 #d6b47d,0 15px 46px #00445f66;display:grid;gap:13px;justify-items:center;text-align:center;width:min(96%,360px);padding:23px 12px;animation:flyAppear .24s ease-out;box-sizing:border-box}
+#flyPanel strong{font:34px/1.3 show,"Segoe UI",sans-serif;color:#075a54;text-shadow:none}
+#flyPanel button{width:80%}
+#flyDialog .flightGift svg{width:84px;height:84px;transform:rotate(-10deg)}
+#flyDialog .flightGift svg+svg{transform:rotate(9deg)}
+@keyframes flyAppear{from{opacity:.25;scale:.97}}
+@media(min-width:600px){
+ #flyDialog #flyTrick{bottom:max(20px,calc(var(--bottom) + 12px));left:auto;right:max(var(--right),5%);transform:none}
+ #flyPad{gap:16px}
+}
+@media(max-height:500px){
+ #flyDialog #flyPanel section{gap:6px;padding:10px}
+ #flyDialog .flightGift svg{width:47px;height:47px}
+ #flyDialog #flyHint{top:max(70px,calc(var(--top) + 60px));font-size:15px;padding:3px 12px}
+}
+@media(prefers-reduced-motion:reduce){#flyDialog,#flyPanel section{animation:none}}
+.a11yCalm #flyDialog,.a11yCalm #flyPanel section{animation:none}

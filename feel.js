@@ -16,7 +16,7 @@ window.touchFeel=(()=>{
  }
  const calm=()=>document.documentElement.classList.contains('a11yCalm')
  // Walking and other held buttons already give their own feedback; long presses should not buzz.
- const skip=b=>b.disabled||b.id==='walk'||b.closest('#world,.j-node[disabled]')
+ const skip=b=>b.disabled||b.id==='walk'||b.closest('#world,#flyDialog,#flyNow,.j-node[disabled]')
  document.addEventListener('pointerdown',e=>{
   const b=e.target.closest('button,[role=button],.j-node,a.btn')
   if(!b||skip(b))return

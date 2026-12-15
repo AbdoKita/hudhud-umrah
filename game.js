@@ -23,18 +23,12 @@ for(let i=0;i<27;i++){
  $('dust').append(mote)
 }
 const digits=v=>String(v).replace(/[0-9]/g,d=>'٠١٢٣٤٥٦٧٨٩'[d])
-const synth=window.speechSynthesis
-let sound=true,ctx,voices=[],voiceId=0,voiceMissing=false
-function refresh(){
- const language=english?'en':'ar'
- voices=synth?.getVoices().filter(v=>v.lang.toLowerCase().split(/[-_]/)[0]===language)||[]
-}
-refresh();synth?.addEventListener('voiceschanged',refresh)
+let sound=true,ctx,voiceId=0,voiceMissing=false
 const narrationAudio=new Audio()
 const playEffects=new Set()
 function stopEffects(){for(const node of playEffects)try{node.stop()}catch{}playEffects.clear()}
 let guideClips=english?narrationEn:narration
-let currentCue='',normalCue='',voiceRetry=0
+let currentCue='',normalCue=''
 // A follow-up belongs only to the clip that queued it, never to the next scene.
 let pendingLine=null
 function afterNarration(fn){
@@ -47,7 +41,7 @@ function afterNarration(fn){
  }
  narrationAudio.addEventListener('ended',pendingLine,{once:true})
 }
-let lapVoice=null,deviceLap=null
+let lapVoice=null
 // A new source can be set as soon as the old track is finished, but not before its ended event.
 narrationAudio.addEventListener('ended',()=>{if(narrationAudio.ended)lapVoice=null})
 narrationAudio.addEventListener('playing',()=>{
@@ -57,24 +51,24 @@ narrationAudio.addEventListener('playing',()=>{
   narrationAudio.playbackRate=1.12
  }
 })
-function speak(text,backup=false,override=''){
- lapVoice=deviceLap=null
+// Keep the original three-argument call signature for bundled world scripts.
+function speak(text,_backup=false,override=''){
+ lapVoice=null
  const id=++voiceId
- clearTimeout(voiceRetry)
  if(pendingLine){narrationAudio.removeEventListener('ended',pendingLine);pendingLine=null}
  $('speak').classList.remove('needsTap')
- synth?.cancel();narrationAudio.pause()
+ narrationAudio.pause()
  if(!text)stopEffects()
  if(!sound||!text)return
  const lang=english?'en':'ar',intro=hudhudIntro[lang]
  const story=!!globalThis.storyPlayer?.playing()&&!pop.open
  // stage belongs to Umrah and may still be "choose" throughout another world.
- const introducing=active&&!story&&stage==='choose'&&text===intro.title+'. '+intro.text
+ const introducing=!story&&text===intro.title+'. '+intro.text
  const line=story&&text===normalCue?guideText:text
  const verse=story&&globalThis.storyPlayer?.verseClip?.(line)
  const storyClip=story&&(verse||storyPlayer.clip(lang,line)||window.storyRecordings?.[lang]?.[line])
  const clip=override||(introducing?guideClips.choose:storyClip||hajar.clip(text)||journeyClip(text)||guideClips[text])
- if(!backup&&clip){
+ if(clip){
    if((stage==='tawaf'||stage==='sai')&&text===normalCue&&!pop.open){
     lapVoice={stage,lap,clock:0,changed:performance.now()}
    }
@@ -89,34 +83,17 @@ function speak(text,backup=false,override=''){
      note(jt(verse?'verseReplay':'grandpaReplay'))
      return
     }
-    speak(text,true)
+    lapVoice=null
+    voiceMissing=true
+    if(error.name!=='AbortError')note(english?'Could not play the recording. Try again.':'تعذّر تشغيل التسجيل. جرّب تاني.')
    })
    return
  }
- if(!synth||!window.SpeechSynthesisUtterance){voiceMissing=true;return}
- refresh()
- if(!voices.length&&!backup){
-   voiceRetry=setTimeout(()=>{if(id===voiceId)speak(text,true)},450)
-   return
- }
- const u=new SpeechSynthesisUtterance(story?line:spokenText(text))
- // Verse word-order activities keep the original Arabic even in the English UI.
- const arabicLine=story&&english&&/^[\u0600-\u06ff]/.test(line)
- const pool=arabicLine?synth.getVoices().filter(v=>/^ar\b/i.test(v.lang)):voices
- const male=story&&pool.find(v=>/Hamed|Shakir|Majed|Maged|Naayf|Omar|Ali |Guy |Daniel|David|George|Andrew|James|Ryan|\bMale\b/i.test(v.name))
- const selected=male||pool.find(v=>v.localService)||pool.find(v=>/Egypt|Salma|Saudi/.test(v.name))||pool[0]
- if(selected)u.voice=selected
- u.lang=selected?.lang||(english&&!arabicLine?'en-US':'ar-SA')
- u.rate=story ? .89 : .92
- u.pitch=story ? .9 : 1.06
- u.onerror=e=>{if(id===voiceId&& !['interrupted','canceled'].includes(e.error))voiceMissing=true}
- u.onstart=()=>{if(id===voiceId)voiceMissing=false}
- if(text===normalCue&&!pop.open&&(stage==='tawaf'||stage==='sai')){
-   // Only this lap's speech can affect walking. Some device voices miss their end event.
-   deviceLap={stage,lap,until:performance.now()+20000}
-   u.onend=()=>{if(id===voiceId)deviceLap=null}
- }
- synth.speak(u)
+ // A missing file must never change the narrator or read a child's name.
+ voiceMissing=true
+}
+function hudhudLine(text,number){
+ speak(text,false,'voice/'+(english?'en':'ar')+number+'.mp3')
 }
 function chime(notes=[660,880]){
  if(!sound||!window.AudioContext)return
@@ -418,7 +395,6 @@ function toggleLanguage(){
  speak('');english=!english
  applyLanguage()
  guideClips=english?narrationEn:narration
- refresh()
  world?.relabel()
  if(active&&!free&&!praiseNext)placeCards.umrahStop(stage,f)
  if(globalThis.prayerWorld?.playing()){prayerWorld.refresh();return}
@@ -793,19 +769,20 @@ function go(next,round=0,progress=0,valleySave,repetitions=0,position){
 
 // Certificate with the child's own name (Claude). The name stays on this device only.
 const childNameKey='fitra.childName'
-function drawCertificate(name,hero){
+function drawCertificate(name,hero,plain=false){
  const a=document.createElement('canvas');a.width=1200;a.height=820;const c=a.getContext('2d')
  c.fillStyle='#056A4A';c.fillRect(0,0,1200,820);c.fillStyle='#F1EEE7';c.fillRect(24,24,1152,772)
  c.strokeStyle='#efb237';c.lineWidth=4;c.strokeRect(44,44,1112,732)
- c.drawImage($('fitraOnCream'),542,68,116,160)
+ // Plain mode skips pictures when a browser blocks reading the canvas (file pages, some phones).
+ if(!plain)c.drawImage($('fitraOnCream'),542,68,116,160)
  c.fillStyle='#056A4A'
  for(const x of [90,1110]){
   c.beginPath();c.arc(x,90,34,0,Math.PI*2);c.fill()
-  c.drawImage($('fitraWhiteMark'),x-21,69,42,41)
+  if(!plain)c.drawImage($('fitraWhiteMark'),x-21,69,42,41)
  }
- c.drawImage($('speak').firstElementChild,985,626,125,125)
+ if(!plain)c.drawImage($('speak').firstElementChild,985,626,125,125)
  // The child's own character, framed in gold opposite Hudhud.
- if(hero&&hero.complete&&hero.naturalWidth){
+ if(!plain&&hero&&hero.complete&&hero.naturalWidth){
   c.save();c.beginPath();c.arc(150,688,74,0,Math.PI*2);c.fillStyle='#fff6df';c.fill();c.clip()
   // Card art is 390x564 with the child standing in the middle; crop to the child.
   const k=hero.naturalWidth/390
@@ -835,22 +812,17 @@ function certificate(){
   '<img id="certImage" style="display:block;width:100%;height:auto;object-fit:contain;flex:none" alt="'+tr('أتممت رحلة تعلم العمرة مع هدهد')+'"><a class="btn" id="certSave">'+tr('احفظ البطاقة')+'</a>')
  const input=$('certName'),img=$('certImage'),save=$('certSave')
  const hero=new Image();hero.onload=()=>paint();hero.src=window.wardrobe?.card(playerId)||(players[playerId]||players.adam).picture
- // Hudhud congratulates the child by name once the name is finished (blur or Enter).
+ // Keep the child's name on the card and play a fixed congratulation.
  let cheered=''
  const cheer=()=>{const n=input.value.replace(/[<>]/g,'').trim().slice(0,24);if(!n||n===cheered)return;cheered=n
-  // Never pass a child's name to a network speech service.
-  if(!sound)return
-  refresh()
-  const localVoice=voices.find(v=>v.localService)
-  if(!localVoice||!window.SpeechSynthesisUtterance){speak(friendsCopy.praise,false,guideClips[friendsCopy.praise]);return}
-  speak('')
-  const line=new SpeechSynthesisUtterance(certificateFields.congratulate[+english]+n+'!')
-  line.voice=localVoice;line.lang=localVoice.lang;synth.speak(line)
+  speak(friendsCopy.praise,false,guideClips[friendsCopy.praise])
  }
  input.onchange=()=>{childName.set(input.value);cheer()}
  input.value=name
  const paint=()=>{
-  const n=input.value.replace(/[<>]/g,'').trim().slice(0,24),url=drawCertificate(n,hero)
+  const n=input.value.replace(/[<>]/g,'').trim().slice(0,24)
+  let url
+  try{url=drawCertificate(n,hero)}catch{try{url=drawCertificate(n,null)}catch{url=drawCertificate(n,null,true)}}
   img.src=url;save.href=url;save.download=(n?n+' - ':'')+tr('رحلتي للعمرة.png')
   if(input.isConnected)childName.set(n)
  }
@@ -1021,7 +993,6 @@ window.addEventListener('pagehide',()=>{speak('');save()})
 // Track the extra distance beyond Grandpa's place in the group, in scene units.
 function remainingLapVoice(){
  const line=lapVoice,a=narrationAudio
- if(!line&&sound&&deviceLap?.stage===stage&&deviceLap.lap===lap&&synth?.speaking&&performance.now()<deviceLap.until)return .5
  if(!line||line.stage!==stage||line.lap!==lap||!sound)return 0
  const now=performance.now()
  if(a.currentTime!==line.clock){line.changed=now;line.clock=a.currentTime}
