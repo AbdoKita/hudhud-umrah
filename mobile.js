@@ -106,6 +106,10 @@ const mobile=(()=>{
   if(applying||reloading||offered||!(pending||newer||retry)||document.hidden||byId('home').hidden||byId('firstSky'))return
   if(pop.open&&!pop.classList.contains('islandPanel'))return
   if(document.querySelector('dialog[open]:not(#popup)'))return
+  if((pending||newer)&&!retry&&!resumed){
+   if(pop.open)pop.close()
+   if(atHome()){activateRelease();return}
+  }
   offered=true
   const d=document.createElement('dialog')
   d.id='releasePrompt';d.dir=english?'ltr':'rtl';d.setAttribute('aria-labelledby','releaseTitle')
@@ -126,7 +130,7 @@ const mobile=(()=>{
   const rows=[[originalBird,'newsUpdates'],['','newsVoice'],['','newsMap']]
   const body=rows.map(([src,key])=>'<li>'+(src?'<img src="'+src+'" alt="">':icon('map'))+'<span>'+jt(key)+'</span></li>').join('')
   modal(jt(upgraded?'newsUpdated':'newsTitle'),'<div class="releaseNum">'+jt('newsVersion')+' '+(english?version:digits(version))+'</div><ul>'+body+'</ul><div class="releaseActions"><button id="readNews">'+icon('sound')+jt('newsListen')+'</button><button class="sunrise" id="doneNews">'+icon('play')+jt('newsPlay')+'</button></div>','releaseNotes')
-  const feature=document.createElement('li');feature.textContent=english?'Hudhud points to the next stop at Al-Aqsa. Use Back on your phone to return one step.':'هُدهُد بيشاور على المحطة الجاية في الأقصى. زر الرجوع في الموبايل بيرجّعك خطوة.';pop.querySelector('ul').prepend(feature)
+  const feature=document.createElement('li');feature.textContent=english?'Explore 3D tours from the map and fly with Hudhud. New updates apply automatically when you return to the map.':'استكشف الجولات ثلاثية الأبعاد من الخريطة وطير مع هُدهُد. التحديثات الجديدة بتشتغل تلقائي لما ترجع للخريطة.';pop.querySelector('ul').prepend(feature)
   byId('doneNews').onclick=()=>pop.close()
   if(sw){
    const check=document.createElement('button')
@@ -156,7 +160,7 @@ const mobile=(()=>{
  function activateRelease(){
   if(!atHome()||applying)return
   if(!pending&&!newer&&!retry){releaseNotes();return}
-  try{sessionStorage.setItem(newsKey,String(version))}catch{}
+  try{sessionStorage.removeItem(newsKey)}catch{}
   const manualRetry=retry&&resumed&&registration?.waiting?.state==='installed'
   applying=true;retry=false;renderRelease()
   const hub=byId('hub')
@@ -257,13 +261,13 @@ const mobile=(()=>{
   sw.addEventListener('controllerchange',identifyController)
   sw.addEventListener('message',e=>{if(e.data?.type==='SHOW_NOTICE'&&(atHome()||pop.open&&pop.classList.contains('islandPanel'))){if(e.data.kind==='update'){offered=false;checkRelease(true);prompt()}else if(atHome())openIslands(true)}})
   window.addEventListener('online',()=>checkRelease(true))
-  document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkRelease()})
-  window.addEventListener('pageshow',()=>{confirmReload();checkRelease()})
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkRelease(true)})
+  window.addEventListener('pageshow',()=>{confirmReload();checkRelease(true)})
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)confirmReload()})
   pop.addEventListener('close',confirmReload)
   const onMap=()=>!document.hidden&&!byId('home').hidden&&(!pop.open||pop.classList.contains('islandPanel'))
-  new MutationObserver(()=>{if(onMap())checkRelease()}).observe(pop,{attributes:true,attributeFilter:['open','class']})
-  setInterval(()=>{if(onMap()&&!pending&&!newer)checkRelease()},3*60*1000)
+  new MutationObserver(()=>{if(onMap()){prompt();checkRelease()}}).observe(pop,{attributes:true,attributeFilter:['open','class']})
+  setInterval(()=>{if(onMap()&&!pending&&!newer)checkRelease()},60000)
   showState(sw.controller?'ready':'wait')
   if(navigator.onLine===false&&!sw.controller)showState('nosave')
   if(navigator.onLine===false)sw.getRegistration('./').then(r=>{

@@ -45,4 +45,28 @@ if((navigator.maxTouchPoints||navigator.userAgentData?.mobile||/Android|iPhone|i
  if(!history.state?.hudLibrary)try{history.pushState({hudLibrary:true},'')}catch{}
  window.addEventListener('popstate',()=>location.replace('../../index.html'))
 }
+;(()=>{
+ if(!window.CloseWatcher||!(navigator.maxTouchPoints||navigator.userAgentData?.mobile||navigator.standalone||matchMedia('(display-mode: standalone)').matches))return
+ let watcher
+ const reset=()=>{watcher?.destroy();watcher=null}
+ function watch(){
+  if(document.hidden||watcher)return
+  try{
+   watcher=new CloseWatcher()
+   watcher.onclose=()=>{
+    watcher=null
+    const cover=document.getElementById('cover')
+    if(cover?.classList.contains('hidden')){
+     document.getElementById('close').click()
+     setTimeout(watch,0)
+    }else location.replace(cover?'index.html':'../../index.html')
+   }
+  }catch{}
+ }
+ window.addEventListener('pageshow',watch)
+ window.addEventListener('pagehide',reset)
+ document.addEventListener('visibilitychange',()=>document.hidden?reset():watch())
+ watch()
+})()
 </script></body></html>
+

@@ -11,7 +11,7 @@ document.body.insertAdjacentHTML('afterbegin',`<div id="app">
   <div id="cover" class="panel"></div>
   <div id="panel" class="panel hidden"></div>
  </div>
- <div id="bar"><button id="close" aria-label="إغلاق">✕</button><button id="pp" aria-label="إيقاف">❚❚</button><div id="prog"><i></i></div></div>
+ <div id="bar"><button id="close" aria-label="غلاف الحكاية">✕</button><button id="pp" aria-label="إيقاف">❚❚</button><div id="prog"><i></i></div><a id="allTales" href="index.html">كل الحكايات</a></div>
 </div>`)
 
 const O='#3a2a1a',SW=6
@@ -210,7 +210,7 @@ const stage=$('#stage'),svg=$('#svg')
 // Keep the live SVG for animation and bubble geometry, and present the
 // whole illustration as one opaque image, separate from accessible text.
 const artwork=(()=>{
- const screen=matchMedia('(prefers-color-scheme:dark), (forced-colors:active), (pointer:coarse)')
+ const screen=matchMedia('(prefers-color-scheme:dark), (forced-colors:active), (any-pointer:coarse), (display-mode:standalone)')
  const canvas=document.createElement('canvas')
  canvas.id='artwork'
  canvas.setAttribute('aria-hidden','true')
@@ -247,10 +247,13 @@ const artwork=(()=>{
   try{
    context??=canvas.getContext('2d',{alpha:false})
    if(!context)return fallback()
-   const data='<svg xmlns="http://www.w3.org/2000/svg" width="'+width+'" height="'+height+'" viewBox="'+svg.getAttribute('viewBox')+'" preserveAspectRatio="xMidYMid slice" style="color-scheme:only light"><style>.person{stroke-linejoin:round}</style>'+cam.innerHTML+'</svg>'
+   const data='<svg xmlns="http://www.w3.org/2000/svg" width="'+width+'" height="'+height+'" viewBox="'+svg.getAttribute('viewBox')+'" preserveAspectRatio="xMidYMid slice" style="color-scheme:only light;background:#9fd8ef"><style>.person{stroke-linejoin:round}.person,.person .rig,.person .head,.person .torso,.person .upper{opacity:1!important;fill-opacity:1;stroke-opacity:1;mix-blend-mode:normal}*{forced-color-adjust:none;color-scheme:only light}</style>'+cam.innerHTML+'</svg>'
    src=URL.createObjectURL(new Blob([data],{type:'image/svg+xml'}))
    const frameImage=new Image()
-   frameImage.onerror=fallback
+   frameImage.onerror=()=>{
+    frameImage.onerror=fallback
+    frameImage.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(data)
+   }
    frameImage.onload=()=>{
     if(version!==generation)return release()
     try{
@@ -462,3 +465,26 @@ document.title=S.title+' — حكايات هُدهُد'
  cam.innerHTML=S.scenes[0].bg();S.scenes[0].up&&S.scenes[0].up(0,0)
  window.__tales={S,jump(i){stopAll();$('#cover').classList.add('hidden');panel.classList.add('hidden');mode='silent';loadScene(i);frame()},get s(){return{sc,li,cur}}}
 }}
+;(()=>{
+ if(!window.CloseWatcher||!(navigator.maxTouchPoints||navigator.userAgentData?.mobile||navigator.standalone||matchMedia('(display-mode: standalone)').matches))return
+ let watcher
+ const reset=()=>{watcher?.destroy();watcher=null}
+ function watch(){
+  if(document.hidden||watcher)return
+  try{
+   watcher=new CloseWatcher()
+   watcher.onclose=()=>{
+    watcher=null
+    const cover=document.getElementById('cover')
+    if(cover?.classList.contains('hidden')){
+     document.getElementById('close').click()
+     setTimeout(watch,0)
+    }else location.replace(cover?'index.html':'../../index.html')
+   }
+  }catch{}
+ }
+ window.addEventListener('pageshow',watch)
+ window.addEventListener('pagehide',reset)
+ document.addEventListener('visibilitychange',()=>document.hidden?reset():watch())
+ watch()
+})()

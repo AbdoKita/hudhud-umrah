@@ -978,6 +978,76 @@ function createWorld() {
  // Leave room for the camera near plane, the stone and the base on all sides.
  const sanctuary=new T.Box3(new V(-6.2,-1,-6.57),new V(6.2,13.5,6.57))
  const sight=new T.Ray(),wallHit=new V()
+ // A small chase-camera hoopoe. The shoulders and feather tips have separate pivots.
+ let scout
+ function makeScout(){
+  const root=group(scene),body=group(root),wings=[]
+  const ink='#152d46',snow='#fff9df',amber='#ff9b2b'
+  ball(body,amber,0,0,0,.245,.19,.39)
+  ball(body,'#ffd586',0,-.07,-.055,.21,.165,.32)
+  const head=group(body,0,.157,-.3)
+  ball(head,'#ffb342',0,0,0,.226,.226,.242)
+  for(let j=-2;j<=2;j++){
+   const crest=group(head,j*.042,.138,.022)
+   crest.rotation.x=1.18-.19*(2-Math.abs(j));crest.rotation.z=-j*.27
+   const h=.35-.045*Math.abs(j)
+   ball(crest,amber,0,h*.45,0,.053,h*.57,.037)
+   ball(crest,ink,0,h*.91,0,.048,.072,.038)
+  }
+  for(const side of [-1,1]){
+   ball(head,snow,side*.174,.035,-.103,.073,.089,.073)
+   ball(head,ink,side*.2,.034,-.138,.054,.062,.049)
+   ball(head,'#ffffff',side*.229,.06,-.154,.017)
+   const joint=group(root,side*.158,.036,.027)
+   const fore=group(joint,side*.365,0,.028)
+   wings.push({side,joint,fore})
+   ball(joint,ink,side*.189,0,.03,.276,.058,.206)
+   ball(joint,amber,side*.116,.025,-.068,.19,.05,.124)
+   for(let i=0;i<7;i++){
+    const feather=group(fore,0,0,-.112+i*.055)
+    feather.rotation.y=-side*(i*.154-.18)
+    const len=.57-.038*i
+    ball(feather,ink,side*len*.47,0,0,len*.58,.031,.064,low)
+    for(const band of [.34,.76])ball(feather,snow,side*len*band,.001,0,.042,.034,.062,low)
+   }
+   batch(joint.children[0])
+  }
+  const bill=cyl(head,ink,0,-.055,-.326,.005,.35,.064,12)
+  bill.rotation.x=-1.78
+  const tail=group(root,0,0,.245)
+  for(let i=-2;i<=2;i++){
+   const fan=group(tail);fan.rotation.y=i*.17
+   ball(fan,ink,0,0,.22,.064,.025,.297,low)
+   ball(fan,snow,0,.001,.34,.065,.027,.04,low)
+  }
+  batch(tail);batch(head)
+  return {root,body,head,wings,tail}
+ }
+ function flyScout(c,t,portrait){
+  const show=c?.flight&&!c.trip&&c.y>2.1&&!places[c.key]?.indoor&&!document.body.classList.contains('cinema')
+  if(!show){if(scout)scout.root.visible=false;return}
+  scout??=makeScout()
+  const {root,head,wings,tail}=scout
+  const soft=calmJourney(),climb=Math.min(1,Math.max(0,c.vy/8))
+  const beat=t*(soft?6:13)+.32*sin(t*2.1)
+  const glide=soft?.25:Math.max(climb,.13+Math.min(.87,Math.max(0,sin(t*1.9)+.5)))
+  const flap=sin(beat)*glide
+  const unit=2*Math.tan(camera.fov*PI/360)*Math.min(1,camera.aspect)
+  const size=unit*(portrait?.135:.09)*Math.min(1,(c.y-2.1)/1.6)
+  root.position.set(0,-Math.tan(camera.fov*PI/360)*(portrait?.43:.37)+size*(.042*flap+.035*sin(t*3)), -1)
+  root.position.applyQuaternion(camera.quaternion).add(camera.position)
+  root.visible=c.key!=='haram'||Math.abs(root.position.x)>6.5||Math.abs(root.position.z)>6.87
+  root.quaternion.copy(camera.quaternion);root.rotateY(.16+.055*sin(t*1.4));root.rotateX(.19+.17*climb)
+  root.rotateZ(soft?0:-c.bank*.85);root.scale.setScalar(size)
+  head.rotation.y=.23*sin(t*1.36)-c.bank
+  tail.rotation.x=.1+.12*flap+.14*climb
+  for(const {side,joint,fore} of wings){
+   joint.rotation.z=side*(.12+.76*flap)
+   fore.rotation.z=side*(.09+.42*glide*sin(beat-.96))
+   fore.rotation.y=-side*(.13+.13*glide*cos(beat))
+  }
+ }
+
  function guardCamera(eye,target,orbit){
   // Clip the final orbit *after* blending, before a wall can hide the subject.
   // In overview shots the aim itself is inside the Kaaba, so only guard the eye.
@@ -992,10 +1062,9 @@ function createWorld() {
     }
    }
   }
-  if(!sanctuary.containsPoint(eye))return
+  if(Math.abs(eye.x)>6.2||Math.abs(eye.z)>6.57)return
   const dx=6.2-Math.abs(eye.x),dz=6.57-Math.abs(eye.z)
-  if(13.5-eye.y<Math.min(dx,dz))eye.y=13.58
-  else if(dx<dz)eye.x=eye.x<0?-6.28:6.28
+  if(dx<dz)eye.x=eye.x<0?-6.28:6.28
   else eye.z=eye.z<0?-6.65:6.65
  }
  function easeCamera(seconds){
@@ -1287,7 +1356,8 @@ function createWorld() {
    }
    if(area==='haram')guardCamera(eye,target,!free&&!inside)
    holdView=true;lastAim.copy(target)
-   camera.position.copy(eye);camera.lookAt(target);camera.updateProjectionMatrix()
+   camera.position.copy(eye);camera.lookAt(target);if(free?.flight&&!calmJourney())camera.rotateZ((free.bank||0)*.3);camera.updateProjectionMatrix()
+   flyScout(free,t,portrait)
    marker.visible=!free&&['stone','direction','align'].includes(mode)
    if(marker.visible){
     mark.scale.setScalar(1+.072*sin(t*3));mark.scale.y*=1.15

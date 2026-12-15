@@ -362,22 +362,28 @@ function flightCeiling(key){
 function fly(on){
  endOrbit()
  const c=free,place=places[c.key]
- c.flight=on;$('flight').classList.toggle('on',on)
+ c.flight=on;c.airTime=0;c.dx=c.dz=0;c.vy=0;$('flight').classList.toggle('on',on)
  $('flight').textContent=on?'اهبط':place.indoor?'ارتفع':'طيران'
  $('height').hidden=!on
  c.goal=on?Math.min(flightCeiling(c.key),place.indoor?5.6:24):1.67
  if(!on&&!permitted(c.key,c.x,c.z,1.67)){
    const [,x,z,a,b]=place.stops[c.index];c.x=x;c.z=z;c.a=a;c.b=b
    note('نهبط عند محطّة الجولة')
- }else c.b=on?(place.indoor?-.27:-.52):.1
+ }else c.b=on?(place.indoor?-.27:c.b):.1
+ if(on&&!place.indoor&&place.orbit&&!calmJourney())startGlide(c,place.orbit)
+}
+function startGlide(c,route){
+ c.orbit=true;c.seed=Math.atan2(c.x-route[0],c.z-route[1]);c.airTime=0
+ c.airRadius=Math.hypot(c.x-route[0],c.z-route[1])
+ c.goal=route[3];c.zoom=66
+ $('showOrbit').classList.add('on')
 }
 function orbit(){
  const c=free,route=places[c.key].orbit
  if(!route)return
  if(c.orbit){endOrbit();return}
- fly(true);c.orbit=true;c.seed=Math.atan2(c.x-route[0],c.z-route[1])
- $('showOrbit').classList.add('on')
- c.goal=route[3];c.zoom=66
+ if(!c.flight)fly(true)
+ startGlide(c,route)
 }
 function permitted(key,x,z,h){
  const dist=(a,b)=>Math.hypot(x-a,z-b)
@@ -388,7 +394,7 @@ function permitted(key,x,z,h){
   case 'madina':return Math.abs(x)<50&&z<49&&z>(h>23?-45:-20)&&!(h<12&&[...Array(6)].some((_,i)=>[-3,13,29,45].some(b=>(b>=20||Math.abs(-40+16*i)>8)&&dist(-40+i*16,b)<1.12)))
   case 'market':return z>-7&&z<52&&Math.abs(x)<(h>28?31:11.2)
   case 'miqat':return Math.abs(x)<19&&z>-7&&z<28
-  case 'haram':return Math.hypot(x,z)<37.2&&(h>13.5||Math.abs(x)>6.2||Math.abs(z)>6.57)&&
+  case 'haram':return Math.hypot(x,z)<37.2&&(Math.abs(x)>6.2||Math.abs(z)>6.57)&&
      (h>3.9||dist(11.2,.65)>1.39)&&(h>2.3||z>-6.3||dist(0,-5.84)>6.05)&&(h>2.1||Math.abs(x-30)>1.1||Math.abs(z-13)>3.5)
   case 'gallery':return Math.abs(x)<5.6&&Math.abs(z)<29.7
   case 'qibli':case 'pillars':return Math.abs(x)<14&&Math.abs(z)<14&&Math.hypot(x-Math.round(x/6)*6,z-1-Math.round((z-1)/6)*6)>1.12
@@ -406,10 +412,16 @@ function tickTour(dt){
  c.fov+=(c.zoom-c.fov)*k
  if(c.orbit){
    const [x,z,r,,y]=place.orbit
-   c.seed+=dt*.166
-   c.x+=(x+r*Math.sin(c.seed)-c.x)*k;c.z+=(z+r*Math.cos(c.seed)-c.z)*k
-   c.a=Math.atan2(x-c.x,c.z-z)
-   c.b=Math.atan2(y-c.y,Math.hypot(x-c.x,z-c.z))
+   c.airTime+=dt
+   const t=clamp(c.airTime/3.6,0,1),ease=t*t*(3-2*t)
+   const radius=c.airRadius+(r-c.airRadius)*ease
+   // Pull away from the wall before banking around the sanctuary.
+   if(c.key!=='haram'||radius>11)c.seed+=dt*.195*Math.min(1,c.airTime)
+   const nx=x+radius*Math.sin(c.seed),nz=z+radius*Math.cos(c.seed)
+   if(c.key!=='haram'||permitted(c.key,nx,nz,c.y)){c.x=nx;c.z=nz}
+   const yaw=Math.atan2(x-c.x,c.z-z)-c.a
+   c.a+=Math.atan2(Math.sin(yaw),Math.cos(yaw))*k
+   c.b+=(Math.atan2(y-c.y,Math.hypot(c.x-x,c.z-z))-c.b)*k
  }else{
    if(up&&!c.flight&&up>0)fly(true)
    if(c.flight&&up)c.goal=clamp(c.goal+up*dt*(place.indoor?3:14),1.67,flightCeiling(c.key))
@@ -421,7 +433,12 @@ function tickTour(dt){
    if(permitted(c.key,c.x+c.dx*dt,c.z,c.y))c.x+=c.dx*dt
    if(permitted(c.key,c.x,c.z+c.dz*dt,c.y))c.z+=c.dz*dt
  }
- let next=c.y+(c.goal-c.y)*k
+ const want=clamp((c.goal-c.y)*1.65,-7.5,8.8)
+ c.vy=(c.vy||0)+(want-(c.vy||0))*(1-Math.exp(-6*dt))
+ let next=c.y+c.vy*dt
+ if((c.goal-next)*(c.goal-c.y)<=0||Math.abs(c.goal-c.y)<.012){next=c.goal;c.vy=0}
+ next=clamp(next,1.67,flightCeiling(c.key))
+ c.bank=(c.bank||0)+((c.orbit?.075:clamp(-side*.17-turn*.21,-.25,.25))-(c.bank||0))*k
  if(next>c.y||permitted(c.key,c.x,c.z,next))c.y=next
  if(c.key==='pillars'){
    let near=pillarLessons.findIndex((_,i)=>{
@@ -451,7 +468,7 @@ function bindExplorer(){
  $('tour').onclick=()=>tourImages()
  $('real').onclick=e=>{e.preventDefault();tourImages()}
  $('place').onclick=locations
- $('flight').onclick=()=>fly(!free.flight)
+ $('flight').onclick=()=>{fly(!free.flight);if(free.orbit)note(english?'Steer with the arrows or drag to look around':'حرّك الأسهم عشان تقود، واسحب عشان تلفّ')}
  $('showOrbit').onclick=orbit
  $('extra').onclick=()=>{
    const {key,index}=free

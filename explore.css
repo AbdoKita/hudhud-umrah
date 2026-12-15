@@ -1,0 +1,43 @@
+/* Keep illustrated controls and game textures out of automatic colour inversion. */
+:root,body,#world,canvas,svg,img,dialog,button{color-scheme:only light}
+#world,canvas,svg,img{isolation:isolate;mix-blend-mode:normal}
+#popup #islandIntro{flex-wrap:wrap}
+#popup #mapExplore{
+ display:flex;align-items:center;justify-content:center;position:relative;
+ flex:1 0 100%;gap:12px;padding:5px 14px;min-height:74px;margin:0 0 3px;
+ background:radial-gradient(ellipse at 25% 120%,#087d83,transparent 70%),linear-gradient(120deg,#184078,#142954);
+ box-shadow:0 4px #072a48,inset 0 0 0 2px #69e4dd;border-radius:20px;
+ color:#fff;text-align:start;line-height:1.25;overflow:hidden
+}
+#mapExplore img{width:60px;height:60px;transform:rotate(-12deg);filter:drop-shadow(1px 3px 1px #00193255)}
+#mapExplore span{flex:1}
+#mapExplore b{display:block;font-weight:900;font-size:clamp(17px,4.9vw,23px);color:#fff}
+#mapExplore small{display:block;font-size:clamp(12px,3.3vw,16px);color:#c5fffa;margin-top:3px;font-weight:700}
+#mapExplore strong{display:grid;place-items:center;background:#ffd452;box-shadow:0 3px #ca731a;border:2px solid #fff1ad;color:#38290d;transform:rotate(-7deg);border-radius:16px;width:50px;height:42px;font:1000 23px/1 system-ui}
+#hubNav #hub-discover{background:linear-gradient(#ffe887,#ffc943);color:#493111;box-shadow:0 4px #a8650a;outline:2px solid #fff1a8;font-weight:900;scale:1.06}
+#popup.destinations .cityCards button{border:3px solid #ffdf7e;background:#fff8df;color:#144550}
+#popup.destinations .cityCards strong{font-size:clamp(18px,4.4vw,23px)}
+@media(max-height:580px) and (orientation:landscape){
+ #popup #islandIntro{flex-wrap:nowrap}
+ #popup #mapExplore{min-height:50px;flex:1 1 42%;gap:5px;padding:4px 8px;border-radius:14px}
+ #mapExplore img{width:37px;height:37px}
+ #mapExplore b{font-size:16px}
+ #mapExplore small{font-size:12px;margin-top:1px}
+ #mapExplore strong{font-size:17px;width:37px;height:32px}
+}
+@media(max-width:360px){#popup #mapExplore{gap:6px;padding:5px 10px}#mapExplore img{width:46px;height:46px}#mapExplore strong{width:40px;height:35px;font-size:18px}}
+@media(prefers-color-scheme:dark){
+ #popup.worldOverview[open],#popup.islandPanel[open],#popup.worldOverview .head{background:#0b3147;color:#fff}
+ #popup #islandIntro{background:#103448}
+ #popup.worldOverview #islandScroll{background:radial-gradient(ellipse at 65% 5%,#16767c,transparent 70%),linear-gradient(#124960,#092f51)}
+ #popup.worldOverview #seaPath .isle span{background:#09293d;color:#fff;border-color:#57bfd3}
+ #popup.worldOverview #seaPath .isle small{color:#bfecea}
+ #popup.worldOverview #seaPath .isle[aria-current] span{background:#ffdb64;color:#432e11;border-color:#fff3ce}
+ #popup.worldOverview #seaPath .isle[aria-current] small{color:#533a10}
+ #popup #resumeWorld,#popup #mapStories{color:#38250c;background:linear-gradient(#ffe783,#ffc140)}
+ #popup #resumeWorld small{color:#493311}
+ #popup #heading,#popup.worldOverview .head{color:#fff}
+ #popup.destinations,#popup.stops,#popup.qudsPanel,#popup.cityPopup,#popup.hubPanel{color:#183a47;background:#fff8e5}
+ #cityTrip .mdHint,#cityTrip .mdPanel,#placeViewer{color:#103744;background:#fff9ea}
+ #cityTrip .mdHint small{color:#163f4a}
+}

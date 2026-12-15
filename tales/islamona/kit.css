@@ -60,3 +60,26 @@ a.big{text-decoration:none;display:inline-block}
 @media (max-width:480px){
  .bub{line-height:1.55;font-size:clamp(15px,4.3vw,20px)}
 }
+#cover .back,#bar #allTales{
+ display:inline-flex;align-items:center;justify-content:center;gap:8px;opacity:1;border:2px solid #fff4bd;
+ color:#39280c;background:#ffdb60;font-size:20px;font-weight:900;text-decoration:none;
+ padding:8px 22px;min-height:54px;border-radius:20px;box-shadow:0 4px #af6915;line-height:1.2
+}
+#cover .back{order:-1;align-self:center;margin-bottom:8px}
+#bar #allTales{min-height:44px;font-size:15px;padding:6px 11px;white-space:nowrap;box-shadow:0 2px #aa661c}
+#bar #allTales::before{content:"↩";font:900 21px/1 system-ui}
+#app:has(#cover:not(.hidden)) #allTales{display:none}
+#app:has(#cover:not(.hidden)) #bar{display:none}
+#app:has(#panel:not(.hidden)) #bar{display:none}
+#cover,#panel{background:radial-gradient(ellipse at 50% 0,#19546b,#0a293b 80%);color:white}
+#cover .src,#panel .src{opacity:1;color:#d1f0f7}
+#bar,#cover,#app button,#app a,#stage,#artwork,#svg *{color-scheme:only light}
+#artwork{opacity:1;filter:none;transform:translateZ(0);backface-visibility:hidden}
+@media(max-height:500px) and (orientation:landscape){
+ #cover{gap:7px;padding-block:10px}
+ #cover .back{font-size:17px;min-height:45px;margin-bottom:0}
+ #cover h1{font-size:30px}
+ #cover h2{font-size:17px}
+ #cover p{line-height:1.32}
+}
+@media(max-width:365px){#bar{gap:6px;padding-inline:7px}#bar #allTales{padding:6px;font-size:14px}}

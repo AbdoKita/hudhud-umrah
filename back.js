@@ -1,6 +1,6 @@
 'use strict'
 ;(()=>{
- if(!mobile.isPhone)return
+ if(!mobile.isPhone&&!matchMedia('(display-mode: standalone)').matches&&!navigator.standalone)return
  const get=id=>document.getElementById(id)
  function tap(id){
   const b=get(id)
@@ -12,6 +12,12 @@
    d.querySelector('.placeZoom')?.click();return true
   }
   if(d!==pop)return false
+  if(pop.classList.contains('destinations')){
+   if(free)pop.close()
+   else openIslands(true)
+   return true
+  }
+  if(pop.classList.contains('book')&&tap('bookHome'))return true
   if(pop.classList.contains('islandPanel')){pop.close();return true}
   if(pop.classList.contains('qudsPanel')){
    if(!tap('qudsAgain'))openIslands(true)
@@ -54,7 +60,7 @@
   if(document.body.classList.contains('hubSettings')&&tap('hubOptions'))return
   if(get('qudsGuide')){if(!tap('qudsPrev'))tap('qudsMenu');return}
   if(free?.trip){madinahTrip.back();return}
-  if(free){exitTour();return}
+  if(free){exitTour();destinations();return}
   if(window.prayerWorld?.playing()){prayerWorld.journey.showMap();return}
   if(window.storyPlayer?.playing()){storyPlayer.showMap();return}
   if(active){if(!tap('stepBack'))journey.showMap();return}
@@ -71,5 +77,38 @@
   arm();back()
  })
  window.addEventListener('pageshow',arm)
- document.addEventListener('click',arm,{once:true,capture:true})
+ document.addEventListener('click',arm,{capture:true})
+ // Native dialogs already own the platform close request. Only watch the game
+ // canvas when no dialog is open, so one Android Back cannot close two layers.
+ let watcher
+ function sync(){
+  if(!window.CloseWatcher)return
+  if(document.hidden||document.querySelector('dialog[open]')){
+   watcher?.destroy();watcher=null;return
+  }
+  if(watcher)return
+  try{
+   watcher=new CloseWatcher()
+   watcher.onclose=()=>{
+    watcher=null
+    if(!document.querySelector('dialog[open]'))back()
+    setTimeout(sync,0)
+   }
+  }catch{}
+ }
+ const observe=new MutationObserver(sync)
+ observe.observe(document.body,{subtree:true,attributes:true,attributeFilter:['open']})
+ document.addEventListener('beforetoggle',e=>{
+  if(e.target instanceof HTMLDialogElement&&e.newState==='open'){watcher?.destroy();watcher=null}
+ },true)
+ document.addEventListener('close',sync,true)
+ document.addEventListener('visibilitychange',sync)
+ window.addEventListener('pageshow',sync)
+ window.addEventListener('pagehide',()=>{watcher?.destroy();watcher=null})
+ window.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&!document.querySelector('dialog[open]')&&!e.repeat){
+   e.preventDefault();e.stopImmediatePropagation();back()
+  }
+ },true)
+ sync()
 })()

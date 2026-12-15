@@ -135,6 +135,11 @@ window.visitWelcome=(()=>{
   jump.querySelector('small').textContent=(r.started?t('كمّل','Continue'):t('ابدأ','Start'))+' · '+r.title
   jump.onclick=()=>{pop.close();homeHub.resumeDestination()}
   $('mapBell').onclick=()=>{pop.close();$('hub-adult').click()}
+  const explore=document.createElement('button')
+  explore.id='mapExplore'
+  explore.innerHTML='<img alt="" src="guide.svg"><span><b>'+t('استكشف مع هُدهُد','Explore with Hudhud')+'</b><small>'+t('جولات ثلاثية الأبعاد · امشِ وطير','3D tours · Walk and fly')+'</small></span><strong dir="ltr">3D</strong>'
+  explore.onclick=destinations
+  intro.append(explore)
   if(launch){
    pop.classList.add('worldOverview')
    $('heading').textContent=t('خريطة العوالم','World map')

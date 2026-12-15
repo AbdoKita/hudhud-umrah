@@ -4,6 +4,7 @@ window.flightSky=function(view,s,calm,notify){
  const PI=Math.PI,TAU=2*PI,{sin,cos,min,max,abs}=Math,clamp=(v,l,h)=>max(l,min(h,v))
  const pen=view.getContext('2d',{alpha:false})
  let c=pen,w,h,dpr,top,depth,radius,unit,tx=s.x,ty=s.y,vx=0,vy=0,flash=0,show=0,pose=0,clock=s.t
+ let wingPhase=clock*12,effort=.55
  let cheap=mobile.lowPower===true||navigator.hardwareConcurrency<=3,slowFrames=0,sky,layer
  const paths=new Map(),dust=[],level=s.level
  const path=d=>{if(!paths.has(d))paths.set(d,new Path2D(d));return paths.get(d)}
@@ -104,11 +105,22 @@ window.flightSky=function(view,s,calm,notify){
    if(id!==4){tower(-123,-31,.9);tower(123,-31,1.08)}
    arcade(-156,-8,13)
    if(id===0){
-    fill('M-57 -115 15 -133 57 -113 57 -26 16 -8 -57 -28Z','#30364e')
-    fill('M15 -133 57 -113 57 -26 16 -8Z','#19223a')
-    fill('M-57 -99 15 -115 57 -97 57 -86 15 -104 -57 -88Z','#ffca48')
-    rect(-13,-72,18,41,'#df9f33');rect(-11,-69,12,35,'#ffcf61')
-    for(let i=0;i<4;i++)rect(-51+i*15,-82-i*3,9,5,'#ffda62')
+    // The Makkah tile shows the skyline beside the sanctuary, never the Kaaba below the bird.
+    for(const side of [-1,1])for(let j=0;j<3;j++){
+     const x=side*(42+22*j),height=94-j*15
+     rect(x-13,-height,27,height-22,'#d19a70')
+     rect(x-12,-height+2,6,height-24,'#ffcd8a')
+     for(let y=-height+7;y<-28;y+=11)rect(x-4,y,12,5,'#714e54')
+    }
+    rect(-28,-134,56,120,'#b97650');rect(-22,-133,44,113,'#efbe83')
+    for(let j=0;j<5;j++)rect(-16+j*7,-93,4,68,'#6a6869')
+    fill('M-34 -130L0 -171 34 -130Z','#1a7364','#ffc552',4)
+    line('M0 -163V-185','#ffbe35',5)
+    fill('M5 -199A12 12 0 1 0 13 -183Q-5 -177 5 -199','#ffd447')
+    oval(0,-120,27,27,'#ffcc59');oval(0,-120,22,22,'#fdfbe5')
+    for(let j=0;j<12;j++)oval(17*sin(j*PI/6),-120+17*cos(j*PI/6),1.65,1.65,'#23595b')
+    line('M-9 -126L0 -120 8 -132','#203c49',3)
+    arcade(-107,-5,9)
    }else if(id===2){
     tower(63,-22,1.18);dome(-23,-57,1.09,false);arcade(-95,-6,6)
     rect(-94,-56,144,12,'#ffecbd')
@@ -164,7 +176,7 @@ window.flightSky=function(view,s,calm,notify){
   }
   c.globalAlpha=1
   const u=min(w/405,h/625,1.65),period=max(435*u,w*.7)
-  const start=s.t/9
+  const start=s.dist/(speed*9)
   for(let i=Math.floor(start)-1;i<=Math.ceil(start)+1;i++){
    const x=w*.54+(i-start)*period
    if(x< -235*u||x>w+235*u)continue
@@ -179,9 +191,22 @@ window.flightSky=function(view,s,calm,notify){
   const joy=flash>0||show>0,hit=s.guard>1.45,t=show?1-show:0
   const spin=pose===0&&!calm?TAU*t:0
   const tilt=clamp(vy*.2+vx*.09,-.39,.39)+(pose===1?sin(t*TAU)*.53:0)
-  const flap=sin(clock*(calm?6:s.boost?22:14))*(pose===2&&show?.98:.65)
+  const flap=sin(wingPhase)*(calm?.25:.26+.65*effort)
+  const trail=clamp(.55+vx*.5+(s.boost?.42:0),0,1)
+  if(!calm){
+   for(let j=0;j<4;j++){
+    const travel=(clock*1.85+j*.29)%1
+    const behind=x-r*(1.15+travel*2.1),height=y+r*(j*.37-.55)-vy*travel*13
+    c.globalAlpha=(1-travel)*.8*trail;c.strokeStyle='#f1ffff';c.lineWidth=1.9*unit
+    c.beginPath();c.moveTo(behind,height);c.lineTo(behind-r*(.4+travel),height+vy*4);c.stroke()
+   }
+   c.globalAlpha=1
+  }
   place(x,y,r/61,(calm?tilt*.35:tilt)+spin)
   c.translate(-64,-65)
+  place(70,80,1,-.42+flap*.81)
+  fill('M0 0 Q-15 -21 -62 -35 Q-58 -1 -22 9 L0 14Z','#193652')
+  line('M-48 -28Q-41 -5 -32 1M-29 -18Q-25 -5 -15 5','#fff5d4',4);done()
   const gold=grad(3,120,'#fff07c','#ffb335','#ec641a')
   place(41,86,1,flap*.17-tilt*.44)
   fill('M20 -6Q-25 -1 -47 27L16 20','#124057')
@@ -204,7 +229,8 @@ window.flightSky=function(view,s,calm,notify){
   fill('M71 73Q94 61 122 86Q94 76 81 88Z','#172d43')
   fill('M76 74Q92 66 117 83Q90 73 76 74','#487089')
   oval(47,81,8,4,'#f27438')
-  place(43,83,1,.15+flap)
+  place(43,83,1,.12+flap)
+  c.scale(1+.14*cos(wingPhase),1-.22*abs(flap))
   fill('M0 -7 Q-28 -7 -58 -24 Q-54 8 -27 20 Q16 26 9 3Z','#16405a')
   line('M-36 -10 Q-32 5 -13 16M-22 -5Q-17 6 -3 11','#fff',5);done();done()
  }
@@ -352,6 +378,9 @@ window.flightSky=function(view,s,calm,notify){
   }
   ;[s.x,vx]=spring(s.x,vx,tx,1.4)
   ;[s.y,vy]=spring(s.y,vy,ty,2.5)
+  const work=clamp(.33+.38*sin(clock*2.2)-vy*.48+(s.boost?.52:0)+abs(vx)*.28,.04,1)
+  effort+=(work-effort)*(1-Math.exp(-6*dt))
+  wingPhase+=dt*(calm?5:8+effort*10)
   paint(dt,true)
  }
  resize()
