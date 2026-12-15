@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>البرق والرعد والمطر</title></head>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="color-scheme" content="only light"><meta name="viewport" content="width=device-width,initial-scale=1"><title>البرق والرعد والمطر</title></head>
 <body><script src="english.js"></script><script src="kit.js"></script><script>
 const stormSky=()=>`<rect x="-200" y="-200" width="2000" height="1400" fill="#2c3e64"/>`+cloudShape('c1',500,180,1.3,'#7d8aa8')+cloudShape('c2',1150,140,1.1,'#6b7896')+bolt('b1',700,260,1.4)+bolt('b2',1250,220,1)+rain('rn',-100,1700,200,1000,70,'#9fd2f2')+town(800,1000,1.3)
 const flashAt=(t,list)=>list.some(a=>t>a&&t<a+.12||t>a+.22&&t<a+.3)
@@ -25,7 +25,7 @@ Tales.run({
   lines:[{w:'n',t:'فَدَخَلَ أَبُوهُمَا الْغُرْفَةَ مُبْتَسِمًا.'},
          {w:'dad',t:'لَا تَخَافَا، نَحْنُ فِي الْبَيْتِ. تَعَالَيَا نَجْلِسْ مَعًا بَعِيدًا عَنِ النَّوَافِذِ.'}],
   up(t){rainOn('rn',t,1);flash(flashAt(t,[4.5]))
-   pose('dad',{x:1500-Math.min(t,3)*120,y:820,flip:true,walk:t<3?1:0,ph:t*6,T:t,talk:talking('dad'),look:1,armF:cur==='dad'?-70:null})
+   pose('dad',{x:1340-Math.min(t,3)*67,y:820,flip:true,walk:t<3?1:0,ph:t*6,T:t,talk:talking('dad'),look:1,armF:cur==='dad'?-70:null})
    pose('boy',{x:620,y:800,sc:.78,T:t,look:1,armF:-60})
    pose('girl',{x:880,y:800,sc:.74,T:t,look:1,armF:-40})}},
  {wide:true,bg:()=>stormSky(),

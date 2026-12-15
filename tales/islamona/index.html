@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="color-scheme" content="only light"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>حكايات هُدهُد — إسلامنا</title>
 <meta name="claude:search" content="A collection of six animated cartoon Islamic stories for kids in Arabic: voice in a cloud, lightning thunder and rain, hurrying to prayer, calm in prayer, the mind knows God exists, and the world of the unseen. Flat 2D cartoon characters, narration with word highlighting, speech bubbles, a quiz and a hadith source at the end of each story.">
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;800&family=Lalezar&display=swap" rel="stylesheet">
@@ -18,7 +18,7 @@ a.card:active{transform:translateY(4px);box-shadow:0 2px 0 #3a2a1a}
 .note{max-width:700px;margin:22px auto 0;text-align:center;font-size:13px;color:#fff;font-weight:800;text-shadow:0 1px 2px #0006}
 </style></head><body>
 <a style="color:white;font-weight:bold" href="../../index.html">→ العودة إلى العوالم</a><h1>الحدوتة</h1>
-<p class="sub">قسم «إسلامنا» · ٦ حكايات</p>
+<p class="sub">قسم «إسلامنا» · <span id="cnt">٦</span> حكايات</p>
 <div class="grid" id="g"></div>
 <p class="note">اختر العربية أو الإنجليزية من بداية الحكاية. الصوت الإنجليزي يعتمد على أصوات جهازك.</p>
 <script>
@@ -30,5 +30,5 @@ const S=[
  ['calm','الطمأنينة في الصلاة','نصلّي بهدوء',`<rect width="400" height="130" fill="#f6e2b0"/>${[60,200,340].map(x=>`<path d="M${x-40} 100 V40 Q${x} 10 ${x+40} 40 V100" fill="#fbefcf" stroke="${O}" stroke-width="4"/><path d="M${x-14} 76 V54 Q${x} 44 ${x+14} 54 V76Z" fill="#6fb3dc" stroke="${O}" stroke-width="3"/>`).join('')}<path d="M0 100 H400 V130 H0Z" fill="#3f8a5a" stroke="${O}" stroke-width="4"/>`],
  ['mind','العقل يعرف وجود الله','قارب يمشي لوحده؟!',`<rect width="400" height="130" fill="#9ad6ef"/><path d="M0 70 H400 V130 H0Z" fill="#3fa6d6" stroke="${O}" stroke-width="4"/><path d="M140 84 H260 Q250 110 230 112 H170 Q150 110 140 84Z" fill="#a0612f" stroke="${O}" stroke-width="4"/><path d="M200 84 V20" stroke="${O}" stroke-width="5"/><path d="M203 22 Q250 50 204 80Z" fill="#fff6e4" stroke="${O}" stroke-width="3"/>`],
  ['unseen','عالم الغيب','العرّاف الكذّاب',`<rect width="400" height="130" fill="#5a3a8a"/><path d="M0 100 H400 V130 H0Z" fill="#8a2f3a" stroke="${O}" stroke-width="4"/><circle cx="200" cy="64" r="34" fill="#9fd8ef" stroke="${O}" stroke-width="4"/><path d="M160 100 H240 L228 86 H172Z" fill="#8a5a2f" stroke="${O}" stroke-width="4"/>${[[60,30],[110,20],[300,26],[350,44],[260,14]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="3" fill="#fff8d6"/>`).join('')}`]]
-g.innerHTML=S.map(([id,t,d,svg])=>`<a class="card" href="${id}.html"><div class="pic"><svg viewBox="0 0 400 130" preserveAspectRatio="xMidYMid slice">${svg}</svg></div><div class="t">${t}</div><div class="d">${d}</div></a>`).join('')
+cnt.textContent=S.length.toLocaleString('ar-EG');g.innerHTML=S.map(([id,t,d,svg])=>`<a class="card" href="${id}.html"><div class="pic"><svg viewBox="0 0 400 130" preserveAspectRatio="xMidYMid slice">${svg}</svg></div><div class="t">${t}</div><div class="d">${d}</div></a>`).join('')
 </script></body></html>

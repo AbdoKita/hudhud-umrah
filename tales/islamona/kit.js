@@ -6,7 +6,6 @@ document.head.insertAdjacentHTML('beforeend',`<link rel="preconnect" href="https
 document.body.insertAdjacentHTML('afterbegin',`<div id="app">
  <div id="stage">
   <svg id="svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice"><g id="cam"></g></svg>
-  <div id="flash"></div>
   <div id="cap"></div>
   <div id="bubs"></div>
   <div id="cover" class="panel"></div>
@@ -80,7 +79,7 @@ const thought=(id,x,y,inner)=>`<g id="${id}" opacity="0" transform="translate(${
 /* ================= characters (rigged) ================= */
 const PRESET={
  traveller:{robe:'#8b5a33',robe2:'#7a4c2a',belt:'#d9b25a',head:'turban',turban:'#f4efe2',turban2:'#d8cfbb',beard:'#3b2a1e',pants:'#e8dcc4',prop:'staff'},
- farmer:{robe:'#eadfc4',robe2:'#d6c7a3',belt:'#6f9a3a',head:'turban',turban:'#5c8f3a',turban2:'#467329',beard:'#9a9590',pants:'#cfc2a2',prop:'shovel'},
+ farmer:{robe:'#ffe395',robe2:'#dca255',belt:'#426e35',head:'turban',turban:'#5c8f3a',turban2:'#467329',beard:'#9a9590',pants:'#cfc2a2',prop:'shovel'},
  scholar:{robe:'#3f6e5a',robe2:'#345d4b',belt:'#e9dfc6',head:'turban',turban:'#ffffff',turban2:'#e6e0d0',beard:'#e8e4dc',pants:'#e8dcc4'},
  doubter1:{robe:'#7d3c8f',robe2:'#6a3179',belt:'#e2b84a',head:'turban',turban:'#3d4a8a',turban2:'#2f3a70',beard:'#2b2420',pants:'#d9cbe6'},
  doubter2:{robe:'#2f5fa8',robe2:'#264f8c',belt:'#e2b84a',head:'turban',turban:'#c0392b',turban2:'#9c2d22',beard:'#4a3424',pants:'#cfdcef'},
@@ -90,7 +89,7 @@ const PRESET={
  boy2:{robe:'#3ea6d6',robe2:'#2f8fbd',belt:'#3ea6d6',head:'hair',hair:'#2b2420',beard:null,pants:'#c9772f',kid:1},
  girl:{robe:'#f08fb0',robe2:'#de789c',belt:'#f08fb0',head:'hijab',hijab:'#f7c6d6',beard:null,pants:'#f08fb0',kid:1},
  teller:{robe:'#3b4cc0',robe2:'#2f3ea3',belt:'#ffd23f',head:'wizard',turban:'#3b4cc0',beard:'#f2efe8',pants:'#2f3ea3'},
- man:{robe:'#efe6d2',robe2:'#ddd2b9',belt:'#a0612f',head:'turban',turban:'#ffffff',turban2:'#e6e0d0',beard:'#3b2a1e',pants:'#e8dcc4'},
+ man:{robe:'#169989',robe2:'#117066',belt:'#ffcb56',head:'turban',turban:'#ffffff',turban2:'#e6e0d0',beard:'#3b2a1e',pants:'#e8dcc4'},
 }
 const PROP={
  staff:`<g class="prop"><path d="M4 -40 L-6 250" stroke="${O}" stroke-width="14" stroke-linecap="round"/><path d="M4 -40 L-6 250" stroke="#9a6a3a" stroke-width="7" stroke-linecap="round"/></g>`,
@@ -112,14 +111,18 @@ function person(id,preset,over={}){
  const hij=p.head==='hijab'
  const hijBack=hij?`<path d="M-74 -270 Q-80 -364 4 -366 Q86 -364 80 -268 Q86 -200 60 -180 Q4 -170 -54 -182 Q-80 -200 -74 -270Z" fill="${p.hijab}" stroke="${O}" stroke-width="5"/>`:''
  const hijFront=hij?`<path d="M-74 -270 Q-80 -364 4 -366 Q86 -364 80 -268 Q72 -320 6 -326 Q-50 -324 -60 -270 Q-62 -224 -40 -200 Q-70 -206 -74 -270Z" fill="${p.hijab}" stroke="${O}" stroke-width="5"/><path d="M-60 -200 Q4 -178 64 -196 L70 -170 Q4 -150 -64 -172Z" fill="${p.hijab}" stroke="${O}" stroke-width="5"/>`:''
- return `<g id="${id}" class="person${p.kid?' kid':''}"><g class="rig">
+ return `<g id="${id}" class="person${p.kid?' kid':''}" data-preset="${preset}">
+ <ellipse cx="0" cy="4" rx="73" ry="11" fill="#39231c" opacity=".2"/>
+ <g class="rig">
  ${leg('legB',-16,'#6b4423')}
  ${leg('legF',16,'#7b4f2a')}
+ <path class="fold" fill="${p.robe}" stroke="${O}" stroke-width="5" visibility="hidden" d="M-49 -67 Q-72 -29 -46 -20 L41 -14 Q72 -30 47 -65Z"/>
  <g class="upper">
  <g class="armB"><g transform="translate(-34 -190)">${arm(p.robe2)}</g></g>
  ${''}
  <g class="torso">
   <path d="M-46 -206 Q-70 -120 -64 -58 Q0 -44 64 -58 Q70 -120 46 -206 Q0 -222 -46 -206Z" fill="${p.robe}" stroke="${O}" stroke-width="5"/>
+  <path d="M-44 -201 Q-42 -117 -20 -55 L-61 -60 Q-66 -131 -44 -201Z" fill="${p.robe2}"/>
   <path d="M-62 -110 Q0 -96 62 -110 L60 -92 Q0 -80 -60 -92Z" fill="${p.belt}" stroke="${O}" stroke-width="5"/>
   <path d="M-8 -204 L-4 -120" stroke="${p.robe2}" stroke-width="8" stroke-linecap="round"/>
  </g>
@@ -154,18 +157,28 @@ function pose(id,o){
  Object.assign(s,o)
  const {x=0,y=0,sc=1,flip=false,walk=0,ph=0,talk=false,look=0,tilt=0,armF=null,armB=null,bend=0,kneel=0,brow=0,shake=0,T=0}=s
  const sw=Math.sin(ph),bob=walk?-Math.abs(Math.cos(ph))*8*walk:Math.sin(T*1.6)*2
- const k=kneel*44
- g.setAttribute('transform',`translate(${x+(shake?Math.sin(T*40)*shake:0)} ${y+bob+k}) scale(${flip?-sc:sc} ${sc})`)
+ g.setAttribute('transform',`translate(${x+(shake?Math.sin(T*40)*shake:0)} ${y+bob}) scale(${flip?-sc:sc} ${sc})`)
  const q=n=>g.querySelector('.'+n)
- if(kneel){rot(q('legF'),-kneel*80,16,-80);rot(q('legB'),-kneel*80,-16,-80)}
+ const fold=q('fold')
+ const prostrate=kneel*bend/114
+ fold.setAttribute('visibility',kneel>.35?'visible':'hidden')
+ if(kneel)fold.setAttribute('d',`M-49 ${-67-prostrate*85} Q-72 -29 -46 -20 L41 -14 Q72 -30 47 ${-65-prostrate*78}Z`)
+ if(kneel){
+  for(const [part,dx] of [['legF',16],['legB',-16]]){
+   q(part).setAttribute('transform',`translate(0 ${kneel*55}) rotate(${kneel*87} ${dx} -80)`)
+  }
+ }
  else{rot(q('legF'),sw*24*walk,16,-80);rot(q('legB'),-sw*24*walk,-16,-80)}
- rot(q('upper'),bend,0,-70)
- const aF=armF!=null?armF:-sw*20*walk+Math.sin(T*1.3)*2
+ const upper=q('upper')
+ const lift=31*kneel-114*prostrate
+ upper.setAttribute('transform',`translate(0 ${lift}) rotate(${bend} 0 -70)`)
+ // Keep raised hands to the side of the face.
+ const aF=armF!=null?(kneel?armF:Math.max(-128,armF)):-sw*20*walk+Math.sin(T*1.3)*2
  rot(q('armF'),aF,30,-190)
- const pr=q('armF').querySelector('.prop');if(pr)pr.setAttribute('transform',`rotate(${-(armF!=null?armF:0)*.85} 0 106)`)
+ const pr=q('armF').querySelector('.prop');if(pr)pr.setAttribute('transform',`rotate(${-aF*.85} 0 106)`)
  rot(q('armB'),armB!=null?armB:sw*20*walk,-34,-190)
  rot(q('head'),tilt+Math.sin(T*1.1)*1.5,0,-205)
- q('pup').setAttribute('transform',`translate(${look*5} ${look<-1?-4:look>1.5?4:0})`)
+ q('pup').setAttribute('transform',`translate(${Math.max(-6,Math.min(1,look*2))} ${look<-1?-5:look>1.5?4:0})`)
  q('brows').setAttribute('transform',`translate(0 ${brow*-8})`)
  const blink=(T%3.4)<.13||s.closed
  q('eyes').setAttribute('opacity',blink?0:1);q('lids').setAttribute('opacity',blink?1:0)
@@ -174,39 +187,96 @@ function pose(id,o){
 }
 const talking=id=>cur===id
 // صلاة: p يمشي 0..6 (قيام، ركوع، قيام، سجود، جلوس، سجود، قيام)
-const SAL=[[0,0],[85,0],[0,0],[118,1],[0,1],[118,1],[0,0]]
-function salah(p){p=Math.max(0,Math.min(5.999,p));const i=Math.floor(p),f=Math.min(1,Math.max(0,(p-i-.55)/.45)),e=f*f*(3-2*f),a=SAL[i],b=SAL[i+1];const bend=a[0]+(b[0]-a[0])*e,kneel=a[1]+(b[1]-a[1])*e;return{bend,kneel,armF:bend>20?-bend*.85-10:-50,armB:bend>20?-bend*.85-10:-40,walk:0}}
+const SAL=[[0,0,-50,-40],[85,0,-30,-35],[0,0,-50,-40],[114,1,-161,-125],[0,1,-30,-35],[114,1,-161,-125],[0,0,-50,-40]]
+function salah(p){
+ p=Math.max(0,Math.min(5.999,p))
+ const i=Math.floor(p),f=Math.min(1,Math.max(0,(p-i-.55)/.45)),e=f*f*(3-2*f)
+ const [bend,kneel,armF,armB]=SAL[i].map((v,k)=>v+(SAL[i+1][k]-v)*e)
+ return{bend,kneel,armF,armB,walk:0}
+}
 
 /* ================= engine ================= */
 let STORY=null,sc=0,li=0,cur=null,lineStart=0,t0=0,paused=false,pauseAt=0,mode='silent',raf=0,timer=0,shownAt=[],audio=null,MANI=null
 function rainOn(id,t,a){const g=$('#'+id);if(!g)return;g.setAttribute('opacity',a);g.querySelectorAll('.drop').forEach(d=>{const y0=+d.dataset.y0,y1=+d.dataset.y1,h=y1-y0;const y=y0+((+d.dataset.y-y0+t*900)%h);d.setAttribute('transform',`translate(${+d.dataset.x-(y-y0)*.2} ${y})`)})}
-function flash(on){$('#flash').style.opacity=on?.85:0}
+function flash(on){
+ const light=$('#flash')
+ if(light)light.setAttribute('opacity',on?.26:0)
+}
 function now(){return (paused?pauseAt:performance.now())/1000-t0}
 const ease=k=>k<0?0:k>1?1:1-(1-k)**3
 function since(){return now()-lineStart}
+const stage=$('#stage'),svg=$('#svg')
+let actors=[]
+const clamp=(v,min,max)=>Math.max(min,Math.min(max,v))
+function frameScene(s,t){
+ const w=stage.clientWidth,h=stage.clientHeight
+ if(!w||!h)return
+ let [x,y,zoom]=s.cam?s.cam(t,li):[800,450,1]
+ let scale=Math.min(w/1600,h/900)*zoom
+ if(actors.length){
+  // Stable framing from the characters' ground positions, independent of blinking and gestures.
+  let left=Infinity,right=-Infinity,top=Infinity,bottom=-Infinity
+  for(const actor of actors){
+   const {x:ax,y:ay,sc:size=1}=st[actor.id]
+   const reach=actor.classList.contains('kid')?135:165
+   left=Math.min(left,ax-reach*size)
+   right=Math.max(right,ax+reach*size)
+   top=Math.min(top,ay-(actor.dataset.preset==='teller'?490:370)*size)
+   bottom=Math.max(bottom,ay+35*size)
+  }
+  if(STORY.id==='prayer'||STORY.id==='calm'){
+   const prayingChild=st.ali||st.kh
+   if(s.wide&&prayingChild)right=Math.max(right,prayingChild.x+225)
+   if($('#car'))bottom=Math.max(bottom,967)
+  }
+  if($('#bigC'))right=Math.max(right,1210)
+  if($('#rg'))left=Math.min(left,210)
+  if($('#tentSign'))right=Math.max(right,1350)
+  const portrait=w<h
+  const gutter=Math.min(20,w*.035)
+  const safeTop=Math.min(h*.43,Math.max(110,h*.28)),floor=h-(portrait?h*.15:8)
+  scale=Math.min((w-2*gutter)/(right-left),(floor-safeTop)/(bottom-top),
+    portrait?Math.min(w/490,h/760):h*zoom/820)
+  const half=w/(2*scale)
+  const focus=portrait?(left+right)/2:x
+  x=clamp(focus,right+gutter/scale-half,left-gutter/scale+half)
+  y=clamp(portrait?(top+bottom)/2-h*.1/scale:y,
+          bottom-(floor-h/2)/scale,top+(h/2-safeTop)/scale)
+ }else if(w<h&&!s.wide){
+  scale=Math.min(w/960,h/900)*zoom
+ }
+ // Respect the edges of the drawn backdrop when panning.
+ const vw=w/scale,vh=h/scale
+ if(vw<2790)x=clamp(x,-595+vw/2,2195-vw/2)
+ if(vh<2490)y=clamp(y,-695+vh/2,1795-vh/2)
+ svg.setAttribute('viewBox',`${x-vw/2} ${y-vh/2} ${vw} ${vh}`)
+}
 function frame(){
  const s=STORY.scenes[sc],t=now()
- let [x,y,z]=s.cam?s.cam(t,li):[800,450,1]
- const st0=$('#stage'),asp=st0.clientWidth/st0.clientHeight,f=Math.max(1,(16/9)/asp)
- z=z/(s.wide?f:Math.pow(f,.5))
- cam.setAttribute('transform',`translate(800 450) scale(${z}) translate(${-x} ${-y})`)
  document.querySelectorAll('.drift').forEach((d,i)=>d.setAttribute('transform',`translate(${(+d.dataset.x+t*(12+i*4)+600)%2800-600} ${d.dataset.y}) scale(${d.dataset.s})`))
  document.querySelectorAll('.frond').forEach((f,i)=>f.setAttribute('transform',`translate(24 -330) rotate(${Math.sin(t*1.4+i)*3})`))
  document.querySelectorAll('.wave').forEach(w=>w.setAttribute('transform',`translate(${((t*40*(1+ +w.dataset.i*.3))%200)} 0)`))
  document.querySelectorAll('.star').forEach(c=>c.setAttribute('opacity',.5+.5*Math.sin(t*2+ +c.dataset.i)))
  s.up&&s.up(t,li)
+ frameScene(s,t)
  placeBubble()
  raf=requestAnimationFrame(frame)
 }
 function loadScene(i){
- sc=i;li=0;shownAt=[];sky.n=0;cam.innerHTML=STORY.scenes[i].bg();for(const k in st)delete st[k];t0=performance.now()/1000;flash(0)
+ sc=i;li=0;shownAt=[];sky.n=0;cam.innerHTML=STORY.scenes[i].bg();for(const k in st)delete st[k];t0=performance.now()/1000
+ actors=Array.from(cam.querySelectorAll('.person'))
+ if(STORY.id==='rain'){
+  const light=document.createElementNS(svg.namespaceURI,'rect')
+  for(const [k,v] of Object.entries({id:'flash',x:-600,y:-700,width:2800,height:2600,fill:'#fffbe0',opacity:0}))light.setAttribute(k,v)
+  cam.insertBefore(light,actors[0]||null)
+ }
  $('#prog i').style.transform=`scaleX(${(sc+1)/STORY.scenes.length})`
  STORY.scenes[i].up&&STORY.scenes[i].up(0,0)
  timer=setTimeout(()=>playLine(),STORY.scenes[i].lead??700)
 }
 function words(t){return t.split(/\s+/).map(w=>`<span class="w">${w}</span>`).join(' ')}
 function lineId(){return `${sc+1}-${li+1}`}
-let ws=[],hlTok=0,runId=0,muted=false,utterance=null,fadeTimer=0,watchdog=0
+let ws=[],hlTok=0,runId=0,muted=false,utterance=null,watchdog=0
 function playLine(){
  if(paused){timer=setTimeout(playLine,120);return}
  const token=runId,s=STORY.scenes[sc],raw=s.lines[li],L=raw&&mode==='en'?{...raw,t:raw.en}:raw
@@ -244,13 +314,16 @@ function placeBubble(){
  const tgt=document.getElementById(L.at||L.w);if(!tgt)return
  const host=$('#stage').getBoundingClientRect()
  const r=(tgt.querySelector('.head')||tgt).getBoundingClientRect()
- const x=r.left+r.width/2-host.left,y=r.top-host.top-14
+ const x=r.left+r.width/2-host.left
+ const y=Math.min(r.top,...actors.map(a=>a.querySelector('.head').getBoundingClientRect().top))-host.top-20
  const bw=b.offsetWidth,minX=bw/2+8,maxX=host.width-bw/2-8
  const cx=Math.min(maxX,Math.max(minX,x));b.style.setProperty('--tail',Math.max(-bw/2+24,Math.min(bw/2-24,x-cx))+'px')
- b.style.left=cx+'px';b.style.top=Math.max(b.offsetHeight+70,y)+'px'
+ b.style.left=cx+'px';b.style.top=Math.max(b.offsetHeight+7,y)+'px'
 }
-function sceneEnd(){if(sc<STORY.scenes.length-1)fadeTo(()=>loadScene(sc+1));else finale()}
-function fadeTo(fn){const s=$('#svg');s.style.transition='opacity .45s';s.style.opacity=0;fadeTimer=setTimeout(()=>{fn();s.style.opacity=1},460)}
+function sceneEnd(){
+ if(sc===STORY.scenes.length-1)return finale()
+ loadScene(sc+1)
+}
 function finale(){
  cap.innerHTML='';bubs.innerHTML='';const Q=STORY.quiz
  panel.classList.remove('hidden')
@@ -263,19 +336,19 @@ function finale(){
  })
 }
 function start(m){
- stopAll();mode=m;$('#svg').style.opacity=1;$('#cover').classList.add('hidden');panel.classList.add('hidden');paused=false;$('#pp').textContent='❚❚'
+ stopAll();mode=m;$('#cover').classList.add('hidden');panel.classList.add('hidden');paused=false;$('#pp').textContent='❚❚'
  clearTimeout(timer);hlTok++;if('speechSynthesis' in window)speechSynthesis.cancel();if(audio){audio.pause();audio=null}
  cancelAnimationFrame(raf);loadScene(0);frame()
 }
 function stopAll(){
- runId++;clearTimeout(timer);clearTimeout(watchdog);clearTimeout(fadeTimer);hlTok++
+ runId++;clearTimeout(timer);clearTimeout(watchdog);hlTok++
  if(audio){audio.onended=audio.onerror=audio.onloadedmetadata=null;audio.pause();audio=null}
  window.speechSynthesis?.cancel();utterance=null;cancelAnimationFrame(raf)
 }
 const Tales={async run(S){
  STORY=S
  let n=0
- for(const sc of S.scenes)for(const line of sc.lines)line.en=taleEnglish[S.id][n++]
+ for(const sc of S.scenes)for(const line of sc.lines)line.en=(S.en||(typeof taleEnglish!=='undefined'&&taleEnglish[S.id])||[])[n++]||line.t
  try{muted=sessionStorage.getItem('tales.muted')==='1'}catch{}
  const mute=document.createElement('button')
  $('#bar').insertBefore(mute,$('#prog'))
@@ -291,13 +364,13 @@ const Tales={async run(S){
 document.title=S.title+' — حكايات هُدهُد'
  try{const r=await fetch(`voice/${S.id}/manifest.json`,{cache:'no-store'});if(r.ok)MANI=await r.json()}catch(e){}
  const has=MANI&&Object.keys(MANI).length
- $('#cover').innerHTML=`<h1>${S.title}</h1><h2>${S.sub}</h2><p>${S.len||'حوالي ٣ دقايق'} · من ٤ لـ١٢ سنة</p><p id="rot" style="display:none;color:#ffd54a">لفّ الموبايل بالعرض عشان تشوف الحكاية أحلى</p>
+ $('#cover').innerHTML=`<h1>${S.title}</h1><h2>${S.sub}</h2><p>${S.len||'حوالي ٣ دقايق'} · من ٤ لـ١٢ سنة</p>
   <div class="row"><button class="big" id="playF">شاهد بالعربية</button><button class="big alt" id="playEN" lang="en">English</button></div>
   <p class="src">الصوت العربي من Google AI Studio · الراوي الإنجليزي بصوت الجهاز</p><a class="back" href="index.html">← كل الحكايات</a>`
  $('#playF').onclick=()=>start(has?'file':'silent')
  $('#playEN').onclick=()=>start('en')
  $('#pp').onclick=()=>{if(!$('#cover').classList.contains('hidden')||!panel.classList.contains('hidden'))return;paused=!paused;if(paused){pauseAt=performance.now();window.speechSynthesis?.pause?.();audio?.pause()}else{t0+=(performance.now()-pauseAt)/1000;window.speechSynthesis?.resume?.();if(audio&&!audio.ended)audio.play().catch(()=>{})}$('#pp').textContent=paused?'▶':'❚❚'}
- $('#close').onclick=()=>{stopAll();$('#svg').style.opacity=1;cap.innerHTML='';bubs.innerHTML='';panel.classList.add('hidden');$('#cover').classList.remove('hidden')}
+ $('#close').onclick=()=>{stopAll();cap.innerHTML='';bubs.innerHTML='';panel.classList.add('hidden');$('#cover').classList.remove('hidden')}
  cam.innerHTML=S.scenes[0].bg();S.scenes[0].up&&S.scenes[0].up(0,0)
  window.__tales={S,jump(i){stopAll();$('#cover').classList.add('hidden');panel.classList.add('hidden');mode='silent';loadScene(i);frame()},get s(){return{sc,li,cur}}}
 }}

@@ -1,8 +1,8 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>عالم الغيب</title></head>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="color-scheme" content="only light"><meta name="viewport" content="width=device-width,initial-scale=1"><title>عالم الغيب</title></head>
 <body><script src="english.js"></script><script src="kit.js"></script><script>
 const street=()=>sky()+smallCloud(300,140,.9)+smallCloud(1100,120,.7)+town(400,640,1)+town(1300,640,.9)+`<path d="M-700 640 H2300 V1800 H-700Z" fill="#e2c08a" stroke="${O}" stroke-width="${SW}"/>`+palm(-80,700,.9)
-const tentOut=()=>`<g transform="translate(1250 860)"><path d="M-260 0 L0 -380 L260 0Z" fill="#6d4aa3" stroke="${O}" stroke-width="6" stroke-linejoin="round"/><path d="M-60 0 L0 -300 L60 0Z" fill="#2c1d48" stroke="${O}" stroke-width="5"/><path d="M0 -380 V-430" stroke="${O}" stroke-width="6"/><path d="M0 -430 L50 -414 L0 -398Z" fill="#ffd23f" stroke="${O}" stroke-width="4"/></g><g transform="translate(860 760)"><path d="M0 100 V0" stroke="${O}" stroke-width="10"/><rect x="-150" y="-80" width="300" height="90" rx="10" fill="#fff3c4" stroke="${O}" stroke-width="5"/><text x="0" y="-22" text-anchor="middle" font-family="Lalezar,Cairo" font-size="40" fill="#5a3a8a">العرّافُ يعرفُ كلَّ شيء!</text></g>`
+const tentOut=()=>`<g transform="translate(1250 860)"><path d="M-260 0 L0 -380 L260 0Z" fill="#6d4aa3" stroke="${O}" stroke-width="6" stroke-linejoin="round"/><path d="M-60 0 L0 -300 L60 0Z" fill="#2c1d48" stroke="${O}" stroke-width="5"/><path d="M0 -380 V-430" stroke="${O}" stroke-width="6"/><path d="M0 -430 L50 -414 L0 -398Z" fill="#ffd23f" stroke="${O}" stroke-width="4"/></g><g id="tentSign" transform="translate(860 760)"><path d="M0 100 V0" stroke="${O}" stroke-width="10"/><rect x="-150" y="-80" width="300" height="90" rx="10" fill="#fff3c4" stroke="${O}" stroke-width="5"/><text x="0" y="-22" text-anchor="middle" font-family="Lalezar,Cairo" font-size="40" fill="#5a3a8a">العرّافُ يعرفُ كلَّ شيء!</text></g>`
 const well=(x,y)=>`<g transform="translate(${x} ${y})"><ellipse cx="0" cy="-120" rx="160" ry="40" fill="#2b2b2b" stroke="${O}" stroke-width="6"/><path d="M-160 -120 V0 Q0 40 160 0 V-120 Q0 -80 -160 -120Z" fill="#9a8f84" stroke="${O}" stroke-width="6"/>${[-110,-40,40,110].map(x=>`<path d="M${x} -100 V-10" stroke="#7d746b" stroke-width="6"/>`).join('')}<path d="M-140 -120 V-320 M140 -120 V-320 M-170 -320 H170" stroke="${O}" stroke-width="14"/><path d="M-140 -120 V-320 M140 -120 V-320 M-170 -320 H170" stroke="#8a5a2f" stroke-width="7"/></g>`
 Tales.run({
  id:'unseen', title:'عالم الغيب', sub:'العرّاف قال إنه يعرف كل حاجة… صدق ولا كذب؟',
@@ -21,7 +21,7 @@ Tales.run({
   cam:t=>[900,500,1.02],
   lines:[{w:'n',t:'فَرَأَى خَيْمَةً غَرِيبَةً، مَكْتُوبٌ عَلَيْهَا: الْعَرَّافُ يَعْرِفُ كُلَّ شَيْءٍ!'},
          {w:'man',t:'رُبَّمَا يَعْرِفُ هَذَا الرَّجُلُ أَيْنَ خَاتَمِي!'}],
-  up(t){pose('man',{x:200+Math.min(t,5)*90,y:900,walk:t<5?1:0,ph:t*6,T:t,talk:talking('man'),look:t>5?-1:1})}},
+  up(t){pose('man',{x:390+Math.min(t,5)*50,y:900,walk:t<5?1:0,ph:t*6,T:t,talk:talking('man'),look:t>5?-1:1})}},
  {bg:()=>tent()+crystal(800,720)+person('tel','teller')+person('man','man'),
   cam:t=>cur==='tel'?[980,520,1.2]:cur==='man'?[520,540,1.2]:[800,500,1.02],
   lines:[{w:'tel',t:'أَهْلًا أَهْلًا! أَنَا أَعْرِفُ الْمَاضِيَ وَالْمُسْتَقْبَلَ… هَاتِ دِينَارًا وَأُخْبِرُكَ!'},
@@ -37,7 +37,7 @@ Tales.run({
          {w:'man',t:'لَا شَيْءَ هُنَا… لَقَدْ كَذَبَ عَلَيَّ!'},
          {w:'gr',t:'مَا بِكَ يَا سَالِمُ؟ لِمَاذَا أَنْتَ حَزِينٌ؟'}],
   up(t,L){pose('man',{x:560,y:840,T:t,talk:talking('man'),bend:L===0?40:0,look:L===0?2:1,brow:L>=1?1:0,tilt:L===1?10:0,armF:L===1?-100:-30})
-   pose('gr',{x:1600-Math.min(Math.max(0,since()*(L>=2)),4)*120-(L<2?0:0),y:860,flip:true,walk:L>=2&&since()<4?1:0,ph:t*5,T:t,talk:talking('gr'),look:1})}},
+   pose('gr',{x:1260-Math.min(Math.max(0,since()*(L>=2)),4)*35,y:860,flip:true,walk:L>=2&&since()<4?1:0,ph:t*5,T:t,talk:talking('gr'),look:1})}},
  {wide:true,bg:()=>sky('#9ad6ef','#eef8fb')+dunes()+well(1350,800)+person('man','man')+person('gr','grandpa',{prop:'staff'}),
   cam:t=>cur==='gr'?[980,520,1.15]:cur==='man'?[620,540,1.15]:[800,500,1.02],
   lines:[{w:'man',t:'ذَهَبْتُ إِلَى الْعَرَّافِ لِيُخْبِرَنِي أَيْنَ خَاتَمِي، فَأَخَذَ دِينَارِي وَكَذَبَ عَلَيَّ.'},

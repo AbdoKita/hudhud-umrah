@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>المبادرة إلى الصلاة</title></head>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="color-scheme" content="only light"><meta name="viewport" content="width=device-width,initial-scale=1"><title>المبادرة إلى الصلاة</title></head>
 <body><script src="english.js"></script><script src="kit.js"></script><script>
 const park=(mx=1500)=>sky()+smallCloud(300,150,.9)+smallCloud(1000,110,.7)+mosque(mx,560,.9)+`<path d="M-700 560 H2300 V600 H-700Z" fill="#e6d3a8" stroke="${O}" stroke-width="5"/>`+grass(600,'#86c855')+tree(150,640,.8)+bush(900,680,.9)
 Tales.run({
@@ -15,9 +15,9 @@ Tales.run({
   lines:[{w:'n',t:'كَانَ عُمَرُ يَلْعَبُ بِسَيَّارَتِهِ الْجَدِيدَةِ فِي الْحَدِيقَةِ، وَهُوَ سَعِيدٌ جِدًّا.'},
          {w:'omar',t:'انْظُرْ يَا عَلِيُّ! إِنَّهَا سَرِيعَةٌ جِدًّا!'},
          {w:'ali',t:'رَائِعَةٌ! دَعْنِي أُجَرِّبُهَا بَعْدَكَ!'}],
-  up(t){const cx=700+sn(t,.8)*380,dir=Math.cos(t*.8)>0;$('#car').setAttribute('transform',`translate(${cx} 920) scale(${dir?.9:-.9} .9)`);document.querySelectorAll('#car .wh').forEach(w=>w.setAttribute('transform',`rotate(${t*400} ${w.dataset.x} -14)`))
-   pose('omar',{x:300,y:880,sc:.8,T:t,talk:talking('omar'),look:1,armF:-70})
-   pose('ali',{x:1150,y:880,sc:.8,flip:true,T:t,talk:talking('ali'),look:dir?-1:1,armF:cur==='ali'?-120:null})}},
+  up(t){const cx=715+sn(t,.8)*190,dir=Math.cos(t*.8)>0;$('#car').setAttribute('transform',`translate(${cx} 920) scale(${dir?.9:-.9} .9)`);document.querySelectorAll('#car .wh').forEach(w=>w.setAttribute('transform',`rotate(${t*400} ${w.dataset.x} -14)`))
+   pose('omar',{x:410,y:880,sc:.8,T:t,talk:talking('omar'),look:1,armF:-70})
+   pose('ali',{x:1020,y:880,sc:.8,flip:true,T:t,talk:talking('ali'),look:dir?-1:1,armF:cur==='ali'?-120:null})}},
  {bg:()=>park(900),
   cam:t=>[1200,300,1.25-Math.min(t,8)*.02],
   lines:[{w:'n',t:'وَفَجْأَةً… ارْتَفَعَ صَوْتُ الْأَذَانِ مِنَ الْمَسْجِدِ الْقَرِيبِ:'},
@@ -37,9 +37,9 @@ Tales.run({
   cam:t=>[700+t*60,520,1.05],
   lines:[{w:'n',t:'فَحَمَلَ عُمَرُ سَيَّارَتَهُ، وَمَشَى مَعَ عَلِيٍّ إِلَى الْمَسْجِدِ بِهُدُوءٍ.'}],
   up(t){
-   pose('omar',{x:300+t*170,y:880,sc:.8,walk:1.3,ph:t*10,T:t,look:1})
-   pose('ali',{x:130+t*170,y:900,sc:.8,walk:1.3,ph:t*10+1.5,T:t,look:1})}},
- {wide:true,bg:()=>mosqueIn()+rug(560,700,260)+rug(860,700,260)+person('omar','boy')+person('ali','boy2'),
+   pose('omar',{x:300+Math.min(t,7)*170,y:880,sc:.8,walk:1.3,ph:t*10,T:t,look:1})
+   pose('ali',{x:130+Math.min(t,7)*170,y:900,sc:.8,walk:1.3,ph:t*10+1.5,T:t,look:1})}},
+ {wide:true,bg:()=>mosqueIn()+rug(610,670,296)+rug(910,670,296)+person('omar','boy')+person('ali','boy2'),
   cam:t=>[720,470,1.15],
   lines:[{w:'n',t:'تَوَضَّآ، وَوَقَفَا فِي الصَّفِّ مَعَ الْمُصَلِّينَ…'},
          {w:'n',t:'وَصَلَّيَا بِخُشُوعٍ وَطُمَأْنِينَةٍ.',after:2.5}],

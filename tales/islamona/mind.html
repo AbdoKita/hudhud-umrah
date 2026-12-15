@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>العقل يعرف وجود الله</title></head>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="color-scheme" content="only light"><meta name="viewport" content="width=device-width,initial-scale=1"><title>العقل يعرف وجود الله</title></head>
 <body><script src="english.js"></script><script src="kit.js"></script><script>
 const shore=(sx=1300)=>sky()+sun(sx,160)+smallCloud(300,140,.9)+smallCloud(900,110,.7)+sea(620)+`<path d="M-700 760 Q300 700 900 740 T2300 720 V1800 H-700Z" fill="#f2c46b" stroke="${O}" stroke-width="${SW}"/>`+palm(120,800,.9)+palm(1500,790,.85)
 Tales.run({
@@ -26,7 +26,7 @@ Tales.run({
   cam:t=>cur==='sch'?[500,540,1.15]:[800,500,1.02],
   lines:[{w:'sch',t:'السَّلَامُ عَلَيْكُمْ. أَعْتَذِرُ عَنْ تَأَخُّرِي… فَقَدْ رَأَيْتُ أَمْرًا عَجِيبًا!'},
          {w:'d1',t:'وَمَا هُوَ هَذَا الْأَمْرُ الْعَجِيبُ؟'}],
-  up(t){const w=Math.min(t,4);pose('sch',{x:-100+w*130,y:900,walk:t<4?1:0,ph:t*6,T:t,talk:talking('sch'),look:1,armF:cur==='sch'?-90:null})
+  up(t){const w=Math.min(t,4);pose('sch',{x:160+w*65,y:900,walk:t<4?1:0,ph:t*6,T:t,talk:talking('sch'),look:1,armF:cur==='sch'?-90:null})
    pose('d1',{x:900,y:900,flip:true,T:t,talk:talking('d1'),look:1})
    pose('d2',{x:1150,y:900,flip:true,T:t,look:1})}},
  {wide:true,bg:()=>sky('#9ad6ef','#e6f6fb')+sun(1300,150)+smallCloud(500,140,.8)+`<path d="M-700 520 Q300 480 900 510 T2300 500 V560 H-700Z" fill="#9bc46a" stroke="${O}" stroke-width="5"/>`+palm(200,540,.5)+palm(1300,540,.45)+sea(560)+boat('bt',0,700,.9),
