@@ -24,7 +24,7 @@ window.placeCards=(()=>{
   const by=make('div','placeCredit')
   by.dir='ltr'
   // The original links are in CREDITS.md, outside the child's view.
-  by.append(make('bdi','',pic.by),' · '+pic.label+' · Wikimedia Commons')
+  by.append(make('bdi','',pic.by),' · '+pic.label+' · Wikimedia\u00a0Commons')
   return by
  }
  function open(id,album=false){
@@ -39,10 +39,23 @@ window.placeCards=(()=>{
    zoom.setAttribute('aria-label',big?say('تصغير الصورة','Reduce picture'):say('تكبير الصورة','Enlarge picture'))
   },'placeZoom')
   zoom.setAttribute('aria-label',say('تكبير الصورة','Enlarge picture'));zoom.setAttribute('aria-pressed','false')
-  zoom.append(img)
+  if(id==='dates'){
+   // Start both languages on the marked dish when zoomed, then allow panning.
+   zoom.dir='rtl'
+   const frame=make('span','dateDishes')
+   const label=make('span','ajwaPin',say('العجوة','Ajwa'))
+   label.dir='auto'
+   img.alt+=say('، العجوة في الطبق فوق على اليمين',', Ajwa in the top right dish')
+   zoom.setAttribute('aria-describedby','placeDateDescription')
+   hint.id='placeDateDescription'
+   frame.append(img,label)
+   zoom.append(frame)
+  }else zoom.append(img)
   img.onerror=()=>{zoom.disabled=true;zoom.textContent=say('تعذّر فتح الصورة. نقدر نكمّل الجولة.','The photo could not load. You can keep exploring.')}
   const row=make('div','placeNav')
-  const close=button(say('نرجع للجولة','Back to the tour'),()=>viewer.close(),'placeBack')
+  const back=document.documentElement.hasAttribute('data-photo-review')?
+   say('نرجع للصور','Back to photos'):say('نرجع للجولة','Back to the tour')
+  const close=button(back,()=>viewer.close(),'placeBack')
   if(album){
    const prev=button(say('السابق','Previous'),()=>open(ids[(idx+ids.length-1)%ids.length],true))
    const next=button(say('التالي','Next'),()=>open(ids[(idx+1)%ids.length],true))

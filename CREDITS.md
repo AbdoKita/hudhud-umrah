@@ -9,10 +9,10 @@
 | [القبّة الخضرا](photos/places/dome.webp) | Haseeb Malik 07 | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | [Green Dome at the Prophet's Mosque, Medina.jpg](https://commons.wikimedia.org/wiki/File:Green_Dome_at_the_Prophet%27s_Mosque%2C_Medina.jpg) |
 | [أروقة المسجد النبوي](photos/places/hall.webp) | بلال الدويك | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) | [Al-Masjid Al-Nabawi from inside.jpg](https://commons.wikimedia.org/wiki/File:Al-Masjid_Al-Nabawi_from_inside.jpg) |
 | [مظلّات الساحة](photos/places/shades.webp) | Ahmed Sadoon | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/) | [Umbrellas at Prophet's Mosque in Medina.jpg](https://commons.wikimedia.org/wiki/File:Umbrellas_at_Prophet%27s_Mosque_in_Medina.jpg) |
-| [تمور سعودية منها العجوة](photos/places/dates.webp) | Miansari66 | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | [عجوہ عنبر مبروم سقعی سعودی کھجوریں.jpg](https://commons.wikimedia.org/wiki/File:%D8%B9%D8%AC%D9%88%DB%81_%D8%B9%D9%86%D8%A8%D8%B1_%D9%85%D8%A8%D8%B1%D9%88%D9%85_%D8%B3%D9%82%D8%B9%DB%8C_%D8%B3%D8%B9%D9%88%D8%AF%DB%8C_%DA%A9%DA%BE%D8%AC%D9%88%D8%B1%DB%8C%DA%BA.jpg) |
+| [تمور سعودية منها العجوة](photos/places/dates.webp) | Miansari66 | [Public domain (CC0 1.0)](https://creativecommons.org/publicdomain/zero/1.0/) | [عجوہ عنبر مبروم سقعی سعودی کھجوریں.jpg](https://commons.wikimedia.org/wiki/File:%D8%B9%D8%AC%D9%88%DB%81_%D8%B9%D9%86%D8%A8%D8%B1_%D9%85%D8%A8%D8%B1%D9%88%D9%85_%D8%B3%D9%82%D8%B9%DB%8C_%D8%B3%D8%B9%D9%88%D8%AF%DB%8C_%DA%A9%DA%BE%D8%AC%D9%88%D8%B1%DB%8C%DA%BA.jpg) |
 | [جبل أُحد](photos/places/uhud.webp) | Bintladen | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | [Jabal-e-Uhud.jpg](https://commons.wikimedia.org/wiki/File:Jabal-e-Uhud.jpg) |
 
-صورة التمر بتعرض أربعة أصناف سعودية منها العجوة، ومش لقطة لسوق المدينة. صورة أُحد متاحة في ألبوم الرحلة.
+الصورة بتعرض أربعة أصناف من التمور السعودية. المصوّر ذكر الأصناف من غير تحديد مكان كل طبق. علامة العجوة في واجهة اللعبة بتشير للتمر الغامق المدوّر أعلى اليمين وفق [وصف العجوة في سعوديبيديا](https://saudipedia.com/en/ajwa-dates). الصورة الأصلية من غير علامة، ومكان التصوير مش سوق المدينة. صورة أُحد متاحة في ألبوم الرحلة.
 
 # صور العمرة
 

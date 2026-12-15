@@ -32,6 +32,11 @@ dialog.placeViewer h2{color:#155849;font-size:23px;line-height:1.45;margin:0 0 1
 .placeLarge .placeZoom{overflow:auto;max-height:62dvh;touch-action:pan-x pan-y pinch-zoom;cursor:zoom-out}
 .placeLarge img{width:max(100%,min(170vw,1100px));max-width:none;max-height:none}
 .placeLarge .placeQuestion{display:none}
+.dateDishes{position:relative;display:block;width:min(100%,59.8dvh);margin:auto}
+.placeLarge .dateDishes{width:max(100%,min(170vw,1100px))}
+.placeViewer .dateDishes img{width:100%;height:auto;max-height:none}
+.ajwaPin{position:absolute;left:65%;top:1%;transform:translateX(-50%);border-radius:16px;background:#07594e;color:#fff;font:700 clamp(12px,2dvh,17px)/1.35 Tahoma,Arial,sans-serif;padding:2px 10px;box-shadow:0 2px 5px #10362d50;pointer-events:none}
+.ajwaPin:after{content:"";position:absolute;top:98%;left:50%;transform:translateX(-50%);border:6px solid transparent;border-top:8px solid #07594e}
 .placeCard:focus-visible,.placeViewer button:focus-visible{outline:3px solid #6c4498;outline-offset:2px}
 @media(max-height:500px) and (orientation:landscape){
  #cityTrip button.placeCard{top:9px;width:min(52%,368px)}
@@ -42,6 +47,7 @@ dialog.placeViewer h2{color:#155849;font-size:23px;line-height:1.45;margin:0 0 1
  .placeViewer .placeQuestion{font-size:15px;margin:3px}
  dialog.placeViewer{padding:9px;max-height:96dvh}
  .placeViewer .placeZoom img{max-height:37dvh}
+ .placeViewer:not(.placeLarge) .dateDishes{width:min(100%,47dvh)}
  .placeViewer.placeLarge img{max-height:none}
  .placeViewer .placeBack{position:sticky;bottom:1px}
 }

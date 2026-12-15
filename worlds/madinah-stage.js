@@ -9,6 +9,7 @@ function madinahBeard(head,add){
 }
 function createMadinahSet({T,scene,group,box,ball,cyl,shape,paint,flat,shadow,soft,arch,palm,minaret,batch,child,canopies}){
  const {PI,sin,cos}=Math
+ const sidePanel=matchMedia('(orientation:landscape) and (max-height:550px)')
  const ivory='#fff5dc',gold='#e5a643',wood='#844025',teal='#12665b',dark='#153a46'
  const family={},actors={},steps=[],cups=[],dates=[],flock=[]
  const inside=group(scene),outside=group(scene),stand=group(inside,3,.04,1.6)
@@ -246,7 +247,9 @@ function createMadinahSet({T,scene,group,box,ball,cyl,shape,paint,flat,shadow,so
      const z=action==='water'?-1.6:action==='read'?2.68:4
      a.root.visible=true
      const aligned=action==='row'&&!c.straight&&i===0
-     a.root.position.set(x+(i?-.78:.07),.065,z+(aligned?.57:0))
+     // Keep both people on the same prayer line, with room for both sets of hands.
+     const dx=(action==='row'||action==='pray') ? -.32+(i ? -.71 : .71) : (i ? -.78 : .07)
+     a.root.position.set(x+dx,.065,z+(aligned?.57:0))
      a.root.rotation.y=PI
      if(action==='water'){
       const taking=i===c.drink
@@ -273,13 +276,19 @@ function createMadinahSet({T,scene,group,box,ball,cyl,shape,paint,flat,shadow,so
      eye.set(3+offset*.83,1.88,-1.62-offset*.38)
      target.set(2.85,portrait?.33:.63,-1.94)
     }else{
-     // Keep the same low side view through prostration and sitting.
+     // Keep the camera inside the bay between pillars through the entire movement.
      const low=action==='pray'&&['sujud','jalsa','sujud2','tashahhud'].includes(c.order.key)
      const blend=calmJourney()?1:1-Math.exp(-dt*7.4)
      c.sideView=(c.sideView||0)+((low?1:0)-(c.sideView||0))*blend
-     const angle=.37+c.sideView*.87
-     eye.set(-3.32+offset*sin(angle),1.87-c.sideView*1.13,3.78-offset*cos(angle))
-     target.set(-3.32,(portrait?.53:.78)-.28*c.sideView,3.78)
+     const angle=.37+c.sideView*.37, distance=3.85
+     const split=sidePanel.matches
+     const halfHeight=Math.max(portrait?1.85:1.44,(split?2.8:1.27)/camera.aspect)
+     camera.fov=2*Math.atan(halfHeight/distance)*180/PI
+     // Move the framing clear of the right-hand controls on a landscape phone.
+     const shift=split ? .45*halfHeight*camera.aspect : .05
+     const cx=-3.32-shift*cos(angle),cz=3.78-shift*sin(angle)
+     eye.set(cx+distance*sin(angle),1.87-c.sideView*.73,cz-distance*cos(angle))
+     target.set(cx,(portrait?.53:.78)-c.sideView*(portrait?.27:.43),cz)
     }
    }
   }

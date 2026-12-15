@@ -76,11 +76,11 @@ window.placePhotos={
       "Saudi dates, including Ajwa"
     ],
     "question": [
-      "أنهي طبق فيه أغمق تمر؟ فوق ولا تحت؟",
-      "Which plate has the darkest dates? Is it at the top or the bottom?"
+      "العجوة فوق على اليمين. شايفين لونها غامق وشكلها مدوّر؟",
+      "Ajwa dates are in the top right dish. Can you see how dark and round they are?"
     ],
     "by": "Miansari66",
-    "label": "CC0 1.0",
+    "label": "Public domain (CC0 1.0)",
     "lic": "https://creativecommons.org/publicdomain/zero/1.0/",
     "url": "https://commons.wikimedia.org/wiki/File:%D8%B9%D8%AC%D9%88%DB%81_%D8%B9%D9%86%D8%A8%D8%B1_%D9%85%D8%A8%D8%B1%D9%88%D9%85_%D8%B3%D9%82%D8%B9%DB%8C_%D8%B3%D8%B9%D9%88%D8%AF%DB%8C_%DA%A9%DA%BE%D8%AC%D9%88%D8%B1%DB%8C%DA%BA.jpg"
   },
